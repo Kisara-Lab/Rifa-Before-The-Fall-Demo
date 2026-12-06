@@ -11,6 +11,10 @@ import { importSave } from "../src/engine/save";
 import { EngineStore } from "../src/engine/store";
 import { ReleasePresentation } from "../src/engine/ReleasePresentation";
 import {
+  resolveStemLyric,
+  resolveStemLyricIndex,
+} from "../src/game/StemAudioPlayer";
+import {
   resolveImage,
   keywordMatches,
   materialCategory,
@@ -185,6 +189,41 @@ test("OP and ED renderers hide empty instrumental break lyrics and tolerate repe
     }),
   );
   assert.ok(edVerseHtml.includes("ed-subtitle"));
+});
+test("StemAudioPlayer LRC helpers resolve timed cues, blank breaks, and schema validation", () => {
+  const cues = [
+    { at: 6.4, en: "♪ Ooh — ah — ah...", zh: "前奏" },
+    { at: 9.5, en: "Drifting slow above the silver rain", zh: "银雨浮游" },
+    { at: 74.2, en: "", zh: "" },
+    { at: 82.8, en: "In this tower shining calm and bright", zh: "高塔辉光" },
+    { at: 159.5, en: "Above the clouds...", zh: "云海之上" },
+    { at: 163.5, en: "", zh: "" },
+  ];
+  assert.equal(resolveStemLyricIndex(cues, 3.0), -1);
+  assert.equal(resolveStemLyricIndex(cues, 6.4), 0);
+  assert.equal(resolveStemLyricIndex(cues, 9.5), 1);
+  assert.equal(
+    resolveStemLyric(cues, 12.0)?.en,
+    "Drifting slow above the silver rain",
+  );
+  assert.equal(resolveStemLyric(cues, 74.2), null);
+  assert.equal(resolveStemLyric(cues, 80.0), null);
+  assert.equal(
+    resolveStemLyric(cues, 82.8)?.en,
+    "In this tower shining calm and bright",
+  );
+  assert.equal(resolveStemLyric(cues, 160.0)?.en, "Above the clouds...");
+  assert.equal(resolveStemLyric(cues, 164.0), null);
+
+  const p = assertProject(blankProject("modern"));
+  p.nodes[0].stemAudio = {
+    inst: "/assets/audio/insert_glass_horizon_inst.ogg",
+    vocal: "/assets/audio/insert_glass_horizon_vocal.ogg",
+    fadeSeconds: 1.0,
+    startOffset: 6.4,
+    lyrics: cues,
+  };
+  assert.doesNotThrow(() => assertProject(p));
 });
 test("read chapter jumps do not reapply onEnter and blocked chapters reject jumps", () => {
   const p = assertProject(blankProject("modern"));

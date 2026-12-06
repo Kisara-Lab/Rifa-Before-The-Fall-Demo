@@ -196,7 +196,18 @@ export interface StoryNode {
   enterSequence?: string;
   exitSequence?: string;
   heruMode?: boolean;
-  stemAudio?: { inst: string; vocal: string; fadeSeconds?: number };
+  stemAudio?: {
+    inst: string;
+    vocal: string;
+    fadeSeconds?: number;
+    startOffset?: number;
+    lyrics?: StemLyricCue[];
+  };
+}
+export interface StemLyricCue {
+  at: number;
+  en: string;
+  zh?: string;
 }
 export interface MaterialEntry {
   id: string;

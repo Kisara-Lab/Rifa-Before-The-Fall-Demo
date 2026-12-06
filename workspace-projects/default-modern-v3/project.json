@@ -1284,8 +1284,7 @@
               "position": "right"
             }
           ],
-          "stemVocalGain": 1,
-          "lyrics": "Hold me on the glass horizon / Where the weightless echoes glow...\n在玻璃天际线将我拥入怀中，倾听失重的回响熠熠生辉"
+          "stemVocalGain": 1
         },
         {
           "id": "gh-4",
@@ -1302,8 +1301,7 @@
               "position": "right"
             }
           ],
-          "stemVocalGain": 1,
-          "lyrics": "Dancing above the silent clouds / Till the morning breaks below...\n于静默云海之上独舞，直到黎明穿透下方夜幕"
+          "stemVocalGain": 1
         },
         {
           "id": "gh-5",
@@ -1320,8 +1318,7 @@
               "position": "right"
             }
           ],
-          "stemVocalGain": 1,
-          "lyrics": "Even steel can dream of daylight / In the sky where we belong...\n纵使冰冷钢铁亦会梦见天光，在这片属于我们的苍穹"
+          "stemVocalGain": 1
         },
         {
           "id": "gh-6",
@@ -1339,8 +1336,7 @@
               "position": "right"
             }
           ],
-          "stemVocalGain": 0.35,
-          "lyrics": "Ooh... ah...\n电梯抵达 · FLOOR: APEX CORE 10,000M"
+          "stemVocalGain": 0.35
         }
       ],
       "next": "act2-tower-debate",
@@ -1356,7 +1352,205 @@
       "stemAudio": {
         "inst": "/assets/audio/insert_glass_horizon_inst.ogg",
         "vocal": "/assets/audio/insert_glass_horizon_vocal.ogg",
-        "fadeSeconds": 1
+        "fadeSeconds": 1,
+        "startOffset": 6.4,
+        "lyrics": [
+          {
+            "at": 6.4,
+            "en": "♪ Ooh — ah — ah...",
+            "zh": "空灵合成器女声透过全息天幕回荡在天空城上空"
+          },
+          {
+            "at": 9.5,
+            "en": "Drifting slow above the silver rain",
+            "zh": "在银色微雨之上缓缓浮游"
+          },
+          {
+            "at": 13.7,
+            "en": "Neon halos humming through my veins",
+            "zh": "霓虹光环在我脉搏间低声共鸣"
+          },
+          {
+            "at": 17.9,
+            "en": "Built of glass and cold geometry",
+            "zh": "以琉璃与冰冷几何铸就之躯"
+          },
+          {
+            "at": 22.7,
+            "en": "Never knowing what it means to be",
+            "zh": "从未真正懂得「存在」的含义"
+          },
+          {
+            "at": 26.3,
+            "en": "Every skyline on a faultless flight",
+            "zh": "每一道天际线都在完美航道上滑行"
+          },
+          {
+            "at": 28.7,
+            "en": "Sleeping underneath electric light",
+            "zh": "沉眠于人造霓虹与电流辉光之下"
+          },
+          {
+            "at": 31.1,
+            "en": "Signal fading through the stratosphere",
+            "zh": "讯号在平流层深处悄然消散"
+          },
+          {
+            "at": 33.7,
+            "en": "Counting down the static in the sky",
+            "zh": "在苍穹的电流杂音里静静倒数"
+          },
+          {
+            "at": 36.3,
+            "en": "Hold me on the glass horizon",
+            "zh": "在玻璃天际线将我拥入怀中"
+          },
+          {
+            "at": 39.8,
+            "en": "Where the weightless echoes glow",
+            "zh": "失重的回响在彼处熠熠生辉"
+          },
+          {
+            "at": 42.7,
+            "en": "Floating in a silver silence",
+            "zh": "悬浮于一片银白色的静谧之中"
+          },
+          {
+            "at": 47.1,
+            "en": "Dreaming of the world below",
+            "zh": "遥望着云层之下沉睡的人间"
+          },
+          {
+            "at": 51.8,
+            "en": "Dreaming of the world below...",
+            "zh": "遥望着云层之下沉睡的人间……"
+          },
+          {
+            "at": 56,
+            "en": "If we fall in neon stardust",
+            "zh": "若我们终将坠入霓虹星尘"
+          },
+          {
+            "at": 59.8,
+            "en": "Let the quiet code unwind",
+            "zh": "便让沉寂的代码缓缓松解"
+          },
+          {
+            "at": 64.4,
+            "en": "Even machines can chase a shadow",
+            "zh": "纵使机械之躯亦能追逐光影"
+          },
+          {
+            "at": 68.6,
+            "en": "Even cold glass learns to shine",
+            "zh": "纵使冰冷琉璃亦能学会闪耀"
+          },
+          {
+            "at": 74.2,
+            "en": "",
+            "zh": ""
+          },
+          {
+            "at": 82.8,
+            "en": "In this tower shining calm and bright",
+            "zh": "在这座沉静而璀璨的核心高塔里"
+          },
+          {
+            "at": 87.4,
+            "en": "Mirroring an artificial night",
+            "zh": "倒映着一整片人造的赛博长夜"
+          },
+          {
+            "at": 91.9,
+            "en": "Every heartbeat measured to the wire",
+            "zh": "每一次心跳皆被精准丈量至毫厘"
+          },
+          {
+            "at": 96.3,
+            "en": "Still a whisper flickers like a fire",
+            "zh": "仍有微弱低语如星火般明灭摇曳"
+          },
+          {
+            "at": 100.5,
+            "en": "Zero gravity, zero pain",
+            "zh": "零重力，零痛楚"
+          },
+          {
+            "at": 105,
+            "en": "Never touched a drop of falling rain",
+            "zh": "从未触碰过一滴坠落的雨珠"
+          },
+          {
+            "at": 109.5,
+            "en": "Break the ceiling, open up the blue",
+            "zh": "击碎穹顶，向蔚蓝长空敞开怀抱"
+          },
+          {
+            "at": 114,
+            "en": "Are we dreaming, or are we true?",
+            "zh": "我们究竟身处梦境，还是已成真实？"
+          },
+          {
+            "at": 118.4,
+            "en": "Hold me on the glass horizon",
+            "zh": "在玻璃天际线将我拥入怀中"
+          },
+          {
+            "at": 122,
+            "en": "Where the weightless echoes glow",
+            "zh": "失重的回响在彼处熠熠生辉"
+          },
+          {
+            "at": 124.9,
+            "en": "Floating in a silver silence",
+            "zh": "悬浮于一片银白色的静谧之中"
+          },
+          {
+            "at": 129.3,
+            "en": "Dreaming of the world below",
+            "zh": "遥望着云层之下沉睡的人间"
+          },
+          {
+            "at": 134,
+            "en": "Dreaming of the world below...",
+            "zh": "遥望着云层之下沉睡的人间……"
+          },
+          {
+            "at": 138.3,
+            "en": "If we fall in neon stardust",
+            "zh": "若我们终将坠入霓虹星尘"
+          },
+          {
+            "at": 142.2,
+            "en": "Let the quiet code unwind",
+            "zh": "便让沉寂的代码缓缓松解"
+          },
+          {
+            "at": 146.7,
+            "en": "Even machines can chase a shadow",
+            "zh": "纵使机械之躯亦能追逐光影"
+          },
+          {
+            "at": 151,
+            "en": "Even cold glass learns to shine",
+            "zh": "纵使冰冷琉璃亦能学会闪耀"
+          },
+          {
+            "at": 155.8,
+            "en": "",
+            "zh": ""
+          },
+          {
+            "at": 159.5,
+            "en": "Above the clouds...",
+            "zh": "在万米云海之上……"
+          },
+          {
+            "at": 163.5,
+            "en": "",
+            "zh": ""
+          }
+        ]
       }
     },
     {

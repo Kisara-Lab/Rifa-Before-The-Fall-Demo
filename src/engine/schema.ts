@@ -262,6 +262,16 @@ const node = z
         inst: z.string().min(1),
         vocal: z.string().min(1),
         fadeSeconds: z.number().finite().positive().optional(),
+        startOffset: z.number().finite().nonnegative().optional(),
+        lyrics: z
+          .array(
+            z.object({
+              at: z.number().finite().nonnegative(),
+              en: z.string(),
+              zh: z.string().optional(),
+            }),
+          )
+          .optional(),
       })
       .strict()
       .optional(),

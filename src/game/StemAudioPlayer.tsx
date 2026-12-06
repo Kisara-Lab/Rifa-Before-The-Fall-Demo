@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import type { StoryLine, StoryNode } from "../engine/types";
+import { useEffect, useRef, useState } from "react";
+import type { StemLyricCue, StoryLine, StoryNode } from "../engine/types";
 
 export interface StemAudioPlayerProps {
   node: StoryNode | undefined;
@@ -7,6 +7,30 @@ export interface StemAudioPlayerProps {
   volume: number;
   paused?: boolean;
   resolveSrc: (src: string) => string;
+}
+
+export function resolveStemLyricIndex(
+  lyrics: readonly StemLyricCue[] | undefined,
+  time: number,
+): number {
+  if (!lyrics?.length || !Number.isFinite(time)) return -1;
+  let found = -1;
+  for (let i = 0; i < lyrics.length; i++) {
+    if (time >= lyrics[i].at) found = i;
+  }
+  return found;
+}
+
+export function resolveStemLyric(
+  lyrics: readonly StemLyricCue[] | undefined,
+  time: number,
+): StemLyricCue | null {
+  const idx = resolveStemLyricIndex(lyrics, time);
+  if (idx < 0 || !lyrics) return null;
+  const cue = lyrics[idx];
+  return cue.en.trim().length > 0 || (cue.zh ?? "").trim().length > 0
+    ? cue
+    : null;
 }
 
 const ALTITUDE_MAP: Record<string, { elev: string; tag: string; alert?: boolean }> = {
@@ -31,6 +55,23 @@ export function StemAudioPlayer({
   const vocalGainRef = useRef<GainNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [cueIndex, setCueIndex] = useState(-1);
+  const [clockLabel, setClockLabel] = useState("");
+  const playbackRef = useRef<{
+    startAt: number;
+    offset: number;
+    duration: number;
+    ready: boolean;
+    failed: boolean;
+    fallbackElapsed: number;
+  }>({
+    startAt: 0,
+    offset: stem?.startOffset ?? 0,
+    duration: 168.36,
+    ready: false,
+    failed: false,
+    fallbackElapsed: 0,
+  });
 
   const vocalTargetRef = useRef<number>(line?.stemVocalGain ?? 0);
   const volumeRef = useRef<number>(volume);
@@ -50,11 +91,25 @@ export function StemAudioPlayer({
     let instSrc: AudioBufferSourceNode | null = null;
     let vocalSrc: AudioBufferSourceNode | null = null;
 
+    playbackRef.current = {
+      startAt: 0,
+      offset: stem.startOffset ?? 0,
+      duration: 168.36,
+      ready: false,
+      failed: false,
+      fallbackElapsed: 0,
+    };
+    setCueIndex(-1);
+    setClockLabel("");
+
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext })
         .webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) {
+      playbackRef.current.failed = true;
+      return;
+    }
 
     const ctx = new AudioCtx();
     ctxRef.current = ctx;
@@ -65,7 +120,7 @@ export function StemAudioPlayer({
     analyser.fftSize = 128;
     analyser.smoothingTimeConstant = 0.82;
 
-    instGain.gain.value = volumeRef.current;
+    instGain.gain.value = 0;
     vocalGain.gain.value = vocalTargetRef.current * volumeRef.current;
 
     instGain.connect(analyser);
@@ -91,20 +146,49 @@ export function StemAudioPlayer({
         if (ctx.state === "suspended") {
           await ctx.resume().catch(() => {});
         }
+        const offset = Math.max(
+          0,
+          Math.min(
+            stem.startOffset ?? 0,
+            Math.max(0, instBuf.duration - 0.1),
+          ),
+        );
         instSrc = ctx.createBufferSource();
         vocalSrc = ctx.createBufferSource();
         instSrc.buffer = instBuf;
         vocalSrc.buffer = vocalBuf;
         instSrc.loop = true;
         vocalSrc.loop = true;
+        instSrc.loopStart = offset;
+        vocalSrc.loopStart = offset;
+        instSrc.loopEnd = instBuf.duration;
+        vocalSrc.loopEnd = vocalBuf.duration;
         instSrc.connect(instGain);
         vocalSrc.connect(vocalGain);
 
         const startAt = ctx.currentTime + 0.04;
-        instSrc.start(startAt);
-        vocalSrc.start(startAt);
+        instGain.gain.setValueAtTime(0, startAt);
+        instGain.gain.linearRampToValueAtTime(
+          volumeRef.current,
+          startAt + 0.15,
+        );
+        vocalGain.gain.setValueAtTime(
+          vocalTargetRef.current * volumeRef.current,
+          startAt,
+        );
+        instSrc.start(startAt, offset);
+        vocalSrc.start(startAt, offset);
+        playbackRef.current = {
+          startAt,
+          offset,
+          duration: instBuf.duration,
+          ready: true,
+          failed: false,
+          fallbackElapsed: 0,
+        };
       } catch {
-        // Ignore decode/network errors gracefully in headless or offline contexts
+        // Fallback wall clock drives LRC display cleanly if headless/offline decoding fails
+        playbackRef.current.failed = true;
       }
     })();
 
@@ -122,7 +206,47 @@ export function StemAudioPlayer({
       ctxRef.current = null;
       void ctx.close().catch(() => {});
     };
-  }, [stem?.inst, stem?.vocal]);
+  }, [stem?.inst, stem?.vocal, stem?.startOffset]);
+
+  // Sample-locked real-time LRC sync loop
+  useEffect(() => {
+    const cues = stem?.lyrics;
+    if (!cues?.length || paused) return;
+    let lastIdx = -99;
+    let lastSec = -99;
+    let lastNow = performance.now();
+    const tick = () => {
+      const now = performance.now();
+      const dt = Math.min(0.25, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const st = playbackRef.current;
+      let trackTime = st.offset;
+      if (st.ready && ctxRef.current) {
+        const loopSpan = Math.max(0.1, st.duration - st.offset);
+        const raw = Math.max(0, ctxRef.current.currentTime - st.startAt);
+        trackTime = st.offset + (raw % loopSpan);
+      } else if (st.failed) {
+        const loopSpan = Math.max(0.1, st.duration - st.offset);
+        st.fallbackElapsed += dt;
+        trackTime = st.offset + (st.fallbackElapsed % loopSpan);
+      }
+      const nextIdx = resolveStemLyricIndex(cues, trackTime);
+      const sec = Math.floor(trackTime);
+      if (nextIdx !== lastIdx) {
+        lastIdx = nextIdx;
+        setCueIndex(nextIdx);
+      }
+      if (sec !== lastSec) {
+        lastSec = sec;
+        setClockLabel(
+          `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`,
+        );
+      }
+    };
+    tick();
+    const id = setInterval(tick, 33);
+    return () => clearInterval(id);
+  }, [stem?.lyrics, paused, stem?.inst, stem?.vocal]);
 
   // Pause / resume AudioContext cleanly when modal/splash overlays open
   useEffect(() => {
@@ -302,14 +426,27 @@ export function StemAudioPlayer({
     elev: vocalActive ? "9,600M" : "4,200M",
     tag: vocalActive ? "GLASS HORIZON" : "ASCENDING",
   };
-  const lyricParts = line?.lyrics ? line.lyrics.split("\n") : [];
-  const enLyric = lyricParts[0] ?? "";
-  const zhLyric = lyricParts.slice(1).join(" ");
+  const cues = stem?.lyrics;
+  const activeCue =
+    cues?.length && vocalActive && cueIndex >= 0 ? cues[cueIndex] : undefined;
+  const hasCueText =
+    !!activeCue &&
+    (activeCue.en.trim().length > 0 || (activeCue.zh ?? "").trim().length > 0);
+  const enLyric = cues?.length
+    ? (activeCue?.en ?? "")
+    : (line?.lyrics?.split("\n")[0] ?? "");
+  const zhLyric = cues?.length
+    ? (activeCue?.zh ?? "")
+    : (line?.lyrics?.split("\n").slice(1).join(" ") ?? "");
+  const showLyrics = cues?.length
+    ? vocalActive && hasCueText
+    : Boolean(line?.lyrics);
+  const cueKey = cues?.length ? (activeCue?.at ?? cueIndex) : line?.id;
 
   return (
     <div
       className={`stem-stage-layer ${vocalActive ? "is-vocal-active" : ""}`}
-      aria-hidden={!line?.lyrics}
+      aria-hidden={!showLyrics}
     >
       <canvas ref={canvasRef} className="stem-fx-canvas" />
       {vocalActive && <div className="stem-glass-shimmer" />}
@@ -321,11 +458,15 @@ export function StemAudioPlayer({
         <strong>{altInfo.elev}</strong>
         <small>{altInfo.tag}</small>
       </div>
-      {line?.lyrics && (
-        <aside key={line.id} className="stem-lyrics-overlay" aria-label="同步歌词">
-          <span className="stem-lyrics-tag">♪ GLASS HORIZON · VOCAL SYNC</span>
-          <p className="stem-lyric-en">{enLyric}</p>
-          {zhLyric && <p className="stem-lyric-zh">{zhLyric}</p>}
+      {showLyrics && (
+        <aside className="stem-lyrics-overlay" aria-label="同步歌词">
+          <span className="stem-lyrics-tag">
+            ♪ GLASS HORIZON · {cues?.length ? clockLabel || "SYNC" : "VOCAL SYNC"}
+          </span>
+          <div key={String(cueKey)} className="stem-lyric-body">
+            <p className="stem-lyric-en">{enLyric}</p>
+            {zhLyric && <p className="stem-lyric-zh">{zhLyric}</p>}
+          </div>
         </aside>
       )}
     </div>
