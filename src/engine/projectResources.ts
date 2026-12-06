@@ -83,8 +83,10 @@ export function mapProjectResources(
 export function deploymentResource(value: string, base: string): string {
   if (!value || base === "/" || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(value))
     return value;
+  const prefix = base.replace(/\/$/, "") + "/";
+  if (value.startsWith(prefix)) return value;
   // Bare IDs resolve through registries or the mapped generated-assets base.
   if (!value.includes("/") && !/\.[a-z0-9]+(?:[?#]|$)/i.test(value))
     return value;
-  return base.replace(/\/$/, "") + "/" + value.replace(/^\.?\//, "");
+  return prefix + value.replace(/^\.?\//, "");
 }

@@ -561,7 +561,16 @@ export function GameSession({
         setPanel(null);
         return;
       }
-      if (panel || confirmation || save.presentation || !started || splash)
+      if (
+        panel ||
+        confirmation ||
+        save.presentation ||
+        save.sequence ||
+        store.runtime.pendingMinigame ||
+        activeMenuMinigame ||
+        !started ||
+        splash
+      )
         return;
       if (e.code === "Space" || e.code === "ArrowRight") {
         e.preventDefault();
@@ -752,6 +761,8 @@ export function GameSession({
         !pageActive ||
         save.presentation ||
         save.sequence ||
+        store.runtime.pendingMinigame ||
+        activeMenuMinigame ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
