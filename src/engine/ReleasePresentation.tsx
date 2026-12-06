@@ -84,7 +84,7 @@ export function ReleasePresentation({
               className={d === C ? "op-image active" : "op-image"}
               src={resolveAsset(k)}
               alt=""
-              key={k}
+              key={`${C}-${k}`}
             />
           ))}
         </div>
@@ -110,16 +110,18 @@ export function ReleasePresentation({
         )}
         {children}
         <div className="op-title">{w.title || "OPENING"}</div>
-        <div className="op-lyrics">
-          {h.text
-            .split(
-              `
+        {h.text.trim().length > 0 && (
+          <div className="op-lyrics" key={h.at}>
+            {h.text
+              .split(
+                `
 `,
-            )
-            .map((k) => (
-              <div key={k}>{k}</div>
-            ))}
-        </div>
+              )
+              .map((k, idx) => (
+                <div key={idx}>{k}</div>
+              ))}
+          </div>
+        )}
         <div className="op-progress">
           <span>{"OPENING"}</span>
           <div className="op-progress-track">
@@ -163,7 +165,7 @@ export function ReleasePresentation({
         <div className="ed-image-stack">
           {edImages.map((src, i) => (
             <img
-              key={src}
+              key={`${i}-${src}`}
               className={edIdx === i ? "ed-image active" : "ed-image"}
               src={resolveAsset(src)}
               alt="Ending backdrop"
@@ -173,15 +175,15 @@ export function ReleasePresentation({
       )}
       <div className="ed-wash" />
       <div className="ed-header">{c.title || "ENDING"}</div>
-      {y && (
-        <div className="ed-subtitle">
+      {y && (y.en.trim().length > 0 || y.zh.trim().length > 0) && (
+        <div className="ed-subtitle" key={y.at}>
           {y.en
             .split(
               `
 `,
             )
-            .map((w) => (
-              <div key={w}>{w}</div>
+            .map((w, idx) => (
+              <div key={idx}>{w}</div>
             ))}
           <small>
             {y.zh
@@ -189,8 +191,8 @@ export function ReleasePresentation({
                 `
 `,
               )
-              .map((w) => (
-                <div key={w}>{w}</div>
+              .map((w, idx) => (
+                <div key={idx}>{w}</div>
               ))}
           </small>
         </div>

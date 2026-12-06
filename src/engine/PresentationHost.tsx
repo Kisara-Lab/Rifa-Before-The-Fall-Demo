@@ -65,17 +65,28 @@ export function PresentationHost({
     let alive = true;
     element.volume = Math.max(0, Math.min(1, volume));
     const align = () => {
-      if (Number.isFinite(element.duration))
-        element.currentTime = Math.min(
-          clock.current?.cursor.time ?? 0,
-          element.duration,
-        );
+      const target = clock.current?.cursor.time ?? 0;
+      if (
+        Number.isFinite(element.duration) &&
+        target > 0.05 &&
+        Math.abs(element.currentTime - target) > 0.25
+      )
+        element.currentTime = Math.min(target, element.duration);
     };
     const fail = () => {
       if (alive) setBlocked(true);
     };
+    const handleEnded = () => {
+      if (!alive || !clock.current || finished.current) return;
+      clock.current.cursor.time = duration;
+      clock.current.cursor.finished = true;
+      setTime(duration);
+      callbacks.current.onProgress?.(duration);
+      finish();
+    };
     element.addEventListener("loadedmetadata", align);
     element.addEventListener("error", fail);
+    element.addEventListener("ended", handleEnded);
     if (stopped) element.pause();
     else {
       align();
@@ -86,8 +97,9 @@ export function PresentationHost({
       element.pause();
       element.removeEventListener("loadedmetadata", align);
       element.removeEventListener("error", fail);
+      element.removeEventListener("ended", handleEnded);
     };
-  }, [media?.audio, stopped, volume, retry]);
+  }, [media?.audio, stopped, volume, retry, duration]);
   useEffect(() => {
     if (stopped) return;
     let previous = performance.now(),
@@ -97,25 +109,42 @@ export function PresentationHost({
         dt = Math.min(0.25, (now - previous) / 1000);
       previous = now;
       if (!clock.current || finished.current) return;
-      const done = clock.current.tick(dt),
-        value = clock.current.cursor.time;
-      setTime(value);
+      let done = false;
+      let value = clock.current.cursor.time;
       const element = audio.current;
-      if (
-        element &&
-        !element.paused &&
-        Math.abs(element.currentTime - value) > 0.35 &&
-        value < element.duration
-      )
-        element.currentTime = value;
-      if (value - reported >= 1 || done) {
+      if (media?.audio && element) {
+        if (element.ended) {
+          value = duration;
+          clock.current.cursor.time = duration;
+          clock.current.cursor.finished = true;
+          done = true;
+        } else if (
+          !element.paused &&
+          element.readyState >= 2 &&
+          Number.isFinite(element.currentTime)
+        ) {
+          value = Math.min(duration, Math.max(0, element.currentTime));
+          clock.current.cursor.time = value;
+          if (value >= duration) {
+            clock.current.cursor.finished = true;
+            done = true;
+          }
+        } else {
+          return;
+        }
+      } else {
+        done = clock.current.tick(dt);
+        value = clock.current.cursor.time;
+      }
+      setTime(value);
+      if (Math.abs(value - reported) >= 1 || done) {
         callbacks.current.onProgress?.(value);
         reported = value;
       }
       if (done) finish();
-    }, 50);
+    }, 33);
     return () => clearInterval(timer);
-  }, [stopped, presentation.id, presentation.nodeId, duration]);
+  }, [stopped, media?.audio, presentation.id, presentation.nodeId, duration]);
   return (
     <ReleasePresentation
       project={project}

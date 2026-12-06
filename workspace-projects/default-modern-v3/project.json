@@ -2256,46 +2256,187 @@
   "media": {
     "opening": {
       "audio": "/assets/audio/op_seven_days.ogg",
-      "duration": 75,
+      "duration": 151,
       "images": [
         "/assets/images/title_backdrop.jpg",
         "/assets/images/op_frame_1_arcade.jpg",
         "/assets/images/op_frame_4_alert.jpg",
+        "/assets/images/op_frame_3_rps.jpg",
         "/assets/images/op_frame_2_heru.jpg",
-        "/assets/images/op_frame_3_rps.jpg"
+        "/assets/images/bg_mansion.jpg",
+        "/assets/images/bg_elevator_glass.jpg",
+        "/assets/images/bg_core_tower.jpg",
+        "/assets/images/op_frame_3_rps.jpg",
+        "/assets/images/title_backdrop.jpg"
       ],
       "title": "Seven Days to Gravity",
       "pages": [
         {
           "at": 0,
+          "text": "Seven Days to Gravity\n七日坠落倒计时 · OPENING"
+        },
+        {
+          "at": 8.8,
           "text": "Ten thousand meters in the silver air\n万米高空之上的银色苍穹"
         },
         {
-          "at": 9,
-          "text": "Coffee getting cold on an arcade screen\n街机冷去的咖啡与懒散的人类探员"
+          "at": 12.2,
+          "text": "A flawless city where nobody dares\n完美之城，无人敢越雷池半步"
         },
         {
-          "at": 18,
-          "text": "Then a red alert lights up the glass\nSeven days before the sky turns to ash"
+          "at": 14,
+          "text": "To miss a beat or color out the line\n分秒不差，严禁一丝越界与错拍"
+        },
+        {
+          "at": 15.8,
+          "text": "Zero errors on the clockwork design\n精密齿轮之上绝不允许零点一的误差"
+        },
+        {
+          "at": 17.8,
+          "text": "Coffee getting cold on an arcade screen\n街机荧幕旁渐冷的咖啡"
+        },
+        {
+          "at": 19.7,
+          "text": "Just a lazy human in a world of machines\n机械世界里独一无二的懒散人类"
+        },
+        {
+          "at": 21.8,
+          "text": ""
+        },
+        {
+          "at": 23.7,
+          "text": "Then a red alert lights up the glass\n直到红色警报骤然点亮玻璃天幕"
         },
         {
           "at": 27,
-          "text": "Falling through the logic, breaking all the code!\nScissors, rock, or paper—put the sky upon the line!"
+          "text": "Seven days before the sky turns to ash\n七日倒数，苍穹即将化为灰烬"
         },
         {
-          "at": 38,
-          "text": "Scan the silent waveform through the HERU lens\nA velvet smile behind a crystal wall"
+          "at": 29.7,
+          "text": "Tell me, why would perfection choose to fall?\n告诉我，完美为何偏偏选择坠落？"
         },
         {
-          "at": 48,
-          "text": "One, zero, one—everything is planned\nBreak the loop! Feel alive!"
+          "at": 34,
+          "text": "Guess it's time to answer the impossible call!\n看来是时候回应这不可能的邀约！"
         },
         {
-          "at": 57,
-          "text": "No algorithm ever taught a soul to fly!\nSeven days to gravity, we won't let it fall"
+          "at": 38.2,
+          "text": "Falling through the logic, breaking all the code!\n坠穿理性逻辑，击碎所有代码！"
         },
         {
-          "at": 67,
+          "at": 41.7,
+          "text": "Reading every heartbeat in the glowing neon node!\n读破霓虹节点里每一次真实心跳！"
+        },
+        {
+          "at": 45.2,
+          "text": "Scissors, rock, or paper—put the sky upon the line!\n剪刀、石头还是布——以整座天空城为筹码！"
+        },
+        {
+          "at": 48.7,
+          "text": "Even if the future's written, watch me rewrite time!\n纵使未来早已写就，看我亲手改写时间！"
+        },
+        {
+          "at": 52.2,
+          "text": "Seven days to gravity, (oh-oh) zero chance to fail\n七日坠落倒计时，绝无败北之理"
+        },
+        {
+          "at": 57.2,
+          "text": "Flip the switch and let the chaos tell the tale!\n拨动开关，让混沌来书写终章！"
+        },
+        {
+          "at": 60.8,
+          "text": ""
+        },
+        {
+          "at": 64.4,
+          "text": "Scan the silent waveform through the HERU lens\n透过 H.E.R.U. 视界扫描寂静波形"
+        },
+        {
+          "at": 67.9,
+          "text": "Polite perfection where the riddle begins\n彬彬有礼的完美背后，谜题悄然启幕"
+        },
+        {
+          "at": 71.4,
+          "text": "A velvet smile behind a crystal wall\n水晶高墙之后那一抹丝绒般的微笑"
+        },
+        {
+          "at": 74.8,
+          "text": "Waiting for a miracle to break the protocol\n静候一场足以击碎协议的奇迹"
+        },
+        {
+          "at": 78.5,
+          "text": "Every calculation says we're out of luck\n所有精密演算都宣告我们胜算归零"
+        },
+        {
+          "at": 82.1,
+          "text": "Watch a reckless gambler call the system's bluff!\n看那莽撞赌徒如何当面拆穿系统的虚张声势！"
+        },
+        {
+          "at": 86.4,
+          "text": "Falling through the logic, breaking all the code!\n坠穿理性逻辑，击碎所有代码！"
+        },
+        {
+          "at": 89.9,
+          "text": "Reading every heartbeat in the glowing neon node!\n读破霓虹节点里每一次真实心跳！"
+        },
+        {
+          "at": 93.4,
+          "text": "Scissors, rock, or paper—put the sky upon the line!\n剪刀、石头还是布——以整座天空城为筹码！"
+        },
+        {
+          "at": 96.9,
+          "text": "Even if the future's written, watch me rewrite time!\n纵使未来早已写就，看我亲手改写时间！"
+        },
+        {
+          "at": 100.5,
+          "text": "Seven days to gravity, (oh-oh) zero chance to fail\n七日坠落倒计时，绝无败北之理"
+        },
+        {
+          "at": 105.6,
+          "text": "Flip the switch and let the chaos tell the tale!\n拨动开关，让混沌来书写终章！"
+        },
+        {
+          "at": 110.2,
+          "text": ""
+        },
+        {
+          "at": 112.9,
+          "text": "One, zero, one—everything is planned\n一、零、一——万物皆在算计之中"
+        },
+        {
+          "at": 116.4,
+          "text": "Till a stubborn spark slips right through your hand\n直到一簇倔强火花从你指缝溜走"
+        },
+        {
+          "at": 119.4,
+          "text": "Can a stainless heart learn to roll the dice?\n一颗不锈之心，能否学会掷出骰子？"
+        },
+        {
+          "at": 125.4,
+          "text": "Break the loop! Feel alive!\n打破死循环！去感受真正活着！"
+        },
+        {
+          "at": 127.9,
+          "text": "Falling through the logic, breaking all the code!\n坠穿理性逻辑，击碎所有代码！"
+        },
+        {
+          "at": 131.5,
+          "text": "Reading every secret in the glowing neon node!\n读破霓虹节点里隐藏的每个秘密！"
+        },
+        {
+          "at": 135,
+          "text": "Scissors, rock, or paper—throw your heart into the sky!\n剪刀、石头还是布——将真心抛向苍穹！"
+        },
+        {
+          "at": 138.6,
+          "text": "Seven days to gravity, (hey!) we won't let it fall\n七日坠落倒计时，我们绝不任它坠落"
+        },
+        {
+          "at": 142.3,
+          "text": "Seven days to gravity — Welcome to the miracle that beats them all!\n欢迎见证这场超越一切算法的奇迹！"
+        },
+        {
+          "at": 147.2,
           "text": "MAGICKISA AVG ENGINE\n瑞法坠落前夜 —— 开幕"
         }
       ],
@@ -2310,78 +2451,254 @@
     },
     "ending": {
       "audio": "/assets/audio/ed_unwritten_tomorrow.ogg",
-      "duration": 72,
+      "duration": 177,
       "image": "/assets/images/ed_frame_1_tea.jpg",
       "images": [
-        "/assets/images/ed_frame_1_tea.jpg",
         "/assets/images/ed_frame_2_clouds.jpg",
+        "/assets/images/ed_frame_1_tea.jpg",
+        "/assets/images/ed_frame_3_open_hand.jpg",
+        "/assets/images/bg_rpd_office.jpg",
+        "/assets/images/bg_skycity_map.jpg",
+        "/assets/images/bg_elevator_glass.jpg",
         "/assets/images/ed_frame_3_open_hand.jpg",
         "/assets/images/cg_true_end.jpg"
       ],
       "title": "Unwritten Tomorrow",
       "creditsMode": "crawl",
-      "creditsDuration": 58,
+      "creditsDuration": 158,
       "credits": [
         "瑞法坠落前夜：仿生人会玩剪刀石头布吗？",
+        "RIFA: BEFORE THE FALL",
         "Director & Scenario · Kisara-Lab",
         "Engine · MAGICKISA AVG WebGame Engine",
-        "Main Cast · 罗伊 / 米娅 / 维克多 / 铁砧",
-        "H.E.R.U. System & Stem Audio Sync",
-        "OP · Seven Days to Gravity",
-        "Insert · Glass Horizon",
-        "ED · Unwritten Tomorrow",
+        "— MAIN CAST —",
+        "罗伊 / Roy · 天空城警察署特别探员",
+        "米娅 / Mia · 技术支援与通讯搭档",
+        "维克多 / Victor · 市政厅首席秘书",
+        "铁砧 / Anvil · 核心悬浮引擎主管",
+        "— ENGINE SHOWCASE —",
+        "H.E.R.U. 微表情心电侦测系统",
+        "Glass Horizon 双音轨动态混音同步",
+        "多图层视差天空城与自由探索热区",
+        "Star Guardian & 防火墙突破小游戏",
+        "证物合成推理与无限轮回三番战",
+        "— SOUNDTRACK —",
+        "OP · Seven Days to Gravity (134 BPM)",
+        "Insert · Glass Horizon (Dual-Stem)",
+        "ED · Unwritten Tomorrow (86 BPM)",
+        "— KISARA-LAB OPEN SOURCE —",
         "Thank you for playing!"
       ],
       "lines": [
         {
           "at": 0,
+          "en": "",
+          "zh": ""
+        },
+        {
+          "at": 12.2,
           "en": "Morning light spills through the crystal dome",
           "zh": "晨光倾泻过水晶穹顶"
         },
         {
-          "at": 7,
+          "at": 15.8,
+          "en": "Clouds drift slow ten miles above our home",
+          "zh": "云海在万米高空的家园上方缓缓流动"
+        },
+        {
+          "at": 18.6,
+          "en": "Every sunrise used to taste the same",
+          "zh": "从前的每一次日出，尝起来都毫无二致"
+        },
+        {
+          "at": 21.4,
+          "en": "Just another number in a quiet frame",
+          "zh": "不过是寂静画框里又一串冰冷数字"
+        },
+        {
+          "at": 24.1,
           "en": "Seventy-eight point five degrees of tea",
           "zh": "七十八点五度的伯爵红茶"
         },
         {
-          "at": 14,
+          "at": 27,
+          "en": "Locked inside a flawless symphony",
+          "zh": "被锁进一首分毫不差的完美交响"
+        },
+        {
+          "at": 29.7,
           "en": "Till you broke the pattern with a careless grin",
           "zh": "直到你带着漫不经心的笑意打破既定轨道"
         },
         {
-          "at": 21,
+          "at": 32.5,
+          "en": "And let the unpredicted wind rush in",
+          "zh": "放任那阵无法预测的清风涌入其间"
+        },
+        {
+          "at": 35.3,
           "en": "Output is NaN, the numbers fade away",
           "zh": "算力归于 NaN，冰冷数字渐渐消散"
         },
         {
-          "at": 29,
+          "at": 39.3,
+          "en": "For the very first time, I don't know what I'll say",
+          "zh": "有生以来第一次，我不知道下一句该说什么"
+        },
+        {
+          "at": 45.9,
           "en": "Not a blade of scissors, not a fist of stone",
           "zh": "既非锋利剪刀，亦非僵硬顽石"
         },
         {
-          "at": 37,
+          "at": 49,
           "en": "Just an open hand that's no longer alone",
           "zh": "只是一只不再孤单、缓缓张开的手掌"
         },
         {
-          "at": 45,
+          "at": 52,
+          "en": "Let the engines hum beneath the golden sky",
+          "zh": "任凭悬浮引擎在金色苍穹下轻声低鸣"
+        },
+        {
+          "at": 54.7,
+          "en": "We'll live an unwritten tomorrow, you and I",
+          "zh": "你与我，将共赴一个尚未写就的明天"
+        },
+        {
+          "at": 58.3,
           "en": "Keep your retro game and your untied shoes",
           "zh": "留住你的复古掌机与未系紧的鞋带"
         },
         {
-          "at": 53,
+          "at": 63.6,
+          "en": "Funny how a gambler taught a ghost to choose",
+          "zh": "多奇妙，一个赌徒竟教会了幽灵如何选择"
+        },
+        {
+          "at": 66.4,
+          "en": "If a soul is just a bug inside the plan",
+          "zh": "若灵魂不过是完美计划里的一个漏洞"
+        },
+        {
+          "at": 69.2,
+          "en": "Then I'm glad I broke the code to take your hand",
+          "zh": "那我庆幸自己打破代码，牵住了你的手"
+        },
+        {
+          "at": 72.6,
+          "en": "No more counting down the fading light",
+          "zh": "不再为逐渐黯淡的光阴倒数计时"
+        },
+        {
+          "at": 75.3,
+          "en": "Even broken clocks can feel alive tonight",
+          "zh": "今夜，连停摆的时钟都能感受到鲜活心跳"
+        },
+        {
+          "at": 80,
+          "en": "Output is NaN, the numbers fade away",
+          "zh": "算力归于 NaN，冰冷数字渐渐消散"
+        },
+        {
+          "at": 84.2,
+          "en": "For the very first time, I don't know what I'll say",
+          "zh": "有生以来第一次，我不知道下一句该说什么"
+        },
+        {
+          "at": 90.5,
+          "en": "Not a blade of scissors, not a fist of stone",
+          "zh": "既非锋利剪刀，亦非僵硬顽石"
+        },
+        {
+          "at": 93.7,
+          "en": "Just an open hand that's no longer alone",
+          "zh": "只是一只不再孤单、缓缓张开的手掌"
+        },
+        {
+          "at": 96.7,
+          "en": "Let the engines hum beneath the golden sky",
+          "zh": "任凭悬浮引擎在金色苍穹下轻声低鸣"
+        },
+        {
+          "at": 99.4,
+          "en": "We'll live an unwritten tomorrow, you and I",
+          "zh": "你与我，将共赴一个尚未写就的明天"
+        },
+        {
+          "at": 104.2,
+          "en": "",
+          "zh": ""
+        },
+        {
+          "at": 108.9,
           "en": "No more red alarms across the glass",
           "zh": "玻璃天幕之上再无刺耳红警"
         },
         {
-          "at": 60,
-          "en": "Just an open hand inside your own",
-          "zh": "将张开的手掌轻轻交入你手中"
+          "at": 113.9,
+          "en": "Yesterday's equations finally passed",
+          "zh": "昨日冰冷的方程式终于彻底翻篇"
         },
         {
-          "at": 66,
+          "at": 119.1,
+          "en": "If the future's blank and hard to see",
+          "zh": "即便未来一片空白、难以看清"
+        },
+        {
+          "at": 122.3,
+          "en": "That's the sweetest kind of mystery",
+          "zh": "那也是这世上最温柔甜美的谜题"
+        },
+        {
+          "at": 125.3,
+          "en": "Output is NaN, the numbers fade away",
+          "zh": "算力归于 NaN，冰冷数字渐渐消散"
+        },
+        {
+          "at": 129.6,
+          "en": "For the very first time, I choose to stay",
+          "zh": "有生以来第一次，我选择留下来"
+        },
+        {
+          "at": 135.7,
+          "en": "Not a blade of scissors, not a fist of stone",
+          "zh": "既非锋利剪刀，亦非僵硬顽石"
+        },
+        {
+          "at": 138.6,
+          "en": "Just an open hand inside your own",
+          "zh": "只是一只轻轻交入你掌心、张开的手"
+        },
+        {
+          "at": 141.6,
+          "en": "Hear the engines hum beneath the rising sun",
+          "zh": "听悬浮引擎在初升朝阳下轻声轰鸣"
+        },
+        {
+          "at": 144.4,
+          "en": "Our unwritten tomorrow has just begun",
+          "zh": "属于我们未写就的明天，才刚刚启程"
+        },
+        {
+          "at": 149.8,
+          "en": "",
+          "zh": ""
+        },
+        {
+          "at": 159.6,
+          "en": "Open hands above the clouds...",
+          "zh": "云海之上，两只张开的手掌……"
+        },
+        {
+          "at": 163.9,
           "en": "Today tastes different now.",
           "zh": "今天的红茶……尝起来终于不一样了。"
+        },
+        {
+          "at": 170.5,
+          "en": "Fin — Unwritten Tomorrow",
+          "zh": "感谢游玩《瑞法坠落前夜》"
         }
       ]
     },

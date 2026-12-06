@@ -126,6 +126,66 @@ test("OP renderer tolerates both absent and empty subtitle arrays", () => {
     );
   }
 });
+test("OP and ED renderers hide empty instrumental break lyrics and tolerate repeated storyboard images", () => {
+  const p = assertProject(blankProject("modern"));
+  p.media.opening = {
+    duration: 151,
+    images: ["/bg1.jpg", "/bg2.jpg", "/bg1.jpg"],
+    pages: [
+      { at: 0, text: "Intro\n序曲" },
+      { at: 21.8, text: "" },
+    ],
+  };
+  p.media.ending = {
+    duration: 177,
+    images: ["/ed1.jpg", "/ed2.jpg", "/ed1.jpg"],
+    lines: [
+      { at: 0, en: "", zh: "" },
+      { at: 12.2, en: "Morning light", zh: "晨光" },
+    ],
+  };
+  const opIntroHtml = renderToString(
+    createElement(ReleasePresentation, {
+      project: p,
+      mode: "opening",
+      time: 5,
+      onSkip() {},
+      resolveAsset: (s) => s,
+    }),
+  );
+  assert.ok(opIntroHtml.includes("op-lyrics"));
+  const opBreakHtml = renderToString(
+    createElement(ReleasePresentation, {
+      project: p,
+      mode: "opening",
+      time: 22,
+      onSkip() {},
+      resolveAsset: (s) => s,
+    }),
+  );
+  assert.ok(!opBreakHtml.includes("op-lyrics"));
+
+  const edIntroHtml = renderToString(
+    createElement(ReleasePresentation, {
+      project: p,
+      mode: "ending",
+      time: 2,
+      onSkip() {},
+      resolveAsset: (s) => s,
+    }),
+  );
+  assert.ok(!edIntroHtml.includes("ed-subtitle"));
+  const edVerseHtml = renderToString(
+    createElement(ReleasePresentation, {
+      project: p,
+      mode: "ending",
+      time: 13,
+      onSkip() {},
+      resolveAsset: (s) => s,
+    }),
+  );
+  assert.ok(edVerseHtml.includes("ed-subtitle"));
+});
 test("read chapter jumps do not reapply onEnter and blocked chapters reject jumps", () => {
   const p = assertProject(blankProject("modern"));
   p.nodes[0].onEnter = [
