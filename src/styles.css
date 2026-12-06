@@ -210,8 +210,8 @@ button {
   bottom: 0;
   left: 0;
   background:
-    linear-gradient(90deg, #050709c7, #0507092e 58%, #05070985),
-    linear-gradient(0deg, rgba(5, 7, 9, 0.72), transparent 45%);
+    linear-gradient(90deg, rgba(5, 7, 12, 0.9) 0%, rgba(5, 7, 12, 0.62) 52%, rgba(5, 7, 12, 0.25) 100%),
+    linear-gradient(0deg, rgba(5, 7, 9, 0.78), transparent 45%);
 }
 .title-content {
   position: absolute;
@@ -1447,8 +1447,8 @@ button {
 .music-now-playing {
   position: fixed;
   z-index: 8;
-  right: 24px;
-  top: 76px;
+  right: 20px;
+  top: 114px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2779,34 +2779,16 @@ button {
 }
 
 /* Visual QA Polishing Overrides */
-.title-screen::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(6, 11, 22, 0.84) 0%,
-    rgba(6, 11, 22, 0.56) 52%,
-    rgba(6, 11, 22, 0.25) 100%
-  );
-  pointer-events: none;
-  z-index: 0;
-}
-
-.title-screen > * {
-  position: relative;
-  z-index: 1;
-}
-
 .avg-shell {
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  height: calc(100vh - 104px);
+  min-height: 540px;
 }
 
 .avg-shell .stage {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 420px;
 }
 
 .parallax-stage {
@@ -2869,13 +2851,16 @@ button {
 }
 
 .heru-top-bar {
-  top: 56px;
-  left: 16px;
+  top: 114px;
+  left: 50%;
+  transform: translateX(-50%);
   right: auto;
 }
 
 .heru-telemetry-panel {
-  top: 98px;
-  left: 16px;
+  top: 158px;
+  left: 50%;
+  transform: translateX(-50%);
   right: auto;
+  max-width: 340px;
 }

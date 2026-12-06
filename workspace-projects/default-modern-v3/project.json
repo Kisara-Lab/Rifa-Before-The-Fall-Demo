@@ -228,7 +228,13 @@
       "id": "opening-dedication",
       "title": "OP · Seven Days to Gravity",
       "chapter": "序章",
-      "lines": [],
+      "lines": [
+        {
+          "id": "rifa-dedication-1",
+          "text": "瑞法坠落前夜 —— 献词",
+          "speaker": ""
+        }
+      ],
       "next": "prologue-office",
       "presentation": "dedication"
     },

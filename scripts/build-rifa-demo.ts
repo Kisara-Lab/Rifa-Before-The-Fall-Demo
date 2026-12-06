@@ -299,7 +299,13 @@ const project: StoryProject = {
       title: "OP · Seven Days to Gravity",
       chapter: "序章",
       presentation: "dedication",
-      lines: [],
+      lines: [
+        {
+          id: "rifa-dedication-1",
+          speaker: "",
+          text: "瑞法坠落前夜 —— 献词",
+        },
+      ],
       next: "prologue-office",
     },
     // ==================== 序章 ====================
