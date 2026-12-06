@@ -2721,3 +2721,59 @@ button {
   font-size: 11px;
   opacity: 0.75;
 }
+
+/* Stem Audio & Translucent Glass Lyrics */
+.stem-stage-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 16;
+}
+
+.stem-glass-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 214, 165, 0.08) 0%,
+    rgba(167, 139, 250, 0.14) 48%,
+    rgba(46, 242, 255, 0.1) 100%
+  );
+  animation: stem-shimmer-in 1.2s ease-out forwards;
+}
+
+@keyframes stem-shimmer-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.stem-lyrics-overlay {
+  position: absolute;
+  top: 72px;
+  right: 24px;
+  max-width: 360px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(10px);
+  color: rgba(248, 250, 252, 0.94);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.35);
+  animation: stem-shimmer-in 0.8s ease-out forwards;
+}
+
+.stem-lyrics-tag {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #a5f3fc;
+  margin-bottom: 4px;
+}
+
+.stem-lyrics-overlay p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-style: italic;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}

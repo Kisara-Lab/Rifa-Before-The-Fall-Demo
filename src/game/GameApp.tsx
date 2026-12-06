@@ -23,6 +23,7 @@ import { HeruOverlay } from "./HeruOverlay";
 import { ParallaxStage } from "./ParallaxStage";
 import { HotspotLayer } from "./HotspotLayer";
 import { PlayerFlowchart } from "./PlayerFlowchart";
+import { StemAudioPlayer } from "./StemAudioPlayer";
 import type { MinigameDefinition } from "../engine/types";
 import {
   PlayerSlots,
@@ -621,7 +622,7 @@ export function GameSession({
   const galleryAudioGroup = useRef(new Set<HTMLAudioElement>()).current;
   const bgm = !started
     ? project.titleScreen.music
-    : save.presentation || save.sequence
+    : save.presentation || save.sequence || node?.stemAudio
       ? undefined
       : playback.src;
   useEffect(() => {
@@ -1286,15 +1287,29 @@ export function GameSession({
         !store.runtime.pendingMinigame &&
         !activeMenuMinigame &&
         !node?.presentation && (
-          <HeruOverlay
-            node={node}
-            line={line}
-            materials={project.materials}
-            unlockedMaterials={save.unlockedMaterials}
-            onAction={(action, errorConfig) =>
-              invoke(() => store.resolveHeruAction(action, errorConfig))
-            }
-          />
+          <>
+            <HeruOverlay
+              node={node}
+              line={line}
+              materials={project.materials}
+              unlockedMaterials={save.unlockedMaterials}
+              onAction={(action, errorConfig) =>
+                invoke(() => store.resolveHeruAction(action, errorConfig))
+              }
+            />
+            <StemAudioPlayer
+              node={node}
+              line={line}
+              volume={
+                save.audio.muted
+                  ? 0
+                  : save.audio.volume * preferences.bgmVolume
+              }
+              resolveSrc={(s) =>
+                deploymentResource(s, import.meta.env.BASE_URL) || s
+              }
+            />
+          </>
         )}
       {(store.runtime.pendingMinigame || activeMenuMinigame) && (
         <MinigameHost

@@ -4,12 +4,20 @@ import { minigameRegistry, type MinigameComponentProps } from "../minigame";
 export function SpaceShooterMinigame({
   definition,
   config,
+  variables,
   onProgress,
   onFinish,
 }: MinigameComponentProps) {
   const targetScore = Math.max(10, Number(config.targetScore ?? 100) || 100);
   const duration = Math.max(5, Number(config.duration ?? 30) || 30);
-  const initialLives = Math.max(1, Number(config.lives ?? 3) || 3);
+  const theme = config.theme === "cyber" ? "cyber" : "retro";
+  const buffVar =
+    typeof config.buffVariable === "string" ? config.buffVariable : "";
+  const buffed = Boolean(
+    buffVar && (variables?.[buffVar] === true || variables?.[buffVar] === "S"),
+  );
+  const initialLives =
+    Math.max(1, Number(config.lives ?? 3) || 3) + (buffed ? 2 : 0);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hud, setHud] = useState({
@@ -93,7 +101,12 @@ export function SpaceShooterMinigame({
 
       fireCooldown -= dt;
       if (fireCooldown <= 0) {
-        bullets.push({ x: playerX, y: playerY - 18 });
+        if (buffed) {
+          bullets.push({ x: playerX - 8, y: playerY - 16 });
+          bullets.push({ x: playerX + 8, y: playerY - 16 });
+        } else {
+          bullets.push({ x: playerX, y: playerY - 18 });
+        }
         fireCooldown = 0.16;
       }
 
@@ -141,30 +154,70 @@ export function SpaceShooterMinigame({
       }
 
       // Draw
-      ctx.fillStyle = "#0b101b";
+      ctx.fillStyle = theme === "cyber" ? "#030a14" : "#0b101b";
       ctx.fillRect(0, 0, W, H);
 
+      if (theme === "cyber") {
+        ctx.strokeStyle = "rgba(46, 242, 255, 0.14)";
+        ctx.lineWidth = 1;
+        const offset = (elapsed * 48) % 32;
+        for (let gx = 0; gx < W; gx += 32) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, H);
+          ctx.stroke();
+        }
+        for (let gy = offset; gy < H; gy += 32) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(W, gy);
+          ctx.stroke();
+        }
+      }
+
       // Player ship
-      ctx.fillStyle = "#f3c86e";
       ctx.beginPath();
       ctx.moveTo(playerX, playerY - 16);
       ctx.lineTo(playerX - 13, playerY + 14);
       ctx.lineTo(playerX + 13, playerY + 14);
       ctx.closePath();
-      ctx.fill();
+      if (theme === "cyber") {
+        ctx.strokeStyle = "#2ef2ff";
+        ctx.lineWidth = 2;
+        ctx.fillStyle = "rgba(46, 242, 255, 0.2)";
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#f3c86e";
+        ctx.fill();
+      }
 
       // Bullets
-      ctx.fillStyle = "#7ee2a8";
+      ctx.fillStyle = theme === "cyber" ? "#2ef2ff" : "#7ee2a8";
       for (const b of bullets) {
         ctx.fillRect(b.x - 2, b.y - 8, 4, 12);
       }
 
       // Enemies
-      ctx.fillStyle = "#ff7b7b";
       for (const en of enemies) {
-        ctx.beginPath();
-        ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (theme === "cyber") {
+          ctx.strokeStyle = "#ff4d9d";
+          ctx.lineWidth = 2;
+          ctx.fillStyle = "rgba(255, 77, 157, 0.18)";
+          ctx.beginPath();
+          ctx.moveTo(en.x, en.y - en.r);
+          ctx.lineTo(en.x + en.r, en.y);
+          ctx.lineTo(en.x, en.y + en.r);
+          ctx.lineTo(en.x - en.r, en.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#ff7b7b";
+          ctx.beginPath();
+          ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       const timeLeft = Math.max(0, Math.ceil(duration - elapsed));
@@ -194,7 +247,7 @@ export function SpaceShooterMinigame({
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerdown", onPointerMove);
     };
-  }, [targetScore, duration, initialLives, onFinish, onProgress]);
+  }, [targetScore, duration, initialLives, theme, buffed, onFinish, onProgress]);
 
   return (
     <div className="minigame-shooter">
@@ -202,6 +255,7 @@ export function SpaceShooterMinigame({
         <span>
           {definition.title} · 目标 {targetScore} 分
         </span>
+        {buffed && <span>王牌摸鱼王 BUFF</span>}
         <span>得分：{hud.score}</span>
         <span>生命：{hud.lives}</span>
         <span>剩余：{hud.timeLeft}s</span>

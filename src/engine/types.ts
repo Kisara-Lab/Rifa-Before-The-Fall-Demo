@@ -101,6 +101,8 @@ export interface StoryLine {
   input?: { key: string; label: string; maxLength: number };
   minigame?: MinigameTrigger;
   heru?: HeruLineConfig;
+  stemVocalGain?: number;
+  lyrics?: string;
 }
 export interface ChoiceFeedback {
   correct?: boolean;
@@ -193,6 +195,7 @@ export interface StoryNode {
   enterSequence?: string;
   exitSequence?: string;
   heruMode?: boolean;
+  stemAudio?: { inst: string; vocal: string; fadeSeconds?: number };
 }
 export interface MaterialEntry {
   id: string;

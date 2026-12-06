@@ -144,6 +144,8 @@ const line = z
       .optional(),
     minigame: minigameTriggerSchema.optional(),
     heru: heruLineSchema.optional(),
+    stemVocalGain: z.number().finite().min(0).max(1).optional(),
+    lyrics: z.string().optional(),
   })
   .strict();
 const choiceFeedback = z
@@ -254,6 +256,14 @@ const node = z
     enterSequence: id.optional(),
     exitSequence: id.optional(),
     heruMode: z.boolean().optional(),
+    stemAudio: z
+      .object({
+        inst: z.string().min(1),
+        vocal: z.string().min(1),
+        fadeSeconds: z.number().finite().positive().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export const projectSchema = z
