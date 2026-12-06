@@ -35,11 +35,10 @@ export function HotspotLayer({
           style={{
             left: `${h.x}%`,
             top: `${h.y}%`,
-            width: `${h.width}%`,
-            height: `${h.height}%`,
           }}
           onClick={() => onTrigger(h.id)}
         >
+          <span className="hotspot-pin" aria-hidden="true" />
           <span className="hotspot-label">{h.label}</span>
         </button>
       ))}

@@ -222,8 +222,16 @@
       }
     }
   ],
-  "startNodeId": "prologue-office",
+  "startNodeId": "opening-dedication",
   "nodes": [
+    {
+      "id": "opening-dedication",
+      "title": "OP · Seven Days to Gravity",
+      "chapter": "序章",
+      "lines": [],
+      "next": "prologue-office",
+      "presentation": "dedication"
+    },
     {
       "id": "prologue-office",
       "title": "序章：上班摸鱼的艺术",
@@ -1243,39 +1251,39 @@
     {
       "id": "roy",
       "name": "罗伊",
-      "portrait": "/assets/images/char_roy.jpg",
+      "portrait": "/assets/images/char_roy.png",
       "expressions": {
-        "default": "/assets/images/char_roy.jpg"
+        "default": "/assets/images/char_roy.png"
       }
     },
     {
       "id": "mia",
       "name": "米娅",
-      "portrait": "/assets/images/char_mia.jpg",
+      "portrait": "/assets/images/char_mia.png",
       "expressions": {
-        "default": "/assets/images/char_mia.jpg",
-        "speechless": "/assets/images/char_mia_speechless.jpg",
-        "pout": "/assets/images/char_mia_pout.jpg",
-        "serious": "/assets/images/char_mia_serious.jpg"
+        "default": "/assets/images/char_mia.png",
+        "speechless": "/assets/images/char_mia_speechless.png",
+        "pout": "/assets/images/char_mia_pout.png",
+        "serious": "/assets/images/char_mia_serious.png"
       }
     },
     {
       "id": "victor",
       "name": "维克多",
-      "portrait": "/assets/images/char_victor.jpg",
+      "portrait": "/assets/images/char_victor.png",
       "expressions": {
-        "default": "/assets/images/char_victor.jpg",
-        "glasses": "/assets/images/char_victor_glasses.jpg",
-        "unmasked": "/assets/images/char_victor_unmasked.jpg"
+        "default": "/assets/images/char_victor.png",
+        "glasses": "/assets/images/char_victor_glasses.png",
+        "unmasked": "/assets/images/char_victor_unmasked.png"
       }
     },
     {
       "id": "anvil",
       "name": "铁砧",
-      "portrait": "/assets/images/char_anvil.jpg",
+      "portrait": "/assets/images/char_anvil.png",
       "expressions": {
-        "default": "/assets/images/char_anvil.jpg",
-        "shocked": "/assets/images/char_anvil_shocked.jpg"
+        "default": "/assets/images/char_anvil.png",
+        "shocked": "/assets/images/char_anvil_shocked.png"
       }
     }
   ],
@@ -1509,6 +1517,15 @@
         }
       ]
     },
+    "dedication": {
+      "title": "致天空城瑞法",
+      "pages": [
+        [
+          "七日之内，理性终结，此城必将坠落。\n—— 匿名预告函"
+        ]
+      ],
+      "hint": "进入 OP：《Seven Days to Gravity》"
+    },
     "chapterMusic": {
       "序章": "/assets/audio/bgm02_rpd_office.ogg",
       "第一幕": "/assets/audio/bgm03_investigation.ogg",
@@ -1559,7 +1576,7 @@
     "backdrop": "/assets/images/title_backdrop.jpg",
     "music": "/assets/audio/op_seven_days.ogg",
     "overline": "MAGICKISA AVG ENGINE · OFFICIAL DEMO",
-    "subtitle": "仿生人会玩剪刀石头布吗？",
+    "subtitle": "赛博轻推理 × AVG 引擎全功能开源演示",
     "studio": "Kisara-Lab"
   },
   "ui": {

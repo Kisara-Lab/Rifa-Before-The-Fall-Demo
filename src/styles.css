@@ -2777,3 +2777,105 @@ button {
   font-style: italic;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
+
+/* Visual QA Polishing Overrides */
+.title-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 11, 22, 0.84) 0%,
+    rgba(6, 11, 22, 0.56) 52%,
+    rgba(6, 11, 22, 0.25) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.title-screen > * {
+  position: relative;
+  z-index: 1;
+}
+
+.avg-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.avg-shell .stage {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.parallax-stage {
+  bottom: 98px;
+}
+
+.stage-footer,
+.notebook-strip {
+  position: relative;
+  z-index: 20;
+  background: rgba(10, 16, 28, 0.94);
+}
+
+.hotspot-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44%;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.hotspot-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: auto !important;
+  height: auto !important;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #38bdf8;
+  background: rgba(6, 19, 32, 0.88);
+  color: #f0f9ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.hotspot-btn:hover {
+  background: rgba(14, 116, 144, 0.94);
+  border-color: #7dd3fc;
+}
+
+.hotspot-pin {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.hotspot-label {
+  padding: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.heru-top-bar {
+  top: 56px;
+  left: 16px;
+  right: auto;
+}
+
+.heru-telemetry-panel {
+  top: 98px;
+  left: 16px;
+  right: auto;
+}

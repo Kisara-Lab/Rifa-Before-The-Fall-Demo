@@ -18,7 +18,7 @@ const project: StoryProject = {
   id: "rifa-before-the-fall-demo",
   title: "瑞法坠落前夜：仿生人会玩剪刀石头布吗？",
   version: "1.0.0",
-  startNodeId: "prologue-office",
+  startNodeId: "opening-dedication",
   variables: {
     game_score: { type: "number", initial: 0, description: "星际卫士99得分" },
     game_rank: { type: "string", initial: "B", description: "星际卫士99评级" },
@@ -55,37 +55,37 @@ const project: StoryProject = {
     {
       id: "roy",
       name: "罗伊",
-      portrait: IMG("char_roy.jpg"),
-      expressions: { default: IMG("char_roy.jpg") },
+      portrait: IMG("char_roy.png"),
+      expressions: { default: IMG("char_roy.png") },
     },
     {
       id: "mia",
       name: "米娅",
-      portrait: IMG("char_mia.jpg"),
+      portrait: IMG("char_mia.png"),
       expressions: {
-        default: IMG("char_mia.jpg"),
-        speechless: IMG("char_mia_speechless.jpg"),
-        pout: IMG("char_mia_pout.jpg"),
-        serious: IMG("char_mia_serious.jpg"),
+        default: IMG("char_mia.png"),
+        speechless: IMG("char_mia_speechless.png"),
+        pout: IMG("char_mia_pout.png"),
+        serious: IMG("char_mia_serious.png"),
       },
     },
     {
       id: "victor",
       name: "维克多",
-      portrait: IMG("char_victor.jpg"),
+      portrait: IMG("char_victor.png"),
       expressions: {
-        default: IMG("char_victor.jpg"),
-        glasses: IMG("char_victor_glasses.jpg"),
-        unmasked: IMG("char_victor_unmasked.jpg"),
+        default: IMG("char_victor.png"),
+        glasses: IMG("char_victor_glasses.png"),
+        unmasked: IMG("char_victor_unmasked.png"),
       },
     },
     {
       id: "anvil",
       name: "铁砧",
-      portrait: IMG("char_anvil.jpg"),
+      portrait: IMG("char_anvil.png"),
       expressions: {
-        default: IMG("char_anvil.jpg"),
-        shocked: IMG("char_anvil_shocked.jpg"),
+        default: IMG("char_anvil.png"),
+        shocked: IMG("char_anvil_shocked.png"),
       },
     },
   ],
@@ -109,6 +109,11 @@ const project: StoryProject = {
     { id: "stinger_c_duel_hit", src: AUD("stinger_c_duel_hit.ogg"), group: "se", volume: 1 },
   ],
   media: {
+    dedication: {
+      title: "致天空城瑞法",
+      pages: [["七日之内，理性终结，此城必将坠落。\n—— 匿名预告函"]],
+      hint: "进入 OP：《Seven Days to Gravity》",
+    },
     opening: {
       audio: AUD("op_seven_days.ogg"),
       duration: 36,
@@ -279,7 +284,7 @@ const project: StoryProject = {
     backdrop: IMG("title_backdrop.jpg"),
     music: AUD("op_seven_days.ogg"),
     overline: "MAGICKISA AVG ENGINE · OFFICIAL DEMO",
-    subtitle: "仿生人会玩剪刀石头布吗？",
+    subtitle: "赛博轻推理 × AVG 引擎全功能开源演示",
     studio: "Kisara-Lab",
   },
   ui: {
@@ -288,6 +293,15 @@ const project: StoryProject = {
     notifications: {},
   },
   nodes: [
+    // ==================== OP 开场 ====================
+    {
+      id: "opening-dedication",
+      title: "OP · Seven Days to Gravity",
+      chapter: "序章",
+      presentation: "dedication",
+      lines: [],
+      next: "prologue-office",
+    },
     // ==================== 序章 ====================
     {
       id: "prologue-office",
