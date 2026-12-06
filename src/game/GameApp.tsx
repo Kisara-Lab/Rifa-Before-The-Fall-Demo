@@ -193,6 +193,13 @@ export function GameSession({
 }) {
   const save = useSyncExternalStore(store.subscribe, store.getSnapshot),
     project = store.project;
+  useEffect(() => {
+    document.title = project.title;
+  }, [project.title]);
+  const resolveDeploymentSrc = useCallback(
+    (s: string) => deploymentResource(s, import.meta.env.BASE_URL) || s,
+    [],
+  );
   const [splash, setSplash] = useState(false);
   const ready = useCallback(() => setSplash(false), []);
   const [started, setStarted] = useState(embedded),
@@ -694,11 +701,40 @@ export function GameSession({
         !save.readMaterials.includes(m.id),
     );
   const musicTitle =
-    project.media.musicGallery?.find((t) => t.src === bgm)?.title ||
+    project.media.musicGallery?.find(
+      (t) =>
+        t.src === bgm ||
+        (started &&
+          !save.presentation &&
+          !save.sequence &&
+          node?.stemAudio &&
+          t.src === node.stemAudio.vocal),
+    )?.title ||
     bgm
       ?.split("/")
       .at(-1)
-      ?.replace(/\.mp3$/, "");
+      ?.replace(/\.(mp3|ogg|wav|m4a)$/i, "");
+  const playSe = useCallback(
+    (trackId: string) => {
+      if (save.audio.muted) return;
+      const track = project.audio.find((a) => a.id === trackId);
+      if (!track) return;
+      const audio = new Audio(track.src);
+      audio.volume = Math.max(
+        0,
+        Math.min(
+          1,
+          save.audio.volume * preferences.soundVolume * (track.volume ?? 1),
+        ),
+      );
+      void audio.play().catch(() => {});
+    },
+    [project.audio, save.audio.muted, save.audio.volume, preferences.soundVolume],
+  );
+  useEffect(() => {
+    if (!started || splash || save.presentation || !line?.se) return;
+    playSe(line.se);
+  }, [started, splash, save.presentation, save.nodeId, line?.id, line?.se, playSe]);
   // Keep gesture state across dialogue updates; re-rendering must not reset it.
   const wheelGesture = useRef({
     lastEvent: -Infinity,
@@ -847,6 +883,60 @@ export function GameSession({
       selected={selectedMaterial}
       markRead={markRead}
     />
+  );
+  const clueSynthesisSection = (project.syntheses?.length ?? 0) > 0 && (
+    <section className="clue-synthesis-box">
+      <h3>线索合成</h3>
+      <p className="clue-synthesis-hint">
+        选择 2 条已解锁线索进行推论合成（已选 {synthPick.length}/2）：
+      </p>
+      <div className="clue-synthesis-grid">
+        {project.materials
+          .filter((m) => save.unlockedMaterials.includes(m.id))
+          .map((m) => {
+            const selected = synthPick.includes(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                className={`clue-pick-btn ${selected ? "is-selected" : ""}`}
+                onClick={() => {
+                  setSynthFeedback("");
+                  setSynthPick((prev) =>
+                    prev.includes(m.id)
+                      ? prev.filter((x) => x !== m.id)
+                      : prev.length >= 2
+                        ? [prev[1], m.id]
+                        : [...prev, m.id],
+                  );
+                }}
+              >
+                {m.title}
+              </button>
+            );
+          })}
+      </div>
+      <div className="clue-synthesis-actions">
+        <button
+          type="button"
+          className="primary"
+          disabled={synthPick.length !== 2}
+          onClick={() => {
+            if (synthPick.length !== 2) return;
+            const res = store.synthesizeClues(synthPick[0], synthPick[1]);
+            setSynthFeedback(res.message);
+            if (res.ok) setSynthPick([]);
+          }}
+        >
+          合成推论
+        </button>
+        {synthFeedback && (
+          <span className="clue-synthesis-msg" role="status">
+            {synthFeedback}
+          </span>
+        )}
+      </div>
+    </section>
   );
   const overlays = (
     <>
@@ -1139,7 +1229,7 @@ export function GameSession({
           ) : panel === "notes" ? (
             <>
               <label>
-                旅者自由笔记
+                {uiLabel(project, "notes")}（自由笔记）
                 <textarea
                   aria-label="旅者自由笔记"
                   value={save.playerNotes}
@@ -1148,68 +1238,17 @@ export function GameSession({
                   }
                 />
               </label>
-              {(project.syntheses?.length ?? 0) > 0 && (
-                <section className="clue-synthesis-box">
-                  <h3>线索合成</h3>
-                  <p className="clue-synthesis-hint">
-                    选择 2 条已解锁线索进行推论合成（已选 {synthPick.length}/2）：
-                  </p>
-                  <div className="clue-synthesis-grid">
-                    {project.materials
-                      .filter((m) => save.unlockedMaterials.includes(m.id))
-                      .map((m) => {
-                        const selected = synthPick.includes(m.id);
-                        return (
-                          <button
-                            key={m.id}
-                            type="button"
-                            className={`clue-pick-btn ${selected ? "is-selected" : ""}`}
-                            onClick={() => {
-                              setSynthFeedback("");
-                              setSynthPick((prev) =>
-                                prev.includes(m.id)
-                                  ? prev.filter((x) => x !== m.id)
-                                  : prev.length >= 2
-                                    ? [prev[1], m.id]
-                                    : [...prev, m.id],
-                              );
-                            }}
-                          >
-                            {m.title}
-                          </button>
-                        );
-                      })}
-                  </div>
-                  <div className="clue-synthesis-actions">
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={synthPick.length !== 2}
-                      onClick={() => {
-                        if (synthPick.length !== 2) return;
-                        const res = store.synthesizeClues(
-                          synthPick[0],
-                          synthPick[1],
-                        );
-                        setSynthFeedback(res.message);
-                        if (res.ok) setSynthPick([]);
-                      }}
-                    >
-                      合成推论
-                    </button>
-                    {synthFeedback && (
-                      <span className="clue-synthesis-msg" role="status">
-                        {synthFeedback}
-                      </span>
-                    )}
-                  </div>
-                </section>
-              )}
+              {clueSynthesisSection}
               <h3>剧情笔记</h3>
               {save.notes.map((n, i) => (
                 <p key={i}>{n}</p>
               ))}
               {showMaterials("note")}
+            </>
+          ) : panel === "clue" ? (
+            <>
+              {clueSynthesisSection}
+              {showMaterials("clue")}
             </>
           ) : panel === "music" ? (
             <div className="material-list">
@@ -1281,36 +1320,6 @@ export function GameSession({
           )}
         </PlayerDialog>
       )}
-      {started &&
-        !save.presentation &&
-        !save.sequence &&
-        !store.runtime.pendingMinigame &&
-        !activeMenuMinigame &&
-        !node?.presentation && (
-          <>
-            <HeruOverlay
-              node={node}
-              line={line}
-              materials={project.materials}
-              unlockedMaterials={save.unlockedMaterials}
-              onAction={(action, errorConfig) =>
-                invoke(() => store.resolveHeruAction(action, errorConfig))
-              }
-            />
-            <StemAudioPlayer
-              node={node}
-              line={line}
-              volume={
-                save.audio.muted
-                  ? 0
-                  : save.audio.volume * preferences.bgmVolume
-              }
-              resolveSrc={(s) =>
-                deploymentResource(s, import.meta.env.BASE_URL) || s
-              }
-            />
-          </>
-        )}
       {(store.runtime.pendingMinigame || activeMenuMinigame) && (
         <MinigameHost
           definition={
@@ -1453,17 +1462,6 @@ export function GameSession({
             </button>
           </div>
         )}
-      {preferences.musicLabel &&
-        musicTitle &&
-        !save.presentation &&
-        !splash && (
-          <div className="music-now-playing">
-            <span>
-              <small>NOW PLAYING</small>
-              {musicTitle}
-            </span>
-          </div>
-        )}
       {splash && <EngineSplash project={project} onReady={ready} />}
       {!splash &&
         !save.presentation &&
@@ -1505,7 +1503,19 @@ export function GameSession({
           paused={!!panel || !!confirmation || !pageActive}
           onProgress={(time) => store.setPresentationPosition(time)}
           volume={save.audio.muted ? 0 : save.audio.volume}
-          onFinish={() => invoke(() => store.finishPresentation())}
+          onFinish={() =>
+            invoke(() => {
+              const kind = save.presentation?.id;
+              store.finishPresentation();
+              if (
+                kind === "opening" &&
+                store.runtime.done &&
+                store.runtime.node?.next
+              ) {
+                store.advance();
+              }
+            })
+          }
         />
       )}
       <header className="topbar player-topbar">
@@ -1574,7 +1584,17 @@ export function GameSession({
       <div className="progressbar player-location">
         <span>{node?.chapter}</span>
         <span>{node?.title}</span>
-        <span role="status">
+        {preferences.musicLabel &&
+          musicTitle &&
+          !save.presentation &&
+          !splash &&
+          node?.presentation !== "dedication" && (
+            <span className="music-now-playing" title={musicTitle}>
+              <small>NOW PLAYING</small>
+              {musicTitle}
+            </span>
+          )}
+        <span role="status" className="save-status-badge">
           {store.temporary
             ? "临时周目 · 不自动保存"
             : store.persistenceError
@@ -1596,12 +1616,6 @@ export function GameSession({
         )}
         {!save.sequence && (
           <>
-            <ParallaxStage
-              layers={node?.parallax}
-              resolveSrc={(s) =>
-                deploymentResource(s, import.meta.env.BASE_URL) || s
-              }
-            />
             <EngineViewport
               choiceHints={
                 project.ui?.enabled?.choiceHints === true &&
@@ -1623,35 +1637,98 @@ export function GameSession({
               onInput={(key, text) =>
                 invoke(() => store.setVariable(key, text))
               }
-            />
-            {started &&
-              !store.runtime.pendingMinigame &&
-              !activeMenuMinigame &&
-              !node?.presentation &&
-              node && (
-                <HotspotLayer
-                  nodeId={node.id}
-                  hotspots={node.hotspots}
-                  save={save}
-                  onTrigger={(id) => invoke(() => store.triggerHotspot(id))}
-                />
-              )}
-            {choices.length > 0 && node?.choiceTimeLimit && choiceTimeLeft > 0 && (
-              <div className="qte-timer-bar" role="timer" aria-label="限时抉择倒计时">
-                <span>限时抉择 {choiceTimeLeft.toFixed(1)}s</span>
-                <div className="qte-timer-track">
-                  <div
-                    className="qte-timer-fill"
-                    style={{
-                      width: `${Math.max(
-                        0,
-                        Math.min(100, (choiceTimeLeft / node.choiceTimeLimit) * 100),
-                      )}%`,
-                    }}
+              onOpenFlowchart={() => {
+                setChapterView("flowchart");
+                open("chapters");
+              }}
+              onOpenGallery={() => open("gallery")}
+              onReturnTitle={() => {
+                setStarted(false);
+                setPanel(null);
+                stopPlayback();
+              }}
+              stageBackdrop={
+                node?.parallax?.length ? (
+                  <ParallaxStage
+                    layers={node.parallax}
+                    resolveSrc={resolveDeploymentSrc}
                   />
-                </div>
-              </div>
-            )}
+                ) : undefined
+              }
+              stageOverlay={
+                started &&
+                !save.presentation &&
+                !save.sequence &&
+                !store.runtime.pendingMinigame &&
+                !activeMenuMinigame &&
+                !node?.presentation ? (
+                  <>
+                    <StemAudioPlayer
+                      node={node}
+                      line={line}
+                      volume={
+                        save.audio.muted
+                          ? 0
+                          : save.audio.volume * preferences.bgmVolume
+                      }
+                      paused={splash || !!panel || !!confirmation || !pageActive}
+                      resolveSrc={resolveDeploymentSrc}
+                    />
+                    <HeruOverlay
+                      node={node}
+                      line={line}
+                      materials={project.materials}
+                      unlockedMaterials={save.unlockedMaterials}
+                      paused={
+                        revealing || !!panel || !!confirmation || !pageActive
+                      }
+                      onPlaySe={playSe}
+                      onAction={(action, errorConfig) =>
+                        invoke(() =>
+                          store.resolveHeruAction(action, errorConfig),
+                        )
+                      }
+                    />
+                    {node && (
+                      <HotspotLayer
+                        nodeId={node.id}
+                        hotspots={node.hotspots}
+                        save={save}
+                        onTrigger={(id) =>
+                          invoke(() => store.triggerHotspot(id))
+                        }
+                      />
+                    )}
+                    {choices.length > 0 &&
+                      node?.choiceTimeLimit &&
+                      choiceTimeLeft > 0 && (
+                        <div
+                          className="qte-timer-bar"
+                          role="timer"
+                          aria-label="限时抉择倒计时"
+                        >
+                          <span>限时抉择 {choiceTimeLeft.toFixed(1)}s</span>
+                          <div className="qte-timer-track">
+                            <div
+                              className="qte-timer-fill"
+                              style={{
+                                width: `${Math.max(
+                                  0,
+                                  Math.min(
+                                    100,
+                                    (choiceTimeLeft / node.choiceTimeLimit) *
+                                      100,
+                                  ),
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                  </>
+                ) : undefined
+              }
+            />
             <footer className="stage-footer">
               <button
                 title="上一句"
@@ -1681,7 +1758,7 @@ export function GameSession({
               </button>
             </footer>
             <section className="notebook-strip">
-              <span>旅者笔记</span>
+              <span>{uiLabel(project, "notes")}</span>
               <input
                 aria-label="自由笔记"
                 value={save.playerNotes}
@@ -1690,6 +1767,16 @@ export function GameSession({
                   invoke(() => store.setPlayerNotes(e.target.value))
                 }
               />
+              {featureEnabled(project, "clue") && (
+                <button
+                  type="button"
+                  className="notebook-clue-btn"
+                  onClick={() => open("clue")}
+                >
+                  {uiLabel(project, "clue", "搜查证物")}
+                  {unread("clue") ? " · 新" : ""}
+                </button>
+              )}
             </section>
           </>
         )}

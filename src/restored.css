@@ -201,16 +201,31 @@
 }
 .character-layer {
   top: auto;
-  height: auto;
+  bottom: 0;
+  height: 84%;
+  width: min(34vw, 420px);
+  transform-origin: bottom center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
 .character-host {
-  height: auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
 .character-host img {
   display: block;
-  max-height: 48vh;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
   object-fit: contain;
-  mask-image: linear-gradient(#000 82%, transparent);
+  object-position: bottom center;
+  mask-image: none;
+  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.55));
 }
 .dialogue-text:has(.story-input) {
   display: block;

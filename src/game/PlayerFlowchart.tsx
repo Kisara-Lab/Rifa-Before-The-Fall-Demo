@@ -26,7 +26,7 @@ export function PlayerFlowchart({
   const chapters = useMemo(() => {
     const map = new Map<string, typeof project.nodes>();
     for (const n of project.nodes) {
-      if (n.presentation) continue;
+      if (n.presentation === "dedication") continue;
       const ch = n.chapter?.trim() || "主线流程";
       const list = map.get(ch) ?? [];
       list.push(n);
@@ -36,14 +36,18 @@ export function PlayerFlowchart({
   }, [project.nodes]);
 
   const exploredCount = project.nodes.filter(
-    (n) => !n.presentation && visited.has(n.id),
+    (n) => n.presentation !== "dedication" && visited.has(n.id),
   ).length;
-  const totalCount = project.nodes.filter((n) => !n.presentation).length;
+  const totalCount = project.nodes.filter(
+    (n) => n.presentation !== "dedication",
+  ).length;
+  const totalEndings = project.nodes.filter((n) => n.ending).length;
 
   return (
     <div className="player-flowchart">
       <p className="player-flowchart-summary">
-        已探索节点：{exploredCount} / {totalCount} · 点击已探索节点可回溯跳转
+        已探索节点：{exploredCount} / {totalCount} · 已解锁结局：{endings.size} /{" "}
+        {totalEndings} · 点击已探索节点可回溯跳转
       </p>
       {chapters.map(([chapterName, nodes]) => (
         <section key={chapterName} className="player-flowchart-chapter">

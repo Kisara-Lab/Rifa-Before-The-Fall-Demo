@@ -20,6 +20,11 @@ export function EngineViewport({
   pendingFeedback,
   onDismissFeedback,
   evaluation,
+  stageBackdrop,
+  stageOverlay,
+  onOpenFlowchart,
+  onOpenGallery,
+  onReturnTitle,
 }: {
   context: EngineRendererContext;
   onAdvance: () => void;
@@ -32,6 +37,11 @@ export function EngineViewport({
   pendingFeedback?: PendingChoiceFeedback | null;
   onDismissFeedback?: () => void;
   evaluation?: ResolvedEvaluation | null;
+  stageBackdrop?: ReactNode;
+  stageOverlay?: ReactNode;
+  onOpenFlowchart?: () => void;
+  onOpenGallery?: () => void;
+  onReturnTitle?: () => void;
 }) {
   const { project, node, line, save, choices } = context;
   const input = line?.input;
@@ -71,20 +81,23 @@ export function EngineViewport({
       className={`stage ${nvl ? "stage-nvl" : ""} ${node?.presentation === "dedication" && !context.save.presentation && !context.save.completed ? "dedication-stage" : ""}`}
       onClick={onAdvance}
     >
-      <img
-        key={node?.id}
-        className="scene-image"
-        src={
-          node?.background
-            ? resolveAsset(project, node.background)
-            : resolveScene(project, node?.title || "")
-        }
-        alt="场景插图"
-        onError={(e) => {
-          e.currentTarget.style.visibility = "hidden";
-        }}
-      />
+      {stageBackdrop ?? (
+        <img
+          key={node?.id}
+          className="scene-image"
+          src={
+            node?.background
+              ? resolveAsset(project, node.background)
+              : resolveScene(project, node?.title || "")
+          }
+          alt="场景插图"
+          onError={(e) => {
+            e.currentTarget.style.visibility = "hidden";
+          }}
+        />
+      )}
       <CharacterStage project={project} line={line} />
+      {stageOverlay}
       {questionImage && (
         <div className="question-media">
           <img
@@ -254,8 +267,33 @@ export function EngineViewport({
               <small>
                 {node?.next || node?.routes?.length
                   ? "点击或按 Space 继续"
-                  : "可查看历史、复盘或重新开始。"}
+                  : "可查看剧情树回溯分支、欣赏画廊或返回标题。"}
               </small>
+              {node?.ending &&
+                !node?.next &&
+                !node?.routes?.length &&
+                (onOpenFlowchart || onOpenGallery || onReturnTitle) && (
+                  <div
+                    className="ending-actions"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {onOpenFlowchart && (
+                      <button type="button" onClick={onOpenFlowchart}>
+                        剧情树回溯其他结局
+                      </button>
+                    )}
+                    {onOpenGallery && (
+                      <button type="button" onClick={onOpenGallery}>
+                        画廊与结局
+                      </button>
+                    )}
+                    {onReturnTitle && (
+                      <button type="button" onClick={onReturnTitle}>
+                        返回标题
+                      </button>
+                    )}
+                  </div>
+                )}
             </span>
           )}
         </div>

@@ -91,6 +91,7 @@ export interface StoryLine {
   text: string;
   image?: string;
   voice?: string;
+  se?: string;
   sequence?: string;
   pageBreak?: boolean;
   speaker?: string;
@@ -233,6 +234,7 @@ export interface EndingMedia {
   duration?: number;
   lyrics?: string;
   image?: string;
+  images?: string[];
   title?: string;
   creditsMode?: string;
   creditsDuration?: number;

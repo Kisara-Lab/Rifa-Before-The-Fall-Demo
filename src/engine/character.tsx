@@ -85,7 +85,7 @@ export function CharacterStage({
             className={`character-layer restored-character character-position-${l.position || "center"} character-enter-${l.enter||'fade'} ${!line?.characterId||line.characterId===c.id?'character-active':'character-muted'}`}
             style={{
               left: `${l.x ?? (l.position === "left" ? 25 : l.position === "right" ? 75 : 50)}%`,
-              bottom: `${100 - (l.y ?? 74)}%`,
+              bottom: `${Math.max(0, 100 - (l.y ?? 100))}%`,
               transform: `translateX(-50%) scale(${l.scale ?? 1})`,
               opacity: (l.opacity ?? 1)*(!line?.characterId||line.characterId===c.id?1:.52),
               zIndex: l.zIndex ?? (!line?.characterId||line.characterId===c.id?2:1),

@@ -42,6 +42,12 @@ export function resourceReferences(p: StoryProject): string[] {
           c.live2d?.model ? asset(c.live2d.model) : undefined,
         ]),
         ...p.nodes.flatMap((n) => (n.background ? [asset(n.background)] : [])),
+        ...p.nodes.flatMap((n) =>
+          (n.parallax || []).map((l) => asset(l.src)),
+        ),
+        ...p.nodes.flatMap((n) =>
+          n.stemAudio ? [n.stemAudio.inst, n.stemAudio.vocal] : [],
+        ),
         ...(p.resources.sceneRules || []).map((r) => asset(r.asset)),
         p.titleScreen.music,
         p.titleScreen.backdrop ? asset(p.titleScreen.backdrop) : undefined,
@@ -50,6 +56,7 @@ export function resourceReferences(p: StoryProject): string[] {
         ...(p.media.opening?.images || []).map(asset),
         p.media.ending?.audio,
         p.media.ending?.image ? asset(p.media.ending.image) : undefined,
+        ...(p.media.ending?.images || []).map(asset),
         p.media.ending?.lyrics,
         ...Object.values(p.media.chapterMusic || {}),
         ...(p.media.musicGallery || []).map((m) => m.src),

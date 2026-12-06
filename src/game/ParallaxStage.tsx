@@ -41,11 +41,12 @@ export function ParallaxStage({ layers, resolveSrc }: ParallaxStageProps) {
             className="parallax-layer"
             style={{
               opacity: layer.opacity ?? 1,
-              transform: `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) scale(1.06)`,
+              transform: `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) scale(1.08)`,
             }}
           />
         );
       })}
+      <div className="parallax-ambient-drift" />
     </div>
   );
 }

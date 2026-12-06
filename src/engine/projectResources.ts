@@ -51,6 +51,7 @@ export function mapProjectResources(
     p.media.ending.audio = optional(p.media.ending.audio);
     p.media.ending.lyrics = optional(p.media.ending.lyrics);
     p.media.ending.image = optional(p.media.ending.image);
+    p.media.ending.images = p.media.ending.images?.map(map);
   }
   if (p.media.chapterMusic)
     p.media.chapterMusic = Object.fromEntries(
@@ -64,6 +65,13 @@ export function mapProjectResources(
   });
   p.nodes.forEach((n) => {
     n.background = optional(n.background);
+    n.parallax?.forEach((layer) => {
+      layer.src = map(layer.src);
+    });
+    if (n.stemAudio) {
+      n.stemAudio.inst = map(n.stemAudio.inst);
+      n.stemAudio.vocal = map(n.stemAudio.vocal);
+    }
     n.lines.forEach((l) => {
       l.image = optional(l.image);
       l.voice = optional(l.voice);

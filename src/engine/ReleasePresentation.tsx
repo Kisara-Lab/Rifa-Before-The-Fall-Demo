@@ -53,6 +53,8 @@ export function ReleasePresentation({
       </div>
     );
   }
+  const fmt = (s: number) =>
+    `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   if (mode === "opening") {
     const w = media.opening || {},
       x = w.pages?.length
@@ -65,11 +67,17 @@ export function ReleasePresentation({
           ],
       L = w.images || [],
       h = x.reduce((k, C) => (time >= C.at ? C : k), x[0]),
-      d = L.length ? Math.floor(time / 14) % L.length : -1,
+      dur = w.duration || Math.max(1, L.length * 12),
+      slotDur = L.length ? dur / L.length : 14,
+      d = L.length ? Math.min(L.length - 1, Math.floor(time / slotDur)) : -1,
       p = w.credits;
     return (
       <div className="op-screen" role="dialog" aria-label="Opening">
-        <audio ref={audioRef} src={w.audio} preload="auto" />
+        <audio
+          ref={audioRef}
+          src={w.audio ? resolveAsset(w.audio) : undefined}
+          preload="auto"
+        />
         <div className="op-image-stack">
           {L.map((k, C) => (
             <img
@@ -87,7 +95,7 @@ export function ReleasePresentation({
             {p.website && <small>{p.website}</small>}
           </div>
         )}
-        {d === 4 && p?.production && (
+        {L.length >= 2 && d === L.length - 1 && p?.production && (
           <div className="op-credit production-credit">
             {p.production.map((k) => (
               <strong key={k}>{k}</strong>
@@ -114,11 +122,16 @@ export function ReleasePresentation({
         </div>
         <div className="op-progress">
           <span>{"OPENING"}</span>
-          <i
-            style={{
-              width: `${Math.min(100, (time / (w.duration || 1)) * 100)}%`,
-            }}
-          />
+          <div className="op-progress-track">
+            <i
+              style={{
+                width: `${Math.min(100, (time / dur) * 100)}%`,
+              }}
+            />
+          </div>
+          <span>
+            {fmt(time)} / {fmt(dur)}
+          </span>
         </div>
         <button className="op-skip" onClick={onSkip}>
           {"跳过 OP"}
@@ -128,20 +141,35 @@ export function ReleasePresentation({
   }
   const c = media.ending || {},
     v = c.lines || [],
-    y = v.length ? v.reduce((w, x) => (time >= x.at ? x : w), v[0]) : void 0;
+    y = v.length ? v.reduce((w, x) => (time >= x.at ? x : w), v[0]) : void 0,
+    edImages = c.images?.length ? c.images : c.image ? [c.image] : [],
+    edDur = c.duration || 42,
+    edSlot = edImages.length ? edDur / edImages.length : 14,
+    edIdx = edImages.length
+      ? Math.min(edImages.length - 1, Math.floor(time / edSlot))
+      : -1;
   return (
     <div
       className={`ed-screen${c.creditsMode === "crawl" ? " ed-crawl-active" : ""}`}
       role="dialog"
       aria-label="Ending"
     >
-      <audio ref={audioRef} src={c.audio} preload="auto" />
-      {c.image && (
-        <img
-          className="ed-image"
-          src={resolveAsset(c.image)}
-          alt="Ending backdrop"
-        />
+      <audio
+        ref={audioRef}
+        src={c.audio ? resolveAsset(c.audio) : undefined}
+        preload="auto"
+      />
+      {edImages.length > 0 && (
+        <div className="ed-image-stack">
+          {edImages.map((src, i) => (
+            <img
+              key={src}
+              className={edIdx === i ? "ed-image active" : "ed-image"}
+              src={resolveAsset(src)}
+              alt="Ending backdrop"
+            />
+          ))}
+        </div>
       )}
       <div className="ed-wash" />
       <div className="ed-header">{c.title || "ENDING"}</div>
@@ -196,11 +224,16 @@ export function ReleasePresentation({
         </div>
       )}
       <div className="ed-progress">
-        <i
-          style={{
-            width: `${Math.min(100, (time / (c.duration || 1)) * 100)}%`,
-          }}
-        />
+        <div className="ed-progress-track">
+          <i
+            style={{
+              width: `${Math.min(100, (time / edDur) * 100)}%`,
+            }}
+          />
+        </div>
+        <span className="ed-progress-time">
+          {fmt(time)} / {fmt(edDur)}
+        </span>
       </div>
       {children}
       <button className="ed-skip" onClick={onSkip}>

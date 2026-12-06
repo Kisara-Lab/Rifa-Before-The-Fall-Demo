@@ -17,6 +17,8 @@ export interface HeruOverlayProps {
   line: StoryLine | undefined;
   materials: MaterialEntry[];
   unlockedMaterials: string[];
+  paused?: boolean;
+  onPlaySe?: (trackId: string) => void;
   onAction: (
     action: "break" | "wrong" | "timeout",
     error: HeruErrorConfig,
@@ -28,6 +30,8 @@ export function HeruOverlay({
   line,
   materials,
   unlockedMaterials,
+  paused = false,
+  onPlaySe,
   onAction,
 }: HeruOverlayProps) {
   const heru: HeruLineConfig | undefined = line?.heru;
@@ -39,6 +43,7 @@ export function HeruOverlay({
   const [presenting, setPresenting] = useState(false);
   const [feedback, setFeedback] = useState<string>("");
   const [timeLeft, setTimeLeft] = useState<number>(0);
+  const [breakFlash, setBreakFlash] = useState(false);
   const [metrics, setMetrics] = useState(() => sampleHeruMetrics(heru, 0));
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const timeoutFiredRef = useRef<string | null>(null);
@@ -62,9 +67,15 @@ export function HeruOverlay({
     }
   }, [line?.id, heru?.error]);
 
-  // Countdown timer when ERROR is active and not paused for evidence selection
   useEffect(() => {
-    if (!visionOn || !heru?.error || presenting || timeLeft <= 0) return;
+    if (!breakFlash) return;
+    const t = window.setTimeout(() => setBreakFlash(false), 1100);
+    return () => window.clearTimeout(t);
+  }, [breakFlash]);
+
+  // Countdown timer when ERROR is active and not paused for evidence selection or reveal
+  useEffect(() => {
+    if (!visionOn || !heru?.error || presenting || paused || timeLeft <= 0) return;
     const id = window.setInterval(() => {
       setTimeLeft((prev) => {
         const next = Math.max(0, +(prev - 0.1).toFixed(1));
@@ -76,12 +87,13 @@ export function HeruOverlay({
       });
     }, 100);
     return () => window.clearInterval(id);
-  }, [visionOn, heru?.error, presenting, timeLeft, line?.id, onAction]);
+  }, [visionOn, heru?.error, presenting, paused, timeLeft, line?.id, onAction]);
 
-  // Real-time 3-channel waveform canvas & telemetry sampling
+  // Real-time 3-channel waveform canvas (60fps) & throttled telemetry metrics (150ms)
   useEffect(() => {
     if (!visionOn) return;
     let raf = 0;
+    let lastMetricsAt = 0;
     const start = performance.now();
     const historyR: number[] = [];
     const historyN: number[] = [];
@@ -90,7 +102,10 @@ export function HeruOverlay({
     const draw = (now: number) => {
       const t = (now - start) / 1000;
       const sample = sampleHeruMetrics(heru, t);
-      setMetrics(sample);
+      if (now - lastMetricsAt >= 150) {
+        lastMetricsAt = now;
+        setMetrics(sample);
+      }
 
       historyR.push(sample.rationality);
       historyN.push(sample.noise);
@@ -107,7 +122,6 @@ export function HeruOverlay({
           const h = canvas.height;
           ctx.clearRect(0, 0, w, h);
 
-          // Subtle grid
           ctx.strokeStyle = "rgba(0, 240, 255, 0.14)";
           ctx.lineWidth = 1;
           for (let y = 16; y < h; y += 16) {
@@ -162,10 +176,17 @@ export function HeruOverlay({
 
   if (!available) return null;
 
-  const handleInterceptClick = () => {
+  const triggerBreak = (errCfg: HeruErrorConfig) => {
+    setBreakFlash(true);
+    onPlaySe?.("stinger_a_break");
+    onAction("break", errCfg);
+  };
+
+  const handleInterceptClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!heru?.error) return;
     if (!heru.error.evidenceId) {
-      onAction("break", heru.error);
+      triggerBreak(heru.error);
       return;
     }
     setFeedback("");
@@ -176,12 +197,14 @@ export function HeruOverlay({
     if (!heru?.error) return;
     if (materialId === heru.error.evidenceId) {
       setPresenting(false);
-      onAction("break", heru.error);
+      triggerBreak(heru.error);
     } else {
       setFeedback("该线索无法指证此异常，请重新比对或继续。");
       onAction("wrong", heru.error);
     }
   };
+
+  const signalLocked = Boolean(heru?.subtext && matchRatio >= 0.92);
 
   return (
     <div
@@ -190,11 +213,21 @@ export function HeruOverlay({
     >
       {visionOn && <div className="heru-scanline-layer" aria-hidden="true" />}
 
-      <div className="heru-top-bar">
+      {breakFlash && (
+        <div className="heru-break-flash" role="status">
+          <strong>H.E.R.U. // LOGIC BREAK</strong>
+          <span>底层逻辑异常已截断</span>
+        </div>
+      )}
+
+      <div className="heru-top-bar" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           className={`heru-toggle-btn ${visionOn ? "is-on" : ""}`}
-          onClick={() => setVisionOn((v) => !v)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setVisionOn((v) => !v);
+          }}
           aria-pressed={visionOn}
         >
           <span className="heru-dot" />
@@ -207,7 +240,11 @@ export function HeruOverlay({
 
       {visionOn && (
         <>
-          <aside className="heru-telemetry-panel" aria-label="心智算法波形">
+          <aside
+            className="heru-telemetry-panel"
+            aria-label="心智算法波形"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="heru-telemetry-head">
               <span>H.E.R.U. OUTPUT</span>
               <span className="heru-freq-tag">{freq.toFixed(1)} MHz</span>
@@ -235,7 +272,12 @@ export function HeruOverlay({
           </aside>
 
           {(heru?.subtext || heru?.error) && (
-            <div className="heru-console" role="region" aria-label="HERU 解包控制台">
+            <div
+              className="heru-console"
+              role="region"
+              aria-label="HERU 解包控制台"
+              onClick={(e) => e.stopPropagation()}
+            >
               {heru?.subtext && (
                 <div className="heru-tuner-row">
                   <label className="heru-tuner-label" htmlFor="heru-freq-slider">
@@ -261,12 +303,18 @@ export function HeruOverlay({
                 </div>
               )}
 
+              {signalLocked && (
+                <div className="heru-signal-locked" role="status">
+                  ✓ 信号锁定 · 潜台词已解码
+                </div>
+              )}
+
               {heru?.subtext && (
                 <p
-                  className={`heru-subtext ${matchRatio >= 0.96 ? "is-clear" : ""}`}
+                  className={`heru-subtext ${signalLocked ? "is-clear" : ""}`}
                 >
                   <span className="heru-subtext-tag">
-                    {matchRatio >= 0.96 ? "DECODED" : "HEX-STREAM"}
+                    {signalLocked ? "DECODED" : "HEX-STREAM"}
                   </span>
                   {decodedSubtext}
                 </p>
@@ -307,6 +355,7 @@ export function HeruOverlay({
               role="dialog"
               aria-modal="true"
               aria-label="选择举证线索"
+              onClick={(e) => e.stopPropagation()}
             >
               <div className="heru-evidence-modal">
                 <header>
