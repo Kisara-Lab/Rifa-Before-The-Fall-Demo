@@ -90,6 +90,10 @@ export const rifaLocaleJa: LocalePack = {
     "gal-map": { title: "天空都市：リファ 全景マップ" },
     "gal-elevator": { title: "グラス・ホライズン" },
     "gal-tower": { title: "浮遊コアタワー（APEX CORE）" },
+    "gal-normal": { title: "Normal Ending · 修復されたバグ" },
+    "gal-hidden": { title: "Hidden Ending · 全サーバー最強のサボり王" },
+    "gal-rpd-alert": { title: "RPD レッドアラート · 残り三十分" },
+    "gal-tower-overload": { title: "コアタワー過負荷 · 最終対峙" },
   },
   minigames: {
     "mg-star-guardian": {

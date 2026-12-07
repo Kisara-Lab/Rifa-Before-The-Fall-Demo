@@ -81,6 +81,7 @@ export function mapProjectResources(
     }
     n.lines.forEach((l) => {
       l.image = optional(l.image);
+      l.cg = optional(l.cg);
       l.voice = optional(l.voice);
     });
   });

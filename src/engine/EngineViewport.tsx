@@ -55,6 +55,8 @@ export function EngineViewport({
     (!line
       ? [...(node?.lines ?? [])].reverse().find((l) => l.image)?.image
       : undefined);
+  const lastLine = node?.lines?.[node.lines.length - 1];
+  const activeCg = line ? line.cg : lastLine?.cg;
   const [stageError, setStageError] = useState<{
     id: string;
     message: string;
@@ -103,7 +105,15 @@ export function EngineViewport({
             }}
           />
         ))}
-      {!insertMode && <CharacterStage project={project} line={line} />}
+      {!insertMode && activeCg && (
+        <img
+          key={activeCg}
+          className="scene-image scene-cg"
+          src={resolveAsset(project, activeCg)}
+          alt={t(locale, "viewport.sceneAlt")}
+        />
+      )}
+      {!insertMode && !activeCg && <CharacterStage project={project} line={line} />}
       {stageOverlay}
       {questionImage && (
         <div className="question-media">

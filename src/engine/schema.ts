@@ -131,6 +131,7 @@ const line = z
     id,
     text: z.string(),
     image: z.string().optional(),
+    cg: z.string().optional(),
     voice: id.optional(),
     se: id.optional(),
     sequence: id.optional(),

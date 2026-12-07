@@ -58,6 +58,12 @@
       "name": "RPD办公室"
     },
     {
+      "id": "bg-office-alert",
+      "kind": "image",
+      "src": "/assets/images/bg_rpd_office_alert.jpg",
+      "name": "RPD办公室·红警夜"
+    },
+    {
       "id": "bg-map",
       "kind": "image",
       "src": "/assets/images/bg_skycity_map.jpg",
@@ -106,6 +112,12 @@
       "name": "悬浮核心塔顶"
     },
     {
+      "id": "bg-tower-overload",
+      "kind": "image",
+      "src": "/assets/images/bg_core_tower_overload.jpg",
+      "name": "悬浮核心塔·超载"
+    },
+    {
       "id": "bg-title",
       "kind": "image",
       "src": "/assets/images/title_backdrop.jpg",
@@ -118,10 +130,22 @@
       "name": "真结局CG：溢出变量"
     },
     {
+      "id": "cg-normal",
+      "kind": "image",
+      "src": "/assets/images/cg_normal_end.jpg",
+      "name": "普通结局CG：修复完成的Bug"
+    },
+    {
       "id": "cg-bad",
       "kind": "image",
       "src": "/assets/images/cg_bad_end.jpg",
       "name": "坏结局CG：重力的拥抱"
+    },
+    {
+      "id": "cg-hidden",
+      "kind": "image",
+      "src": "/assets/images/cg_hidden_end.jpg",
+      "name": "隐藏结局CG：全服第一摸鱼王"
     }
   ],
   "gallery": [
@@ -232,6 +256,42 @@
         "type": "visited",
         "nodeId": "act2-tower-debate"
       }
+    },
+    {
+      "id": "gal-normal",
+      "title": "Normal Ending · 修复完成的 Bug",
+      "asset": "/assets/images/cg_normal_end.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "end-normal"
+      }
+    },
+    {
+      "id": "gal-hidden",
+      "title": "Hidden Ending · 全服第一摸鱼王",
+      "asset": "/assets/images/cg_hidden_end.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "end-hidden"
+      }
+    },
+    {
+      "id": "gal-rpd-alert",
+      "title": "RPD 红警倒计时 · 最后三十分钟",
+      "asset": "/assets/images/bg_rpd_office_alert.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-deduction"
+      }
+    },
+    {
+      "id": "gal-tower-overload",
+      "title": "云端超载 · 终极对峙",
+      "asset": "/assets/images/bg_core_tower_overload.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act2-firewall"
+      }
     }
   ],
   "minigames": [
@@ -333,10 +393,12 @@
           "text": "左翼导弹，躲开！激光充能完毕——吃我一记星际大回旋吧，外星母舰！",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "grin",
           "characterLayers": [
             {
               "characterId": "roy",
               "position": "center",
+              "expression": "grin",
               "enter": "fade"
             }
           ],
@@ -349,17 +411,18 @@
           "text": "罗伊前辈！！紧急事态——你该不会又在用警务终端打游戏吧？！",
           "speaker": "米娅",
           "characterId": "mia",
-          "expression": "pout",
+          "expression": "shocked",
           "characterLayers": [
             {
               "characterId": "roy",
               "position": "left",
+              "expression": "sheepish",
               "enter": "none"
             },
             {
               "characterId": "mia",
               "position": "right",
-              "expression": "pout",
+              "expression": "shocked",
               "enter": "slide-right"
             }
           ]
@@ -413,7 +476,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "sheepish"
             },
             {
               "characterId": "mia",
@@ -427,10 +491,12 @@
           "text": "咳，基层民生无小事嘛。",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "sheepish",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "sheepish"
             },
             {
               "characterId": "mia",
@@ -463,7 +529,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "grin"
             },
             {
               "characterId": "mia",
@@ -477,10 +544,12 @@
           "text": "急什么，手感正热呢。刚才那局可是拿了 {{game_score}} 分（评级 {{game_rank}}）！",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "grin",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "grin"
             },
             {
               "characterId": "mia",
@@ -494,15 +563,17 @@
           "text": "……你是怪物吗？不过这种神经反射速度待会儿说不定真用得上。",
           "speaker": "米娅",
           "characterId": "mia",
+          "expression": "speechless",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "grin"
             },
             {
               "characterId": "mia",
               "position": "right",
-              "expression": "default"
+              "expression": "speechless"
             }
           ],
           "condition": {
@@ -528,13 +599,15 @@
         {
           "id": "pbr-1",
           "text": "言归正传。十分钟前，瑞法全城公共频道与 RPD 加密服务器同时收到了一封匿名预告函：「致天空城瑞法：七日之内，理性终结，此城必将坠落。」",
+          "image": "/assets/images/op_frame_4_alert.jpg",
           "speaker": "米娅",
           "characterId": "mia",
           "expression": "serious",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "mia",
@@ -548,10 +621,12 @@
           "text": "……哈？所有仿生人的底层协议都锁死了「城市存续高于一切」，这案子透着一股完全不讲逻辑的味道。",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "serious",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "mia",
@@ -563,13 +638,15 @@
         {
           "id": "pbr-3",
           "text": "没错！署长特批你动用实验型【H.E.R.U. 探测器】，它能直接读取并可视化仿生人的心智算法 Output。去吧前辈，七天倒计时开始了！",
+          "image": "/assets/images/op_frame_2_heru.jpg",
           "speaker": "米娅",
           "characterId": "mia",
           "expression": "serious",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "default"
             },
             {
               "characterId": "mia",
@@ -790,10 +867,12 @@
           "text": "破案哪有冲榜重要，再来一局《星际卫士99》！（当前累计摸鱼 {{lazy_count}} 次）",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "grin",
           "characterLayers": [
             {
               "characterId": "roy",
               "position": "center",
+              "expression": "grin",
               "enter": "fade"
             }
           ]
@@ -832,15 +911,18 @@
           "text": "喂，大块头。你是引擎维护主管「铁砧」吧？昨晚凌晨三点主引擎输出掉了一截，解释一下？",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "sheepish",
           "characterLayers": [
             {
               "characterId": "roy",
               "position": "left",
+              "expression": "sheepish",
               "enter": "slide-left"
             },
             {
               "characterId": "anvil",
               "position": "right",
+              "expression": "default",
               "enter": "fade"
             }
           ]
@@ -850,14 +932,17 @@
           "text": "滋滋——RPD 的长官！那是……正常的例行维护！我对瑞法的忠诚度高达 99.98%！",
           "speaker": "铁砧",
           "characterId": "anvil",
+          "expression": "confident",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "default"
             },
             {
               "characterId": "anvil",
-              "position": "right"
+              "position": "right",
+              "expression": "confident"
             }
           ]
         },
@@ -876,7 +961,8 @@
             },
             {
               "characterId": "anvil",
-              "position": "right"
+              "position": "right",
+              "expression": "default"
             }
           ],
           "heru": {
@@ -922,10 +1008,12 @@
           "se": "stinger_a_break",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "serious",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "anvil",
@@ -943,7 +1031,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "anvil",
@@ -1029,11 +1118,13 @@
             {
               "characterId": "roy",
               "position": "left",
+              "expression": "default",
               "enter": "fade"
             },
             {
               "characterId": "victor",
               "position": "right",
+              "expression": "default",
               "enter": "slide-right"
             }
           ]
@@ -1053,7 +1144,8 @@
             },
             {
               "characterId": "victor",
-              "position": "right"
+              "position": "right",
+              "expression": "default"
             }
           ]
         }
@@ -1103,7 +1195,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
@@ -1137,15 +1230,17 @@
           "text": "……原来如此。真是一杯好茶啊，维克多先生。告辞了。（可在「搜查证物 / 探员笔记」面板中将【Root-0 记录】与【休眠舱日志】合成推论！）",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "warm",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "warm"
             },
             {
               "characterId": "victor",
               "position": "right",
-              "expression": "glasses"
+              "expression": "default"
             }
           ]
         },
@@ -1158,7 +1253,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "default"
             },
             {
               "characterId": "mia",
@@ -1195,10 +1291,12 @@
           "text": "权限链与休眠舱软禁日志已经在笔记里严丝合缝地咬合了。他故意留下破绽，为的就是现在——",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "serious",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "mia",
@@ -1220,7 +1318,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "mia",
@@ -1253,7 +1352,7 @@
           "trackId": "bgm06_logic_battle"
         }
       ],
-      "background": "/assets/images/bg_rpd_office.jpg"
+      "background": "/assets/images/bg_rpd_office_alert.jpg"
     },
     {
       "id": "act1-glass-horizon",
@@ -1372,12 +1471,12 @@
             "until": 17.2,
             "speaker": "米娅",
             "characterId": "mia",
-            "expression": "serious",
+            "expression": "shocked",
             "characterLayers": [
               {
                 "characterId": "mia",
                 "position": "right",
-                "expression": "serious"
+                "expression": "shocked"
               }
             ],
             "text": "垂直爬升五百米……八百米！前辈，专梯已经拉满最大功率，即将冲破城市生态天幕，距离塔顶还有六十秒！"
@@ -1406,11 +1505,13 @@
             "characterLayers": [
               {
                 "characterId": "roy",
-                "position": "left"
+                "position": "left",
+                "expression": "default"
               },
               {
                 "characterId": "mia",
-                "position": "right"
+                "position": "right",
+                "expression": "default"
               }
             ],
             "text": "空灵得近乎虚幻的歌声，透过整片城市天幕，回荡在下方瑞法的每一条街道上。我靠在冰凉的透明玻璃上往下看。"
@@ -1423,11 +1524,13 @@
             "characterLayers": [
               {
                 "characterId": "roy",
-                "position": "left"
+                "position": "left",
+                "expression": "default"
               },
               {
                 "characterId": "mia",
-                "position": "right"
+                "position": "right",
+                "expression": "default"
               }
             ],
             "text": "一千米下方霓虹闪烁的广场里，无数原本严丝合缝运转着的仿生人，竟然破天荒地停下了脚步。他们一齐抬起头，隔着发光的云幕，静静望着平流层顶端那座亮起红光的核心塔。"
@@ -1438,14 +1541,17 @@
             "until": 96.5,
             "speaker": "罗伊",
             "characterId": "roy",
+            "expression": "warm",
             "characterLayers": [
               {
                 "characterId": "roy",
-                "position": "left"
+                "position": "left",
+                "expression": "warm"
               },
               {
                 "characterId": "mia",
-                "position": "right"
+                "position": "right",
+                "expression": "warm"
               }
             ],
             "text": "……喂，米娅。你说，一个真正想毁灭一切的疯子，会挑这么温柔的一首歌当告别曲吗？"
@@ -1456,14 +1562,17 @@
             "until": 109.5,
             "speaker": "米娅",
             "characterId": "mia",
+            "expression": "warm",
             "characterLayers": [
               {
                 "characterId": "roy",
-                "position": "left"
+                "position": "left",
+                "expression": "warm"
               },
               {
                 "characterId": "mia",
-                "position": "right"
+                "position": "right",
+                "expression": "warm"
               }
             ],
             "text": "……不像毁灭宣言。倒像是一封，写给整个天空城的情书。"
@@ -1474,14 +1583,17 @@
             "until": 163.2,
             "speaker": "罗伊",
             "characterId": "roy",
+            "expression": "serious",
             "characterLayers": [
               {
                 "characterId": "roy",
-                "position": "left"
+                "position": "left",
+                "expression": "serious"
               },
               {
                 "characterId": "mia",
-                "position": "right"
+                "position": "right",
+                "expression": "serious"
               }
             ],
             "text": "走吧。别让那位优雅的秘书先生，一个人孤零零地听完最后一段副歌。"
@@ -1722,7 +1834,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
@@ -1784,10 +1897,12 @@
           "se": "stinger_c_duel_hit",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "serious",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
@@ -1801,14 +1916,17 @@
           "text": "……呵呵，被你看穿了。既然如此，就让我亲自验证一下你这个「人类变量」的斤两吧。",
           "speaker": "维克多",
           "characterId": "victor",
+          "expression": "smirk",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
-              "position": "right"
+              "position": "right",
+              "expression": "smirk"
             }
           ]
         }
@@ -1826,15 +1944,17 @@
           "text": "引擎停机指令已被我的个人防火墙 ICE 锁死。想靠近控制台，先穿过每秒一万次的机械弹幕封锁吧。",
           "speaker": "维克多",
           "characterId": "victor",
+          "expression": "smirk",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
               "position": "right",
-              "expression": "glasses"
+              "expression": "smirk"
             }
           ]
         },
@@ -1843,10 +1963,12 @@
           "text": "哈！米娅，把我的复古手柄接入核心接口——让你见识一下人类摸鱼十年的肌肉记忆！",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "grin",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "grin"
             },
             {
               "characterId": "victor",
@@ -1863,15 +1985,17 @@
           "text": "难以置信……数字锁确实被你解开了。",
           "speaker": "维克多",
           "characterId": "victor",
+          "expression": "flustered",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "grin"
             },
             {
               "characterId": "victor",
               "position": "right",
-              "expression": "unmasked"
+              "expression": "flustered"
             }
           ]
         }
@@ -1883,7 +2007,7 @@
           "trackId": "bgm07_cyber_firewall"
         }
       ],
-      "background": "/assets/images/bg_core_tower.jpg"
+      "background": "/assets/images/bg_core_tower_overload.jpg"
     },
     {
       "id": "act3-rps-r1",
@@ -1893,16 +2017,19 @@
         {
           "id": "r1-1",
           "text": "推理与操作你都胜了，但那些仍在规则之内。最后一把手动覆盖密钥——让我们回归最纯粹的博弈：剪刀、石头、布，三局两胜！",
+          "cg": "/assets/images/op_frame_3_rps.jpg",
           "speaker": "维克多",
           "characterId": "victor",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
-              "position": "right"
+              "position": "right",
+              "expression": "smirk"
             }
           ]
         },
@@ -1911,16 +2038,17 @@
           "text": "糟了，HERU 过载冷却中！第一局只能靠你自己了，前辈！",
           "speaker": "米娅",
           "characterId": "mia",
-          "expression": "serious",
+          "expression": "shocked",
           "characterLayers": [
             {
               "characterId": "mia",
               "position": "left",
-              "expression": "serious"
+              "expression": "shocked"
             },
             {
               "characterId": "victor",
-              "position": "right"
+              "position": "right",
+              "expression": "smirk"
             }
           ]
         }
@@ -1963,7 +2091,7 @@
           "trackId": "bgm08_rps_duel"
         }
       ],
-      "background": "/assets/images/bg_core_tower.jpg"
+      "background": "/assets/images/bg_core_tower_overload.jpg"
     },
     {
       "id": "act3-rps-r2",
@@ -1975,15 +2103,17 @@
           "text": "很遗憾，0:1。凭你的微表情收缩数据，第一局我胜率 100%。那么第二局，我看到你已经重启了那个读心玩具——来吧。",
           "speaker": "维克多",
           "characterId": "victor",
+          "expression": "smirk",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
               "position": "right",
-              "expression": "glasses"
+              "expression": "smirk"
             }
           ],
           "heru": {
@@ -2019,7 +2149,7 @@
           "target": "act3-rps-r3"
         }
       ],
-      "background": "/assets/images/bg_core_tower.jpg",
+      "background": "/assets/images/bg_core_tower_overload.jpg",
       "heruMode": true
     },
     {
@@ -2037,7 +2167,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "serious"
             },
             {
               "characterId": "victor",
@@ -2062,7 +2193,8 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "warm"
             },
             {
               "characterId": "victor",
@@ -2093,7 +2225,7 @@
           }
         }
       ],
-      "background": "/assets/images/bg_core_tower.jpg",
+      "background": "/assets/images/bg_core_tower_overload.jpg",
       "heruMode": true
     },
     {
@@ -2104,17 +2236,20 @@
         {
           "id": "et-1",
           "text": "「石头、剪刀、布！」维克多果真张开了手掌，出了【布】。而我伸出的手五指交扣，紧紧握住了他冰凉的机械手掌。",
+          "cg": "/assets/images/ed_frame_3_open_hand.jpg",
           "speaker": "旁白"
         },
         {
           "id": "et-2",
           "text": "恭喜你，维克多。今天这杯红茶的味道，总算和昨天不一样了吧？",
+          "cg": "/assets/images/cg_true_end.jpg",
           "speaker": "罗伊",
           "characterId": "roy",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "warm"
             },
             {
               "characterId": "victor",
@@ -2126,12 +2261,14 @@
         {
           "id": "et-3",
           "text": "……嗯。确实很不一样。（紧急停机程序已中止，瑞法恢复 100% 稳定运行）",
+          "cg": "/assets/images/cg_true_end.jpg",
           "speaker": "维克多",
           "characterId": "victor",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "warm"
             },
             {
               "characterId": "victor",
@@ -2145,14 +2282,17 @@
           "text": "听说维克多在拘留所申请了一台复古游戏机，正等着跟你联机通关《星际卫士99》呢！【TRUE END】",
           "speaker": "米娅",
           "characterId": "mia",
+          "expression": "warm",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "warm"
             },
             {
               "characterId": "mia",
-              "position": "right"
+              "position": "right",
+              "expression": "warm"
             }
           ]
         }
@@ -2180,33 +2320,39 @@
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "default"
             },
             {
               "characterId": "victor",
-              "position": "right"
+              "position": "right",
+              "expression": "default"
             }
           ]
         },
         {
           "id": "en-2",
           "text": "三天后——技术部完成了对 SEC-001 维克多的格式化，他又变回那个 100% 完美的秘书啦！",
+          "cg": "/assets/images/cg_normal_end.jpg",
           "speaker": "米娅",
           "characterId": "mia",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "default"
             },
             {
               "characterId": "mia",
-              "position": "right"
+              "position": "right",
+              "expression": "default"
             }
           ]
         },
         {
           "id": "en-3",
           "text": "一切恢复正常。我重新打开《星际卫士99》，却觉得屏幕里按固定路线飞行的飞船，莫名有些无聊。【NORMAL END】",
+          "cg": "/assets/images/cg_normal_end.jpg",
           "speaker": "旁白"
         }
       ],
@@ -2217,7 +2363,7 @@
         }
       ],
       "ending": "normal-ending",
-      "background": "/assets/images/bg_rpd_office.jpg"
+      "background": "/assets/images/bg_core_tower.jpg"
     },
     {
       "id": "end-bad",
@@ -2232,12 +2378,14 @@
         {
           "id": "eb-2",
           "text": "看来连人类也没能创造奇迹啊。就让我们一起去看看……重力尽头的风景吧。（点击下方「剧情树回溯其他结局」可一键重选！）【BAD END】",
+          "cg": "/assets/images/cg_bad_end.jpg",
           "speaker": "维克多",
           "characterId": "victor",
           "characterLayers": [
             {
               "characterId": "victor",
-              "position": "center"
+              "position": "center",
+              "expression": "default"
             }
           ]
         }
@@ -2261,10 +2409,12 @@
           "text": "别吵！最后一关 Boss 只剩一滴血——等等，排行榜第一怎么突然被一个叫 SEC-001 的账号抢走了？！",
           "speaker": "罗伊",
           "characterId": "roy",
+          "expression": "grin",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "center"
+              "position": "center",
+              "expression": "grin"
             }
           ]
         },
@@ -2273,22 +2423,24 @@
           "text": "罗伊探员！！我在塔顶吹了七天冷风等你，你居然打了一周飞机？！等我三秒，我把瑞法中央算力全切到游戏端跟你单挑！！",
           "speaker": "维克多",
           "characterId": "victor",
-          "expression": "unmasked",
+          "expression": "flustered",
           "characterLayers": [
             {
               "characterId": "roy",
-              "position": "left"
+              "position": "left",
+              "expression": "grin"
             },
             {
               "characterId": "victor",
               "position": "right",
-              "expression": "unmasked"
+              "expression": "flustered"
             }
           ]
         },
         {
           "id": "eh-3",
           "text": "【全城广播：中央算力因未知复古游戏严重过载重启，悬浮停机指令已自动清空。】……就这么靠摸鱼把天空城拯救了？！【HIDDEN END】",
+          "cg": "/assets/images/cg_hidden_end.jpg",
           "speaker": "旁白"
         }
       ],
@@ -2426,7 +2578,11 @@
       "name": "罗伊",
       "portrait": "/assets/images/char_roy.png",
       "expressions": {
-        "default": "/assets/images/char_roy.png"
+        "default": "/assets/images/char_roy.png",
+        "grin": "/assets/images/char_roy_grin.png",
+        "sheepish": "/assets/images/char_roy_sheepish.png",
+        "serious": "/assets/images/char_roy_serious.png",
+        "warm": "/assets/images/char_roy_warm.png"
       }
     },
     {
@@ -2437,7 +2593,9 @@
         "default": "/assets/images/char_mia.png",
         "speechless": "/assets/images/char_mia_speechless.png",
         "pout": "/assets/images/char_mia_pout.png",
-        "serious": "/assets/images/char_mia_serious.png"
+        "serious": "/assets/images/char_mia_serious.png",
+        "shocked": "/assets/images/char_mia_shocked.png",
+        "warm": "/assets/images/char_mia_warm.png"
       }
     },
     {
@@ -2447,7 +2605,9 @@
       "expressions": {
         "default": "/assets/images/char_victor.png",
         "glasses": "/assets/images/char_victor_glasses.png",
-        "unmasked": "/assets/images/char_victor_unmasked.png"
+        "unmasked": "/assets/images/char_victor_unmasked.png",
+        "smirk": "/assets/images/char_victor_smirk.png",
+        "flustered": "/assets/images/char_victor_flustered.png"
       }
     },
     {
@@ -2456,7 +2616,8 @@
       "portrait": "/assets/images/char_anvil.png",
       "expressions": {
         "default": "/assets/images/char_anvil.png",
-        "shocked": "/assets/images/char_anvil_shocked.png"
+        "shocked": "/assets/images/char_anvil_shocked.png",
+        "confident": "/assets/images/char_anvil_confident.png"
       }
     }
   ],
@@ -2464,6 +2625,10 @@
     {
       "id": "rpd_office",
       "src": "/assets/images/bg_rpd_office.jpg"
+    },
+    {
+      "id": "rpd_office_alert",
+      "src": "/assets/images/bg_rpd_office_alert.jpg"
     },
     {
       "id": "skycity_map",
@@ -2498,12 +2663,24 @@
       "src": "/assets/images/bg_core_tower.jpg"
     },
     {
+      "id": "core_tower_overload",
+      "src": "/assets/images/bg_core_tower_overload.jpg"
+    },
+    {
       "id": "cg_true_end",
       "src": "/assets/images/cg_true_end.jpg"
     },
     {
+      "id": "cg_normal_end",
+      "src": "/assets/images/cg_normal_end.jpg"
+    },
+    {
       "id": "cg_bad_end",
       "src": "/assets/images/cg_bad_end.jpg"
+    },
+    {
+      "id": "cg_hidden_end",
+      "src": "/assets/images/cg_hidden_end.jpg"
     }
   ],
   "audio": [
@@ -3376,6 +3553,18 @@
           },
           "gal-tower": {
             "title": "Floating Core Tower (Apex Core)"
+          },
+          "gal-normal": {
+            "title": "Normal Ending · A Patched Bug"
+          },
+          "gal-hidden": {
+            "title": "Hidden Ending · Top Slacker of Rifa"
+          },
+          "gal-rpd-alert": {
+            "title": "RPD Red Alert · Final Thirty Minutes"
+          },
+          "gal-tower-overload": {
+            "title": "Apex Core Overload · Final Standoff"
           }
         },
         "minigames": {
@@ -4748,6 +4937,18 @@
           },
           "gal-tower": {
             "title": "浮遊コアタワー（APEX CORE）"
+          },
+          "gal-normal": {
+            "title": "Normal Ending · 修復されたバグ"
+          },
+          "gal-hidden": {
+            "title": "Hidden Ending · 全サーバー最強のサボり王"
+          },
+          "gal-rpd-alert": {
+            "title": "RPD レッドアラート · 残り三十分"
+          },
+          "gal-tower-overload": {
+            "title": "コアタワー過負荷 · 最終対峙"
           }
         },
         "minigames": {

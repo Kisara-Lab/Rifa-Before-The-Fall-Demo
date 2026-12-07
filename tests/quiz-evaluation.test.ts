@@ -12,6 +12,7 @@ import { renameVariable } from "../src/authoring/renameVariable";
 import { emptyStudioData } from "../src/studio/investigationModel";
 import { usages } from "../src/studio/discovery";
 import type { AuthorProject } from "../src/studio/model";
+import { resourceReferences } from "../scripts/content";
 
 function buildQuizProject() {
   const p = assertProject(blankProject("modern"));
@@ -224,3 +225,20 @@ test("graph, validation, resource mapping, usages, diagnostics, and renameVariab
     "quizScore",
   );
 });
+
+test("line.cg validates in schema, maps subpath resources, and tracks via content resourceReferences", () => {
+  const base = assertProject(blankProject("modern"));
+  base.nodes[0].lines[0].image = "/assets/images/cutin.jpg";
+  base.nodes[0].lines[0].cg = "/assets/images/event_cg.jpg";
+  const validated = assertProject(base);
+  assert.equal(validated.nodes[0].lines[0].cg, "/assets/images/event_cg.jpg");
+
+  const mapped = mapProjectResources(validated, (s) => `/sub${s}`);
+  assert.equal(mapped.nodes[0].lines[0].image, "/sub/assets/images/cutin.jpg");
+  assert.equal(mapped.nodes[0].lines[0].cg, "/sub/assets/images/event_cg.jpg");
+
+  const refs = resourceReferences(validated);
+  assert.ok(refs.includes("/assets/images/cutin.jpg"));
+  assert.ok(refs.includes("/assets/images/event_cg.jpg"));
+});
+

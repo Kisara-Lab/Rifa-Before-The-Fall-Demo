@@ -90,6 +90,10 @@ export const rifaLocaleEn: LocalePack = {
     "gal-map": { title: "Sky City: Rifa Panorama" },
     "gal-elevator": { title: "Glass Horizon" },
     "gal-tower": { title: "Floating Core Tower (Apex Core)" },
+    "gal-normal": { title: "Normal Ending · A Patched Bug" },
+    "gal-hidden": { title: "Hidden Ending · Top Slacker of Rifa" },
+    "gal-rpd-alert": { title: "RPD Red Alert · Final Thirty Minutes" },
+    "gal-tower-overload": { title: "Apex Core Overload · Final Standoff" },
   },
   minigames: {
     "mg-star-guardian": {

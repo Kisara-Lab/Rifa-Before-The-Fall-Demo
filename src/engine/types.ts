@@ -90,6 +90,7 @@ export interface StoryLine {
   id: string;
   text: string;
   image?: string;
+  cg?: string;
   voice?: string;
   se?: string;
   sequence?: string;

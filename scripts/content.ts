@@ -36,7 +36,11 @@ export function resourceReferences(p: StoryProject): string[] {
           s.tracks.filter((t) => !!t.asset).map((t) => asset(t.asset!)),
         ),
         ...p.nodes.flatMap((n) =>
-          n.lines.filter((l) => !!l.voice).map((l) => asset(l.voice!)),
+          n.lines.flatMap((l) => [
+            l.image ? asset(l.image) : undefined,
+            l.cg ? asset(l.cg) : undefined,
+            l.voice ? asset(l.voice) : undefined,
+          ]),
         ),
         ...p.characters.flatMap((c) => [
           c.portrait ? asset(c.portrait) : undefined,

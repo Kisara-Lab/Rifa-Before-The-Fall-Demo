@@ -290,6 +290,10 @@ export function usages(p: AuthorProject): Usage[] {
         ...line,
         field: "题目配图",
       });
+      asset(l.cg, `${n.title} · ${l.id}`, "剧情事件CG", {
+        ...line,
+        field: "剧情事件CG",
+      });
       asset(l.voice, `${n.title} · ${l.id}`, "台词配音", {
         ...line,
         field: "本句配音",

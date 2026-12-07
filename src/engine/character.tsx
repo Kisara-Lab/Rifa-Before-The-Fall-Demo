@@ -93,7 +93,10 @@ export function CharacterStage({
           >
             <CharacterHost
               character={c}
-              expression={l.expression || line?.expression}
+              expression={
+                l.expression ??
+                (line?.characterId === c.id ? line?.expression : undefined)
+              }
               text={line?.text}
               project={project}
             />
