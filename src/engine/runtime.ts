@@ -486,7 +486,12 @@ export class StoryRuntime {
   advance() {
     if (this.pendingMinigame) return this.syncPosition();
     if (this.pendingFeedback) return this.dismissFeedback();
-    if (this.save.presentation || this.save.sequence || !this.node)
+    if (
+      this.save.presentation ||
+      this.save.sequence ||
+      this.node?.insertPerformance ||
+      !this.node
+    )
       return this.syncPosition();
     if (this.line?.input) {
       const v = this.save.variables[this.line.input.key];
@@ -621,6 +626,77 @@ export class StoryRuntime {
       p.id === "opening" ? "opening" : `ending:${p.nodeId}`,
     );
     this.save.presentation = null;
+    return this.syncPosition();
+  }
+  completeInsertPerformance() {
+    const perf = this.node?.insertPerformance;
+    if (!this.node || !perf) return this.syncPosition();
+    for (const cue of perf.dialogueCues) {
+      if (!this.save.readLineIds.includes(cue.id)) {
+        this.save.readLineIds.push(cue.id);
+      }
+      const speaker = cue.speaker
+        ? formatStoryText(cue.speaker, this.save.variables)
+        : this.node.speaker;
+      const text = formatStoryText(cue.text, this.save.variables);
+      const alreadyLogged = this.save.history.some(
+        (h) =>
+          h.nodeId === this.node.id &&
+          h.speaker === speaker &&
+          h.text === text,
+      );
+      if (!alreadyLogged) {
+        this.checkpoint({ speaker, text });
+      }
+    }
+    if (!this.save.completed) {
+      this.complete(true);
+    }
+    if (this.choices.length) return this.syncPosition();
+    for (const r of this.node.routes ?? []) {
+      if (
+        !evaluateCondition(
+          r.condition,
+          this.save.variables,
+          this.save.visitedNodes,
+          this.save,
+          this.observeCondition,
+        )
+      )
+        continue;
+      const target = this.findNode(r.target);
+      if (
+        target &&
+        evaluateCondition(
+          target.condition,
+          this.save.variables,
+          this.save.visitedNodes,
+          this.save,
+          this.observeCondition,
+        )
+      ) {
+        this.checkpoint();
+        this.move(r.target);
+        return this.syncPosition();
+      }
+    }
+    const next = this.node.next || this.currentEvaluation?.target;
+    if (next) {
+      const target = this.findNode(next);
+      if (
+        target &&
+        evaluateCondition(
+          target.condition,
+          this.save.variables,
+          this.save.visitedNodes,
+          this.save,
+          this.observeCondition,
+        )
+      ) {
+        this.checkpoint();
+        this.move(next);
+      }
+    }
     return this.syncPosition();
   }
   rollback(index = this.save.history.length - 1) {

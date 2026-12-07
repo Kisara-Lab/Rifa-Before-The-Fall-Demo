@@ -72,6 +72,13 @@ export function mapProjectResources(
       n.stemAudio.inst = map(n.stemAudio.inst);
       n.stemAudio.vocal = map(n.stemAudio.vocal);
     }
+    if (n.insertPerformance) {
+      n.insertPerformance.audio.inst = map(n.insertPerformance.audio.inst);
+      n.insertPerformance.audio.vocal = map(n.insertPerformance.audio.vocal);
+      n.insertPerformance.stageCues.forEach((cue) => {
+        cue.background = optional(cue.background);
+      });
+    }
     n.lines.forEach((l) => {
       l.image = optional(l.image);
       l.voice = optional(l.voice);

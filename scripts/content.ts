@@ -48,6 +48,17 @@ export function resourceReferences(p: StoryProject): string[] {
         ...p.nodes.flatMap((n) =>
           n.stemAudio ? [n.stemAudio.inst, n.stemAudio.vocal] : [],
         ),
+        ...p.nodes.flatMap((n) =>
+          n.insertPerformance
+            ? [
+                n.insertPerformance.audio.inst,
+                n.insertPerformance.audio.vocal,
+                ...n.insertPerformance.stageCues.flatMap((c) =>
+                  c.background ? [asset(c.background)] : [],
+                ),
+              ]
+            : [],
+        ),
         ...(p.resources.sceneRules || []).map((r) => asset(r.asset)),
         p.titleScreen.music,
         p.titleScreen.backdrop ? asset(p.titleScreen.backdrop) : undefined,

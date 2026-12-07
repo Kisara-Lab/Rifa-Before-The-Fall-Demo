@@ -6,6 +6,7 @@ export type EngineAction =
   | { kind: "input"; line: string; value: string }
   | { kind: "read"; id: string }
   | { kind: "presentation.complete" }
+  | { kind: "insert.complete" }
   | { kind: "jump" | "rollback" | "restore" | "reset" | "debug-variable" };
 export interface EngineEvent {
   protocolVersion: 1;

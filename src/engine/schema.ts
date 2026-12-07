@@ -226,6 +226,83 @@ const clueSynthesisSchema = z
     effects: z.array(effectSchema).optional(),
   })
   .strict();
+const insertStageCueSchema = z
+  .object({
+    at: z.number().finite().nonnegative(),
+    background: z.string().min(1).optional(),
+    transition: z.enum(["crossfade", "cloudbreak", "doors", "none"]).optional(),
+    motion: z.enum(["ascent", "descent", "drift", "none"]).optional(),
+    speed: z.number().finite().nonnegative().optional(),
+    mood: z
+      .enum(["alert", "cloud", "cloudbreak", "starlight", "calm"])
+      .optional(),
+    altitudeStart: z.number().finite().optional(),
+    altitudeEnd: z.number().finite().optional(),
+    baseAltitude: z.number().finite().optional(),
+    hudTag: z.string().optional(),
+    hudLabel: z.string().optional(),
+  })
+  .strict();
+const insertVocalCueSchema = z
+  .object({
+    at: z.number().finite().nonnegative(),
+    gain: z.number().finite().min(0).max(1),
+    fadeSeconds: z.number().finite().nonnegative().optional(),
+  })
+  .strict();
+const insertSeCueSchema = z
+  .object({
+    at: z.number().finite().nonnegative(),
+    trackId: id,
+  })
+  .strict();
+const insertDialogueCueSchema = z
+  .object({
+    id,
+    at: z.number().finite().nonnegative(),
+    until: z.number().finite().positive(),
+    speaker: z.string().optional(),
+    characterId: id.optional(),
+    expression: z.string().optional(),
+    characterLayers: z.array(layer).optional(),
+    text: z.string(),
+  })
+  .strict();
+const insertMarkerCueSchema = z
+  .object({
+    at: z.number().finite().nonnegative(),
+    label: z.string().min(1),
+  })
+  .strict();
+const insertPerformanceSchema = z
+  .object({
+    id,
+    skipLabel: z.string().min(1).optional(),
+    audio: z
+      .object({
+        inst: z.string().min(1),
+        vocal: z.string().min(1),
+        startOffset: z.number().finite().nonnegative().optional(),
+        duration: z.number().finite().positive(),
+        fadeSeconds: z.number().finite().nonnegative().optional(),
+      })
+      .strict(),
+    stageCues: z.array(insertStageCueSchema).min(1),
+    vocalCues: z.array(insertVocalCueSchema).optional(),
+    seCues: z.array(insertSeCueSchema).optional(),
+    dialogueCues: z.array(insertDialogueCueSchema),
+    lyrics: z
+      .array(
+        z.object({
+          at: z.number().finite().nonnegative(),
+          en: z.string(),
+          zh: z.string().optional(),
+        }),
+      )
+      .optional(),
+    markers: z.array(insertMarkerCueSchema).optional(),
+  })
+  .strict();
 const node = z
   .object({
     id,
@@ -275,6 +352,7 @@ const node = z
       })
       .strict()
       .optional(),
+    insertPerformance: insertPerformanceSchema.optional(),
   })
   .strict();
 export const projectSchema = z

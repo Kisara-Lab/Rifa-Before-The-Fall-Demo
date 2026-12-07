@@ -24,6 +24,7 @@ import { ParallaxStage } from "./ParallaxStage";
 import { HotspotLayer } from "./HotspotLayer";
 import { PlayerFlowchart } from "./PlayerFlowchart";
 import { StemAudioPlayer } from "./StemAudioPlayer";
+import { InsertPerformanceHost } from "../engine/InsertPerformanceHost";
 import type { MinigameDefinition } from "../engine/types";
 import {
   PlayerSlots,
@@ -469,6 +470,15 @@ export function GameSession({
   const logicError =
     store.runtime.availabilityError ||
     (next && "error" in next ? next.error : "");
+  const activeInsert =
+    started &&
+    !save.presentation &&
+    !save.sequence &&
+    !store.runtime.pendingMinigame &&
+    !activeMenuMinigame &&
+    node?.insertPerformance
+      ? node.insertPerformance
+      : undefined;
   const canAdvance =
     !!line || (!logicError && (!save.completed || !!next?.allowed));
   const statusText = line?.input
@@ -483,7 +493,14 @@ export function GameSession({
             ? "点击或按 Space 继续"
             : "当前没有可用出口，可查看资料、历史或返回标题。";
   const advance = () => {
-    if (panel || confirmation || !started || splash || save.presentation)
+    if (
+      panel ||
+      confirmation ||
+      !started ||
+      splash ||
+      save.presentation ||
+      activeInsert
+    )
       return;
     if (revealing) {
       setReveal({ key: revealKey, count: segments.length });
@@ -566,6 +583,7 @@ export function GameSession({
         confirmation ||
         save.presentation ||
         save.sequence ||
+        activeInsert ||
         store.runtime.pendingMinigame ||
         activeMenuMinigame ||
         !started ||
@@ -596,6 +614,7 @@ export function GameSession({
       splash ||
       save.presentation ||
       save.sequence ||
+      activeInsert ||
       choices.length ||
       line?.input ||
       !canAdvance
@@ -628,6 +647,7 @@ export function GameSession({
     preferences.autoDelay,
     canAdvance,
     voice.pending,
+    activeInsert,
   ]);
   const playback = resolvePlayback(
     project,
@@ -638,7 +658,7 @@ export function GameSession({
   const galleryAudioGroup = useRef(new Set<HTMLAudioElement>()).current;
   const bgm = !started
     ? project.titleScreen.music
-    : save.presentation || save.sequence || node?.stemAudio
+    : save.presentation || save.sequence || node?.stemAudio || node?.insertPerformance
       ? undefined
       : playback.src;
   useEffect(() => {
@@ -716,8 +736,9 @@ export function GameSession({
         (started &&
           !save.presentation &&
           !save.sequence &&
-          node?.stemAudio &&
-          t.src === node.stemAudio.vocal),
+          ((node?.stemAudio && t.src === node.stemAudio.vocal) ||
+            (node?.insertPerformance &&
+              t.src === node.insertPerformance.audio.vocal))),
     )?.title ||
     bgm
       ?.split("/")
@@ -761,6 +782,7 @@ export function GameSession({
         !pageActive ||
         save.presentation ||
         save.sequence ||
+        activeInsert ||
         store.runtime.pendingMinigame ||
         activeMenuMinigame ||
         e.ctrlKey ||
@@ -1674,41 +1696,67 @@ export function GameSession({
                 !activeMenuMinigame &&
                 !node?.presentation ? (
                   <>
-                    <StemAudioPlayer
-                      node={node}
-                      line={line}
-                      volume={
-                        save.audio.muted
-                          ? 0
-                          : save.audio.volume * preferences.bgmVolume
-                      }
-                      paused={splash || !!panel || !!confirmation || !pageActive}
-                      resolveSrc={resolveDeploymentSrc}
-                    />
-                    <HeruOverlay
-                      node={node}
-                      line={line}
-                      materials={project.materials}
-                      unlockedMaterials={save.unlockedMaterials}
-                      paused={
-                        revealing || !!panel || !!confirmation || !pageActive
-                      }
-                      onPlaySe={playSe}
-                      onAction={(action, errorConfig) =>
-                        invoke(() =>
-                          store.resolveHeruAction(action, errorConfig),
-                        )
-                      }
-                    />
-                    {node && (
-                      <HotspotLayer
-                        nodeId={node.id}
-                        hotspots={node.hotspots}
-                        save={save}
-                        onTrigger={(id) =>
-                          invoke(() => store.triggerHotspot(id))
+                    {activeInsert && node ? (
+                      <InsertPerformanceHost
+                        key={node.id}
+                        project={project}
+                        node={node}
+                        performance={activeInsert}
+                        variables={save.variables}
+                        volume={save.audio.volume * preferences.bgmVolume}
+                        muted={save.audio.muted}
+                        externalPaused={
+                          splash || !!panel || !!confirmation || !pageActive
+                        }
+                        onPlaySe={playSe}
+                        onComplete={() =>
+                          invoke(() => store.completeInsertPerformance())
                         }
                       />
+                    ) : (
+                      <>
+                        <StemAudioPlayer
+                          node={node}
+                          line={line}
+                          volume={
+                            save.audio.muted
+                              ? 0
+                              : save.audio.volume * preferences.bgmVolume
+                          }
+                          paused={
+                            splash || !!panel || !!confirmation || !pageActive
+                          }
+                          resolveSrc={resolveDeploymentSrc}
+                        />
+                        <HeruOverlay
+                          node={node}
+                          line={line}
+                          materials={project.materials}
+                          unlockedMaterials={save.unlockedMaterials}
+                          paused={
+                            revealing ||
+                            !!panel ||
+                            !!confirmation ||
+                            !pageActive
+                          }
+                          onPlaySe={playSe}
+                          onAction={(action, errorConfig) =>
+                            invoke(() =>
+                              store.resolveHeruAction(action, errorConfig),
+                            )
+                          }
+                        />
+                        {node && (
+                          <HotspotLayer
+                            nodeId={node.id}
+                            hotspots={node.hotspots}
+                            save={save}
+                            onTrigger={(id) =>
+                              invoke(() => store.triggerHotspot(id))
+                            }
+                          />
+                        )}
+                      </>
                     )}
                     {choices.length > 0 &&
                       node?.choiceTimeLimit &&

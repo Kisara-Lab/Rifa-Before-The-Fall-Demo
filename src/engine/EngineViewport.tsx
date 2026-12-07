@@ -76,27 +76,29 @@ export function EngineViewport({
     0,
   );
   const paragraph = (text: string) => formatStoryText(text, save.variables);
+  const insertMode = Boolean(node?.insertPerformance);
   return (
     <section
       className={`stage ${nvl ? "stage-nvl" : ""} ${node?.presentation === "dedication" && !context.save.presentation && !context.save.completed ? "dedication-stage" : ""}`}
-      onClick={onAdvance}
+      onClick={insertMode ? undefined : onAdvance}
     >
-      {stageBackdrop ?? (
-        <img
-          key={node?.id}
-          className="scene-image"
-          src={
-            node?.background
-              ? resolveAsset(project, node.background)
-              : resolveScene(project, node?.title || "")
-          }
-          alt="场景插图"
-          onError={(e) => {
-            e.currentTarget.style.visibility = "hidden";
-          }}
-        />
-      )}
-      <CharacterStage project={project} line={line} />
+      {!insertMode &&
+        (stageBackdrop ?? (
+          <img
+            key={node?.id}
+            className="scene-image"
+            src={
+              node?.background
+                ? resolveAsset(project, node.background)
+                : resolveScene(project, node?.title || "")
+            }
+            alt="场景插图"
+            onError={(e) => {
+              e.currentTarget.style.visibility = "hidden";
+            }}
+          />
+        ))}
+      {!insertMode && <CharacterStage project={project} line={line} />}
       {stageOverlay}
       {questionImage && (
         <div className="question-media">
@@ -124,12 +126,14 @@ export function EngineViewport({
           />
         </div>
       )}
-      <div className="scene-vignette" />
-      <div className="scene-caption">
-        <span>{node?.chapter || project.title}</span>
-        <strong>{node?.title.replace(/^【|】$/g, "")}</strong>
-      </div>
-      <div className="dialogue-box" ref={dialogueBox}>
+      {!insertMode && (
+        <>
+          <div className="scene-vignette" />
+          <div className="scene-caption">
+            <span>{node?.chapter || project.title}</span>
+            <strong>{node?.title.replace(/^【|】$/g, "")}</strong>
+          </div>
+          <div className="dialogue-box" ref={dialogueBox}>
         {terminal && stageError?.id === terminal.id && (
           <p role="alert">{stageError.message}</p>
         )}
@@ -298,6 +302,8 @@ export function EngineViewport({
           )}
         </div>
       </div>
+        </>
+      )}
       {children}
     </section>
   );

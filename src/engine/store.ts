@@ -207,6 +207,10 @@ export class EngineStore {
     this.runtime.finishPresentation();
     return this.commit(true, { kind: "presentation.complete" });
   }
+  completeInsertPerformance() {
+    this.runtime.completeInsertPerformance();
+    return this.commit(true, { kind: "insert.complete" });
+  }
   setPresentationPosition(position: number) {
     if (
       this.runtime.save.presentation &&

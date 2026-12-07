@@ -33,15 +33,6 @@ export function resolveStemLyric(
     : null;
 }
 
-const ALTITUDE_MAP: Record<string, { elev: string; tag: string; alert?: boolean }> = {
-  "gh-1": { elev: "3,000M → 5,000M", tag: "EMERGENCY ASCENT", alert: true },
-  "gh-2": { elev: "7,200M", tag: "ALARM OVERRIDDEN" },
-  "gh-3": { elev: "8,800M", tag: "CLOUDBREAK" },
-  "gh-4": { elev: "9,600M", tag: "GLASS HORIZON" },
-  "gh-5": { elev: "9,850M", tag: "GLASS HORIZON" },
-  "gh-6": { elev: "FLOOR: APEX CORE · 10,000M", tag: "ARRIVAL" },
-};
-
 export function StemAudioPlayer({
   node,
   line,
@@ -422,9 +413,9 @@ export function StemAudioPlayer({
 
   if (!stem && !line?.lyrics) return null;
 
-  const altInfo = (line?.id && ALTITUDE_MAP[line.id]) || {
-    elev: vocalActive ? "9,600M" : "4,200M",
-    tag: vocalActive ? "GLASS HORIZON" : "ASCENDING",
+  const altInfo = {
+    elev: vocalActive ? "VOCAL MIX · 100%" : "INSTRUMENTAL",
+    tag: stem ? "DUAL STEM SYNC" : "LYRICS",
   };
   const cues = stem?.lyrics;
   const activeCue =
@@ -451,8 +442,8 @@ export function StemAudioPlayer({
       <canvas ref={canvasRef} className="stem-fx-canvas" />
       {vocalActive && <div className="stem-glass-shimmer" />}
       <div
-        className={`stem-altitude-hud ${altInfo.alert ? "is-alert" : vocalActive ? "is-vocal" : ""}`}
-        aria-label="电梯海拔指示"
+        className={`stem-altitude-hud ${vocalActive ? "is-vocal" : ""}`}
+        aria-label="分轨混音状态"
       >
         <span className="stem-alt-dot" />
         <strong>{altInfo.elev}</strong>

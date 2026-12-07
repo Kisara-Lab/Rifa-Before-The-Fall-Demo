@@ -203,11 +203,65 @@ export interface StoryNode {
     startOffset?: number;
     lyrics?: StemLyricCue[];
   };
+  insertPerformance?: InsertPerformance;
 }
 export interface StemLyricCue {
   at: number;
   en: string;
   zh?: string;
+}
+export interface InsertStageCue {
+  at: number;
+  background?: string;
+  transition?: "crossfade" | "cloudbreak" | "doors" | "none";
+  motion?: "ascent" | "descent" | "drift" | "none";
+  speed?: number;
+  mood?: "alert" | "cloud" | "cloudbreak" | "starlight" | "calm";
+  altitudeStart?: number;
+  altitudeEnd?: number;
+  baseAltitude?: number;
+  hudTag?: string;
+  hudLabel?: string;
+}
+export interface InsertVocalCue {
+  at: number;
+  gain: number;
+  fadeSeconds?: number;
+}
+export interface InsertSeCue {
+  at: number;
+  trackId: string;
+}
+export interface InsertDialogueCue {
+  id: string;
+  at: number;
+  until: number;
+  speaker?: string;
+  characterId?: string;
+  expression?: string;
+  characterLayers?: CharacterLayer[];
+  text: string;
+}
+export interface InsertMarkerCue {
+  at: number;
+  label: string;
+}
+export interface InsertPerformance {
+  id: string;
+  skipLabel?: string;
+  audio: {
+    inst: string;
+    vocal: string;
+    startOffset?: number;
+    duration: number;
+    fadeSeconds?: number;
+  };
+  stageCues: InsertStageCue[];
+  vocalCues?: InsertVocalCue[];
+  seCues?: InsertSeCue[];
+  dialogueCues: InsertDialogueCue[];
+  lyrics?: StemLyricCue[];
+  markers?: InsertMarkerCue[];
 }
 export interface MaterialEntry {
   id: string;
