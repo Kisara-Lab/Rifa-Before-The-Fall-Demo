@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { detectBrowserLocale, t } from "../engine";
 import {
   guardedStorage,
   memoryStorage,
@@ -6,15 +7,19 @@ import {
 } from "./persistence";
 export function PlayerGate({
   id,
+  locale,
   children,
 }: {
   id: string;
+  locale?: string;
   children: (
     storage: PlayerStorage,
     release: () => void,
     temporary: boolean,
   ) => ReactNode;
 }) {
+  const activeLocale =
+    locale || detectBrowserLocale(["zh-CN", "en-US"], "zh-CN");
   const [attempt, setAttempt] = useState(0),
     [status, setStatus] = useState("waiting"),
     [temporary, setTemporary] = useState(false);
@@ -82,16 +87,20 @@ export function PlayerGate({
     <main className="player-gate">
       <h1>
         {status === "unsupported"
-          ? "当前环境无法安全保存"
-          : "游戏尚未取得存档写权限"}
+          ? t(activeLocale, "gate.unsupportedTitle")
+          : t(activeLocale, "gate.busyTitle")}
       </h1>
       <p>
         {status === "unsupported"
-          ? "请使用支持 Web Locks 的现代浏览器，在 HTTPS 或本机地址游玩。也可以开启临时周目，离开前导出进度。"
-          : "同一作品只允许一个页面写入进度。请关闭原游戏页面或在其菜单中释放权限，再点击接管。接管会重新读取最新存档。"}
+          ? t(activeLocale, "gate.unsupportedDesc")
+          : t(activeLocale, "gate.busyDesc")}
       </p>
-      <button onClick={() => setAttempt((n) => n + 1)}>重新接管</button>
-      <button onClick={() => setTemporary(true)}>临时游玩（不自动保存）</button>
+      <button onClick={() => setAttempt((n) => n + 1)}>
+        {t(activeLocale, "gate.claimBtn")}
+      </button>
+      <button onClick={() => setTemporary(true)}>
+        {t(activeLocale, "gate.tempBtn")}
+      </button>
     </main>
   );
 }

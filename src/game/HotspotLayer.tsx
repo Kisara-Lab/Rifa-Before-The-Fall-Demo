@@ -1,4 +1,5 @@
 import { evaluateCondition } from "../engine/condition";
+import { t } from "../engine/i18n";
 import type { SaveState, SceneHotspot } from "../engine/types";
 
 export interface HotspotLayerProps {
@@ -6,6 +7,7 @@ export interface HotspotLayerProps {
   hotspots: SceneHotspot[] | undefined;
   save: SaveState;
   onTrigger: (hotspotId: string) => void;
+  locale?: string;
 }
 
 export function HotspotLayer({
@@ -13,6 +15,7 @@ export function HotspotLayer({
   hotspots,
   save,
   onTrigger,
+  locale = "zh-CN",
 }: HotspotLayerProps) {
   if (!hotspots?.length) return null;
 
@@ -30,7 +33,11 @@ export function HotspotLayer({
   if (!visible.length) return null;
 
   return (
-    <div className="hotspot-layer" role="region" aria-label="场景交互热点">
+    <div
+      className="hotspot-layer"
+      role="region"
+      aria-label={t(locale, "hotspot.aria")}
+    >
       {visible.map((h) => {
         const visited = Boolean(h.target && save.visitedNodes.includes(h.target));
         const isPriority = Boolean(h.condition);
@@ -53,7 +60,7 @@ export function HotspotLayer({
             </span>
             <span className="hotspot-label">{h.label}</span>
             {visited && !isPriority && (
-              <span className="hotspot-visited">✓ 已调查</span>
+              <span className="hotspot-visited">{t(locale, "hotspot.visited")}</span>
             )}
           </button>
         );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../i18n";
 import { minigameRegistry, type MinigameComponentProps } from "../minigame";
 
 export function SpaceShooterMinigame({
@@ -7,6 +8,7 @@ export function SpaceShooterMinigame({
   variables,
   onProgress,
   onFinish,
+  locale = "zh-CN",
 }: MinigameComponentProps) {
   const targetScore = Math.max(10, Number(config.targetScore ?? 100) || 100);
   const duration = Math.max(5, Number(config.duration ?? 30) || 30);
@@ -406,12 +408,17 @@ export function SpaceShooterMinigame({
     <div className="minigame-shooter">
       <div className="minigame-shooter-hud">
         <span>
-          {definition.title} · 目标 {targetScore} 分
+          {definition.title} ·{" "}
+          {t(locale, "shooter.target", { score: targetScore })}
         </span>
-        {buffed && <span className="minigame-buff-pill">王牌摸鱼王 BUFF</span>}
-        <span>得分：{hud.score}</span>
-        <span>生命：{hud.lives}</span>
-        <span>剩余：{hud.timeLeft}s</span>
+        {buffed && (
+          <span className="minigame-buff-pill">
+            {t(locale, "shooter.aceBuff")}
+          </span>
+        )}
+        <span>{t(locale, "shooter.score", { score: hud.score })}</span>
+        <span>{t(locale, "shooter.lives", { lives: hud.lives })}</span>
+        <span>{t(locale, "shooter.timeLeft", { sec: hud.timeLeft })}</span>
       </div>
       <div className="minigame-shooter-stage">
         <canvas
@@ -423,12 +430,16 @@ export function SpaceShooterMinigame({
         {result && (
           <div className="minigame-shooter-result" role="status">
             <strong>
-              {result.outcome === "win" ? "突破成功！" : "挑战结束"}
+              {result.outcome === "win"
+                ? t(locale, "shooter.win")
+                : t(locale, "shooter.end")}
             </strong>
             <div className="minigame-result-rank">RANK {result.rank}</div>
-            <p>最终得分：{result.score} 分</p>
+            <p>{t(locale, "shooter.finalScore", { score: result.score })}</p>
             {result.rank === "S" && theme === "retro" && (
-              <p className="minigame-buff-unlocked">王牌摸鱼王 BUFF 已解锁！</p>
+              <p className="minigame-buff-unlocked">
+                {t(locale, "shooter.aceUnlocked")}
+              </p>
             )}
             <button
               type="button"
@@ -441,14 +452,12 @@ export function SpaceShooterMinigame({
                 })
               }
             >
-              结算并继续
+              {t(locale, "shooter.finish")}
             </button>
           </div>
         )}
       </div>
-      <p className="minigame-shooter-hint">
-        使用方向键 / WASD 或鼠标/触屏拖拽移动战机（自动射击）
-      </p>
+      <p className="minigame-shooter-hint">{t(locale, "shooter.hint")}</p>
     </div>
   );
 }

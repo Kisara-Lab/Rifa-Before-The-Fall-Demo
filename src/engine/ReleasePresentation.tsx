@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject, CSSProperties } from "react";
 import type { StoryProject } from "./types";
 import { validPublicLink } from "./links";
+import { t } from "./i18n";
 export function ReleasePresentation({
   project,
   mode,
@@ -9,6 +10,7 @@ export function ReleasePresentation({
   onSkip,
   audioRef,
   resolveAsset,
+  locale = "zh-CN",
   children,
 }: {
   project: StoryProject;
@@ -18,6 +20,7 @@ export function ReleasePresentation({
   onSkip: () => void;
   audioRef?: RefObject<HTMLAudioElement>;
   resolveAsset: (asset: string) => string;
+  locale?: string;
   children?: ReactNode;
 }) {
   const media = project.media || {};
@@ -29,7 +32,7 @@ export function ReleasePresentation({
       <div
         className="dedication-screen"
         role="dialog"
-        aria-label="开场献词"
+        aria-label={t(locale, "presentation.dedicationAria")}
         onClick={onSkip}
       >
         <div className="dedication-kicker">{w.title || project.title}</div>
@@ -48,7 +51,9 @@ export function ReleasePresentation({
           {" / "}
           {String(Math.max(1, x.length)).padStart(2, "0")}
         </div>
-        <div className="dedication-hint">{w.hint || "点击继续"}</div>
+        <div className="dedication-hint">
+          {w.hint || t(locale, "presentation.clickToContinue")}
+        </div>
         {children}
       </div>
     );
@@ -136,7 +141,7 @@ export function ReleasePresentation({
           </span>
         </div>
         <button className="op-skip" onClick={onSkip}>
-          {"跳过 OP"}
+          {t(locale, "presentation.skipOp")}
         </button>
       </div>
     );
@@ -177,24 +182,25 @@ export function ReleasePresentation({
       <div className="ed-header">{c.title || "ENDING"}</div>
       {y && (y.en.trim().length > 0 || y.zh.trim().length > 0) && (
         <div className="ed-subtitle" key={y.at}>
-          {y.en
-            .split(
-              `
-`,
-            )
-            .map((w, idx) => (
-              <div key={idx}>{w}</div>
-            ))}
-          <small>
-            {y.zh
+          {y.en.trim().length > 0 &&
+            y.en
               .split(
                 `
 `,
               )
-              .map((w, idx) => (
-                <div key={idx}>{w}</div>
-              ))}
-          </small>
+              .map((w, idx) => <div key={idx}>{w}</div>)}
+          {y.zh.trim().length > 0 && (
+            <small>
+              {y.zh
+                .split(
+                  `
+`,
+                )
+                .map((w, idx) => (
+                  <div key={idx}>{w}</div>
+                ))}
+            </small>
+          )}
         </div>
       )}
       {c.credits?.length && c.creditsMode === "crawl" ? (
@@ -239,7 +245,7 @@ export function ReleasePresentation({
       </div>
       {children}
       <button className="ed-skip" onClick={onSkip}>
-        {"跳过 ED"}
+        {t(locale, "presentation.skipEd")}
       </button>
     </div>
   );

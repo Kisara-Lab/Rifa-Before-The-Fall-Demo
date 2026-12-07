@@ -1,6 +1,7 @@
 import type { EngineSave, StoryChoice, StoryNode } from "./types";
 import { applyEffects } from "./effects";
 import { evaluateCondition } from "./condition";
+import { t } from "./i18n";
 export interface ChoiceHint {
   choice: StoryChoice;
   allowed: boolean;
@@ -11,6 +12,7 @@ export function choiceHints(
   node: StoryNode,
   save: EngineSave,
   available: StoryChoice[],
+  locale = "zh-CN",
 ): ChoiceHint[] {
   const ids = new Set(available.map((c) => c.id));
   return (node.choices ?? []).map((choice) => {
@@ -18,7 +20,7 @@ export function choiceHints(
     let reason = "";
     if (!allowed) {
       if (choice.once && save.usedChoices.includes(choice.id))
-        reason = "已选择（本周目仅一次）";
+        reason = t(locale, "choice.onceUsed");
       else {
         try {
           const basis = save.completed
@@ -30,10 +32,10 @@ export function choiceHints(
             basis.visitedNodes,
             basis,
           )
-            ? "目标暂不可进入"
-            : "尚未满足选项条件";
+            ? t(locale, "choice.targetLocked")
+            : t(locale, "choice.conditionFailed");
         } catch {
-          reason = "暂不可用，请向作者反馈";
+          reason = t(locale, "choice.evalError");
         }
       }
     }

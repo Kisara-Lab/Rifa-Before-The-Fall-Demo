@@ -84,6 +84,24 @@ export function mapProjectResources(
       l.voice = optional(l.voice);
     });
   });
+  if (p.i18n) {
+    p.i18n.locales.forEach((loc) => {
+      loc.src = optional(loc.src);
+    });
+    if (p.i18n.packs) {
+      Object.values(p.i18n.packs).forEach((pack) => {
+        if (pack.nodes) {
+          Object.values(pack.nodes).forEach((nodeOverlay) => {
+            if (nodeOverlay.lines) {
+              Object.values(nodeOverlay.lines).forEach((lineOverlay) => {
+                lineOverlay.voice = optional(lineOverlay.voice);
+              });
+            }
+          });
+        }
+      });
+    }
+  }
   return p;
 }
 

@@ -419,10 +419,20 @@ export class StoryRuntime {
   synthesizeClues(
     materialA: string,
     materialB: string,
-  ): { ok: boolean; message: string; resultMaterialId?: string } {
+  ): {
+    ok: boolean;
+    code: "missing_ingredients" | "no_recipe" | "already_unlocked" | "ok";
+    title?: string;
+    message: string;
+    resultMaterialId?: string;
+  } {
     const unlocked = new Set(this.save.unlockedMaterials);
     if (!unlocked.has(materialA) || !unlocked.has(materialB)) {
-      return { ok: false, message: "所选线索尚未全部解锁。" };
+      return {
+        ok: false,
+        code: "missing_ingredients",
+        message: "所选线索尚未全部解锁。",
+      };
     }
     const pair = [materialA, materialB].sort();
     const syn = (this.project.syntheses ?? []).find((s) => {
@@ -430,10 +440,18 @@ export class StoryRuntime {
       return targetPair[0] === pair[0] && targetPair[1] === pair[1];
     });
     if (!syn) {
-      return { ok: false, message: "这两条线索无法合成新的推论。" };
+      return {
+        ok: false,
+        code: "no_recipe",
+        message: "这两条线索无法合成新的推论。",
+      };
     }
     if (unlocked.has(syn.resultMaterialId)) {
-      return { ok: false, message: "该合成推论已解锁。" };
+      return {
+        ok: false,
+        code: "already_unlocked",
+        message: "该合成推论已解锁。",
+      };
     }
     if (syn.effects?.length) {
       this.save = applyEffects(this.save, syn.effects);
@@ -448,6 +466,8 @@ export class StoryRuntime {
     this.syncPosition();
     return {
       ok: true,
+      code: "ok",
+      title: syn.title,
       message: `合成成功：${syn.title}`,
       resultMaterialId: syn.resultMaterialId,
     };

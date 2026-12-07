@@ -10,6 +10,7 @@ export interface MinigameComponentProps {
   definition: MinigameDefinition;
   config: Record<string, Value>;
   variables: Variables;
+  locale?: string;
   onProgress?: (patch: { score?: number; variables?: Variables }) => void;
   onFinish: (result: MinigameResult) => void;
   onCancel: () => void;

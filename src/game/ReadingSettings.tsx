@@ -1,11 +1,19 @@
-import type { PlayerPreferences } from "./preferences";
+import { t, type ProjectLocaleOption } from "../engine";
 import { fontSizeLimits } from "../engine/readingLimits";
+import type { PlayerPreferences } from "./preferences";
+
 export function ReadingSettings({
   value,
   onChange,
+  locale = "zh-CN",
+  locales,
+  onLocaleChange,
 }: {
   value: PlayerPreferences;
   onChange: (p: PlayerPreferences) => void;
+  locale?: string;
+  locales?: ProjectLocaleOption[];
+  onLocaleChange?: (code: string) => void;
 }) {
   const slider = (
     key: keyof PlayerPreferences,
@@ -15,7 +23,9 @@ export function ReadingSettings({
     step: number,
   ) => (
     <label>
-      {label}：{String(value[key])}
+      {label}
+      {locale.toLowerCase().startsWith("en") ? ": " : "："}
+      {String(value[key])}
       <input
         aria-label={label}
         type="range"
@@ -29,27 +39,49 @@ export function ReadingSettings({
   );
   return (
     <section className="reading-settings">
+      {locales && locales.length > 1 && onLocaleChange && (
+        <label>
+          {t(locale, "settings.language")}
+          <select
+            aria-label={t(locale, "settings.language")}
+            value={locale}
+            onChange={(e) => onLocaleChange(e.target.value)}
+          >
+            {locales.map((loc) => (
+              <option key={loc.code} value={loc.code}>
+                {loc.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {slider(
         "fontSize",
-        "正文字号",
+        t(locale, "settings.fontSize"),
         fontSizeLimits.min,
         fontSizeLimits.max,
         1,
       )}
-      {slider("lineHeight", "正文行距", 1.4, 2.4, 0.1)}
-      {slider("opacity", "对话框不透明度", 0.75, 1, 0.05)}
-      {slider("characterDelay", "每字间隔（毫秒，0 为整句）", 0, 120, 10)}
-      {slider("autoDelay", "自动阅读等待（秒）", 1, 10, 0.1)}
-      {slider("bgmVolume", "背景音乐音量", 0, 1, 0.05)}
-      {slider("voiceVolume", "配音音量", 0, 1, 0.05)}
-      {slider("soundVolume", "音效音量", 0, 1, 0.05)}
+      {slider("lineHeight", t(locale, "settings.lineHeight"), 1.4, 2.4, 0.1)}
+      {slider("opacity", t(locale, "settings.opacity"), 0.75, 1, 0.05)}
+      {slider(
+        "characterDelay",
+        t(locale, "settings.characterDelay"),
+        0,
+        120,
+        10,
+      )}
+      {slider("autoDelay", t(locale, "settings.autoDelay"), 1, 10, 0.1)}
+      {slider("bgmVolume", t(locale, "settings.bgmVolume"), 0, 1, 0.05)}
+      {slider("voiceVolume", t(locale, "settings.voiceVolume"), 0, 1, 0.05)}
+      {slider("soundVolume", t(locale, "settings.soundVolume"), 0, 1, 0.05)}
       <label>
         <input
           type="checkbox"
           checked={value.wheel}
           onChange={(e) => onChange({ ...value, wheel: e.target.checked })}
         />
-        启用滚轮推进／上滚查看历史
+        {t(locale, "settings.wheel")}
       </label>
       <label>
         <input
@@ -57,7 +89,7 @@ export function ReadingSettings({
           checked={value.musicLabel}
           onChange={(e) => onChange({ ...value, musicLabel: e.target.checked })}
         />
-        显示当前音乐名
+        {t(locale, "settings.musicLabel")}
       </label>
       <label>
         <input
@@ -67,11 +99,9 @@ export function ReadingSettings({
             onChange({ ...value, reduceMotion: e.target.checked })
           }
         />
-        减弱动态效果（关闭闪烁与过渡动画）
+        {t(locale, "settings.reduceMotion")}
       </label>
-      <p>
-        Space／右方向键继续，左方向键回退。逐字显示时首次继续补全文字。自动与快进会在离开页面或打开面板时停止。
-      </p>
+      <p>{t(locale, "settings.shortcutsHint")}</p>
     </section>
   );
 }

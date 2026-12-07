@@ -1,12 +1,15 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { t } from "../engine";
 export function PlayerDialog({
   title,
   onClose,
   children,
+  locale = "zh-CN",
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  locale?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
@@ -40,8 +43,12 @@ export function PlayerDialog({
     >
       <header>
         <h2>{title}</h2>
-        <button aria-label="关闭面板" title="关闭面板" onClick={onClose}>
-          关闭 ×
+        <button
+          aria-label={t(locale, "player.closePanelAria")}
+          title={t(locale, "player.closePanelAria")}
+          onClick={onClose}
+        >
+          {t(locale, "player.closePanel")}
         </button>
       </header>
       <div className="player-dialog-content">{children}</div>

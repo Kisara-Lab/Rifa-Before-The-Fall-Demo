@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CharacterStage } from "./character";
 import { formatStoryText } from "./interpolation";
 import { resolveAsset } from "./media";
+import { t } from "./i18n";
 import type {
   InsertDialogueCue,
   InsertPerformance,
@@ -138,6 +139,7 @@ export function InsertPerformanceHost({
   externalPaused,
   onPlaySe,
   onComplete,
+  locale = "zh-CN",
 }: {
   project: StoryProject;
   node: StoryNode;
@@ -148,6 +150,7 @@ export function InsertPerformanceHost({
   externalPaused: boolean;
   onPlaySe?: (trackId: string) => void;
   onComplete: () => void;
+  locale?: string;
 }) {
   const startOffset = performance.audio.startOffset ?? 0;
   const totalDuration = Math.max(startOffset + 1, performance.audio.duration);
@@ -165,6 +168,8 @@ export function InsertPerformanceHost({
   const masterVolRef = useRef(masterVol);
   masterVolRef.current = masterVol;
 
+  const projectRef = useRef(project);
+  projectRef.current = project;
   const performanceRef = useRef(performance);
   performanceRef.current = performance;
   const onCompleteRef = useRef(onComplete);
@@ -325,8 +330,8 @@ export function InsertPerformanceHost({
       playing: false,
     };
 
-    const instSrc = resolveAsset(project, performance.audio.inst);
-    const vocalSrc = resolveAsset(project, performance.audio.vocal);
+    const instSrc = resolveAsset(projectRef.current, performance.audio.inst);
+    const vocalSrc = resolveAsset(projectRef.current, performance.audio.vocal);
 
     Promise.all([
       fetch(instSrc).then((r) => {
@@ -388,7 +393,7 @@ export function InsertPerformanceHost({
       void ctx.close().catch(() => {});
       audioRef.current.ctx = null;
     };
-  }, [performance.id, performance.audio.inst, performance.audio.vocal, project]);
+  }, [performance.id, performance.audio.inst, performance.audio.vocal]);
 
   // React to pause/resume transitions
   useEffect(() => {
@@ -775,7 +780,10 @@ export function InsertPerformanceHost({
   const hudTelemetry = activeCue?.hudLabel
     ? activeCue.hudLabel
     : stageState?.absAltitude !== undefined && stageState?.relAltitude !== undefined
-      ? `相对塔高 ${stageState.relAltitude.toLocaleString()}M | 绝对海拔 ${stageState.absAltitude.toLocaleString()}M`
+      ? t(locale, "insert.altitudeTelemetry", {
+          rel: stageState.relAltitude.toLocaleString(),
+          abs: stageState.absAltitude.toLocaleString(),
+        })
       : undefined;
 
   return (
@@ -859,7 +867,9 @@ export function InsertPerformanceHost({
       {/* Top-Right live synced LRC overlay once vocals fade in */}
       {activeLyric && (
         <aside className="insert-lyrics-card" aria-live="polite">
-          <span className="insert-lyrics-tag">♪ {songTitle} · LIVE SYNC</span>
+          <span className="insert-lyrics-tag">
+            ♪ {songTitle} · {t(locale, "insert.liveSync")}
+          </span>
           <div className="insert-lyric-body" key={activeLyric.index}>
             <p className="insert-lyric-en">{activeLyric.cue.en}</p>
             {activeLyric.cue.zh && (
@@ -882,7 +892,9 @@ export function InsertPerformanceHost({
           <div className="insert-dialogue-bar is-visible">
             <div className="insert-dialogue-speaker">
               {formatStoryText(
-                activeDialogue.speaker || node.speaker || "旁白",
+                activeDialogue.speaker ||
+                  node.speaker ||
+                  t(locale, "viewport.defaultSpeaker"),
                 variables,
               )}
             </div>
@@ -894,7 +906,11 @@ export function InsertPerformanceHost({
 
         <div className="insert-transport-bar">
           {performance.markers && performance.markers.length > 0 && (
-            <div className="insert-marker-row" role="group" aria-label="演出章节标记">
+            <div
+              className="insert-marker-row"
+              role="group"
+              aria-label={t(locale, "insert.markersAria")}
+            >
               {performance.markers.map((marker) => {
                 const isNear = Math.abs(trackTime - marker.at) < 4;
                 return (
@@ -917,7 +933,9 @@ export function InsertPerformanceHost({
               className="insert-ctrl-btn"
               onClick={togglePause}
             >
-              {userPaused ? "继续演出" : "暂停演出"}
+              {userPaused
+                ? t(locale, "insert.resume")
+                : t(locale, "insert.pause")}
             </button>
             <span className="insert-timecode">
               {formatClock(currentElapsed)} / {formatClock(activeSpan)}
@@ -926,7 +944,7 @@ export function InsertPerformanceHost({
               className="insert-scrub-wrap"
               role="slider"
               tabIndex={0}
-              aria-label="演出进度条"
+              aria-label={t(locale, "insert.sliderAria")}
               aria-valuemin={startOffset}
               aria-valuemax={totalDuration}
               aria-valuenow={Math.round(trackTime)}
@@ -984,7 +1002,7 @@ export function InsertPerformanceHost({
               className="insert-skip-btn"
               onClick={() => onComplete()}
             >
-              {performance.skipLabel || "跳过演出"}
+              {performance.skipLabel || t(locale, "insert.skip")}
             </button>
           </div>
         </div>

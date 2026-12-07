@@ -8,6 +8,7 @@ import { formatStoryText } from "./interpolation";
 import type { ChoiceHint } from "./choiceHints";
 import type { PendingChoiceFeedback } from "./runtime";
 import type { ResolvedEvaluation } from "./evaluation";
+import { t } from "./i18n";
 export function EngineViewport({
   context,
   onAdvance,
@@ -25,6 +26,8 @@ export function EngineViewport({
   onOpenFlowchart,
   onOpenGallery,
   onReturnTitle,
+  locale = "zh-CN",
+  sceneRuleTitle,
 }: {
   context: EngineRendererContext;
   onAdvance: () => void;
@@ -42,6 +45,8 @@ export function EngineViewport({
   onOpenFlowchart?: () => void;
   onOpenGallery?: () => void;
   onReturnTitle?: () => void;
+  locale?: string;
+  sceneRuleTitle?: string;
 }) {
   const { project, node, line, save, choices } = context;
   const input = line?.input;
@@ -90,9 +95,9 @@ export function EngineViewport({
             src={
               node?.background
                 ? resolveAsset(project, node.background)
-                : resolveScene(project, node?.title || "")
+                : resolveScene(project, sceneRuleTitle ?? node?.title ?? "")
             }
-            alt="场景插图"
+            alt={t(locale, "viewport.sceneAlt")}
             onError={(e) => {
               e.currentTarget.style.visibility = "hidden";
             }}
@@ -105,12 +110,15 @@ export function EngineViewport({
           <img
             className="question-image"
             src={resolveAsset(project, questionImage)}
-            alt="题目配图"
+            alt={t(locale, "viewport.questionImageAlt")}
           />
         </div>
       )}
       {terminal && (
-        <div className="sequence-terminal" aria-label="演出保留画面">
+        <div
+          className="sequence-terminal"
+          aria-label={t(locale, "viewport.terminalAria")}
+        >
           <SequenceStage
             project={project}
             sequence={terminal}
@@ -119,7 +127,7 @@ export function EngineViewport({
             backdrop={
               node?.background
                 ? resolveAsset(project, node.background)
-                : resolveScene(project, node?.title ?? "")
+                : resolveScene(project, sceneRuleTitle ?? node?.title ?? "")
             }
             line={line}
             onFailure={(message) => setStageError({ id: terminal.id, message })}
@@ -139,7 +147,7 @@ export function EngineViewport({
         )}
         <div className="speaker">
           {formatStoryText(
-            line?.speaker || node?.speaker || "旁白",
+            line?.speaker || node?.speaker || t(locale, "viewport.defaultSpeaker"),
             save.variables,
           )}
         </div>
@@ -162,7 +170,8 @@ export function EngineViewport({
                 <p className="nvl-previous" key={l.id}>
                   {l.speaker && (
                     <strong>
-                      {formatStoryText(l.speaker, save.variables)}：{" "}
+                      {formatStoryText(l.speaker, save.variables)}
+                      {locale.toLowerCase().startsWith("en") ? ": " : "： "}
                     </strong>
                   )}
                   {paragraph(l.text)}
@@ -176,10 +185,10 @@ export function EngineViewport({
             >
               <strong className="choice-feedback-badge">
                 {pendingFeedback.correct === true
-                  ? "回答正确"
+                  ? t(locale, "viewport.feedbackCorrect")
                   : pendingFeedback.correct === false
-                    ? "回答有误"
-                    : "作答提示"}
+                    ? t(locale, "viewport.feedbackWrong")
+                    : t(locale, "viewport.feedbackHint")}
               </strong>
               <p>{pendingFeedback.message}</p>
               {onDismissFeedback && (
@@ -188,7 +197,9 @@ export function EngineViewport({
                   className="choice-feedback-action"
                   onClick={onDismissFeedback}
                 >
-                  {pendingFeedback.retryOnWrong ? "重新选择" : "继续"}
+                  {pendingFeedback.retryOnWrong
+                    ? t(locale, "viewport.retryChoice")
+                    : t(locale, "viewport.continueChoice")}
                 </button>
               )}
             </div>
@@ -233,20 +244,21 @@ export function EngineViewport({
                 </button>
               ))}
               {!!choiceHints?.length && !choices.length && (
-                <p role="status">
-                  当前没有可用选项。可查看资料或返回菜单；下一场景若可用，仍可继续。
-                </p>
+                <p role="status">{t(locale, "viewport.noChoices")}</p>
               )}
             </div>
           ) : evaluation ? (
             <div className="evaluation-card">
               <div className="evaluation-header">
-                <span>{evaluation.profileTitle || "评估结果"}</span>
+                <span>
+                  {evaluation.profileTitle ||
+                    t(locale, "viewport.evalDefault")}
+                </span>
                 <strong>
                   {evaluation.score}
                   {evaluation.maxScore !== undefined
                     ? ` / ${evaluation.maxScore}`
-                    : " 分"}
+                    : t(locale, "viewport.scoreUnit")}
                 </strong>
               </div>
               {(evaluation.grade || evaluation.title) && (
@@ -259,19 +271,19 @@ export function EngineViewport({
               )}
               {evaluation.summary && <p>{evaluation.summary}</p>}
               {(evaluation.target || node?.next || node?.routes?.length) && (
-                <small>点击或按 Space 继续前往后续剧情</small>
+                <small>{t(locale, "viewport.evalNextHint")}</small>
               )}
             </div>
           ) : (
             <span className="continue-card">
               {statusText ??
                 (node?.next || node?.routes?.length
-                  ? "这一节点暂告一段落。"
-                  : "本段旅程已结束。")}
+                  ? t(locale, "viewport.nodeEndDefault")
+                  : t(locale, "player.statusEnding"))}
               <small>
                 {node?.next || node?.routes?.length
-                  ? "点击或按 Space 继续"
-                  : "可查看剧情树回溯分支、欣赏画廊或返回标题。"}
+                  ? t(locale, "viewport.continuePrompt")
+                  : t(locale, "viewport.endingPrompt")}
               </small>
               {node?.ending &&
                 !node?.next &&
@@ -283,17 +295,17 @@ export function EngineViewport({
                   >
                     {onOpenFlowchart && (
                       <button type="button" onClick={onOpenFlowchart}>
-                        剧情树回溯其他结局
+                        {t(locale, "viewport.openFlowchart")}
                       </button>
                     )}
                     {onOpenGallery && (
                       <button type="button" onClick={onOpenGallery}>
-                        画廊与结局
+                        {t(locale, "viewport.openGallery")}
                       </button>
                     )}
                     {onReturnTitle && (
                       <button type="button" onClick={onReturnTitle}>
-                        返回标题
+                        {t(locale, "viewport.returnTitle")}
                       </button>
                     )}
                   </div>

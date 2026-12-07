@@ -3,12 +3,15 @@ import { version } from "../../package.json";
 import type { StoryProject } from "./types";
 import { ResourceManager } from "./resourceManager";
 import { resolveAsset, resolveScene } from "./media";
+import { t } from "./i18n";
 export function EngineSplash({
   project,
   onReady,
+  locale = "zh-CN",
 }: {
   project: StoryProject;
   onReady: () => void;
+  locale?: string;
 }) {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
@@ -45,7 +48,7 @@ export function EngineSplash({
     <div
       className="engine-splash"
       role="status"
-      aria-label="Magickisa AVG 引擎加载中"
+      aria-label={t(locale, "splash.aria")}
     >
       <div className="engine-splash-mark">
         <span>M</span>
@@ -53,7 +56,7 @@ export function EngineSplash({
       <div className="engine-splash-name">MAGICKISA</div>
       <div className="engine-splash-subtitle">AVG · WEBGAME ENGINE</div>
       <div className="engine-splash-rule" />
-      <div className="engine-splash-status">正在载入叙事场景</div>
+      <div className="engine-splash-status">{t(locale, "splash.status")}</div>
       <div className="engine-splash-progress">
         <i style={{ width: `${progress * 100}%` }} />
       </div>

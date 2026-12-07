@@ -1,5 +1,12 @@
 import { describeError } from "../engine/errors";
 import {
+  applyLocalePack,
+  detectBrowserLocale,
+  normalizeLocale,
+  resolveHistoryDisplay,
+  t,
+} from "../engine/i18n";
+import {
   menuLabels,
   uiLabel,
   featureEnabled,
@@ -25,7 +32,11 @@ import { HotspotLayer } from "./HotspotLayer";
 import { PlayerFlowchart } from "./PlayerFlowchart";
 import { StemAudioPlayer } from "./StemAudioPlayer";
 import { InsertPerformanceHost } from "../engine/InsertPerformanceHost";
-import type { MinigameDefinition } from "../engine/types";
+import type {
+  LocalePack,
+  MinigameDefinition,
+  ProjectLocaleOption,
+} from "../engine/types";
 import {
   PlayerSlots,
   memoryStorage,
@@ -56,7 +67,7 @@ import {
 import { EngineStore } from "../engine/store";
 import { slotKey } from "../engine/save";
 import { hasPlayerProgress } from "../engine/recovery.js";
-import { assertProject } from "../engine/schema";
+import { assertProject, localePackSchema } from "../engine/schema";
 import { selectContext, selectUnlockedMaterials } from "../engine/selectors";
 import { resolveAsset } from "../engine/media";
 import { resolvePlayback, playbackVolume } from "../engine/playback.js";
@@ -89,11 +100,12 @@ export function GameApp() {
     [fresh, setFresh] = useState(false);
   useEffect(() => {
     const c = new AbortController();
+    const initialLocale = detectBrowserLocale(["zh-CN", "en-US"], "zh-CN");
     fetch(`${import.meta.env.BASE_URL}content/engine-story.json`, {
       signal: c.signal,
     })
       .then((r) => {
-        if (!r.ok) throw new Error("剧情加载失败");
+        if (!r.ok) throw new Error(t(initialLocale, "player.loadingFailed"));
         return r.json();
       })
       .then((p) =>
@@ -108,12 +120,18 @@ export function GameApp() {
       });
     return () => c.abort();
   }, []);
+  const gateLocale = project
+    ? detectBrowserLocale(
+        project.i18n?.locales.map((l) => l.code) ?? ["zh-CN"],
+        project.i18n?.defaultLocale ?? "zh-CN",
+      )
+    : undefined;
   return error ? (
     <div className="loading" role="alert">
       {error}
     </div>
   ) : project ? (
-    <PlayerGate id={project.id}>
+    <PlayerGate id={project.id} locale={gateLocale}>
       {(storage, release, temporary) => (
         <LoadSession
           project={project}
@@ -141,6 +159,10 @@ function LoadSession({
   storage: PlayerStorage;
   onRelease: () => void;
 }) {
+  const fallbackLocale = detectBrowserLocale(
+    project.i18n?.locales.map((l) => l.code) ?? ["zh-CN"],
+    project.i18n?.defaultLocale ?? "zh-CN",
+  );
   const sessionStorage = useMemo(
     () => (fresh ? memoryStorage() : storage),
     [fresh, storage],
@@ -166,6 +188,7 @@ function LoadSession({
       storage={storage}
       error={result.error}
       onTemporary={onFresh}
+      locale={fallbackLocale}
       onRecover={(save) => {
         new PlayerSlots(project, storage).write("auto", save);
         setResult({ store: new EngineStore(project, { storage }) });
@@ -174,11 +197,12 @@ function LoadSession({
   ) : result.store ? (
     <GameSession
       store={result.store}
+      baseProject={project}
       storage={sessionStorage}
       onRelease={onRelease}
     />
   ) : (
-    <div className="loading">正在读取存档……</div>
+    <div className="loading">{t(fallbackLocale, "player.loadingSave")}</div>
   );
 }
 export function GameSession({
@@ -186,17 +210,38 @@ export function GameSession({
   embedded = false,
   storage,
   onRelease,
+  baseProject,
 }: {
   store: EngineStore;
   embedded?: boolean;
   storage?: PlayerStorage;
   onRelease?: () => void;
+  baseProject?: StoryProject;
 }) {
-  const save = useSyncExternalStore(store.subscribe, store.getSnapshot),
-    project = store.project;
-  useEffect(() => {
-    document.title = project.title;
-  }, [project.title]);
+  const save = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const baseRef = useRef({ store, raw: baseProject ?? store.project });
+  if (baseProject) {
+    baseRef.current = { store, raw: baseProject };
+  } else if (baseRef.current.store !== store) {
+    baseRef.current = { store, raw: store.project };
+  }
+  const rawProject = baseRef.current.raw;
+  const availableLocales = useMemo<ProjectLocaleOption[]>(
+    () =>
+      rawProject.i18n?.locales?.length
+        ? rawProject.i18n.locales
+        : [{ code: "zh-CN", label: "简体中文", shortLabel: "中" }],
+    [rawProject],
+  );
+  const defaultLocale =
+    rawProject.i18n?.defaultLocale ?? availableLocales[0].code;
+  const localeCodes = useMemo(
+    () => availableLocales.map((l) => l.code),
+    [availableLocales],
+  );
+  const [externalPacks, setExternalPacks] = useState<
+    Record<string, LocalePack>
+  >({});
   const resolveDeploymentSrc = useCallback(
     (s: string) => deploymentResource(s, import.meta.env.BASE_URL) || s,
     [],
@@ -218,24 +263,24 @@ export function GameSession({
     [storage, embedded, store.temporary],
   );
   const slots = useMemo(
-    () => new PlayerSlots(project, slotStorage),
-    [project, slotStorage],
+    () => new PlayerSlots(rawProject, slotStorage),
+    [rawProject, slotStorage],
   );
   useEffect(() => {
     if (embedded || store.temporary)
-      slotStorage.setItem(slotKey(project.id), JSON.stringify(save));
-  }, [embedded, store.temporary, slotStorage, project.id, save]);
+      slotStorage.setItem(slotKey(rawProject.id), JSON.stringify(save));
+  }, [embedded, store.temporary, slotStorage, rawProject.id, save]);
   const initialPreferences = useMemo(() => {
     try {
       return {
         value: readPreferences(
           slotStorage,
-          project.id,
+          rawProject.id,
           store.save.audio,
-          project.theme
+          rawProject.theme
             ? {
-                fontSize: project.theme.fontSize,
-                opacity: project.theme.panelOpacity,
+                fontSize: rawProject.theme.fontSize,
+                opacity: rawProject.theme.panelOpacity,
               }
             : undefined,
         ),
@@ -244,16 +289,74 @@ export function GameSession({
     } catch {
       return {
         value: defaultPreferences,
-        error: "无法读取浏览器偏好，本次使用默认设置。",
+        error: t(
+          detectBrowserLocale(localeCodes, defaultLocale),
+          "player.prefReadError",
+        ),
       };
     }
-  }, [slotStorage, project.id]);
+  }, [slotStorage, rawProject.id]);
   const [preferences, setPreferences] = useState<PlayerPreferences>(
     initialPreferences.value,
   );
   const [preferenceError, setPreferenceError] = useState(
     initialPreferences.error,
   );
+  const activeLocale = useMemo(
+    () =>
+      preferences.locale
+        ? normalizeLocale(preferences.locale, localeCodes, defaultLocale)
+        : detectBrowserLocale(localeCodes, defaultLocale),
+    [preferences.locale, localeCodes, defaultLocale],
+  );
+  useEffect(() => {
+    const option = availableLocales.find((l) => l.code === activeLocale);
+    if (
+      !option?.src ||
+      rawProject.i18n?.packs?.[activeLocale] ||
+      externalPacks[activeLocale]
+    ) {
+      return;
+    }
+    const controller = new AbortController();
+    fetch(option.src, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((raw) => {
+        const parsed = localePackSchema.parse(raw);
+        if (parsed.nodes) {
+          for (const nodeOverlay of Object.values(parsed.nodes)) {
+            if (!nodeOverlay.lines) continue;
+            for (const lineOverlay of Object.values(nodeOverlay.lines)) {
+              if (lineOverlay.voice) {
+                lineOverlay.voice =
+                  deploymentResource(
+                    lineOverlay.voice,
+                    import.meta.env.BASE_URL,
+                  ) || lineOverlay.voice;
+              }
+            }
+          }
+        }
+        setExternalPacks((prev) => ({ ...prev, [activeLocale]: parsed }));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [activeLocale, availableLocales, rawProject, externalPacks]);
+  const project = useMemo(
+    () =>
+      applyLocalePack(rawProject, activeLocale, externalPacks[activeLocale]),
+    [rawProject, activeLocale, externalPacks],
+  );
+  if (store.project !== project) {
+    store.syncLocalizedProject(project, false);
+  }
+  useEffect(() => {
+    document.title = project.title;
+    document.documentElement.lang = activeLocale;
+  }, [project.title, activeLocale]);
   const [played, setPlayed] = useState(embedded);
   const hadStoredProgress = useMemo(
     () => !store.temporary && !!slots.read("auto").save,
@@ -267,7 +370,10 @@ export function GameSession({
   const [selectedMaterial, setSelectedMaterial] = useState<string>();
   const [chapterView, setChapterView] = useState<"flowchart" | "list">("flowchart");
   const [synthPick, setSynthPick] = useState<string[]>([]);
-  const [synthFeedback, setSynthFeedback] = useState("");
+  const [synthResult, setSynthResult] = useState<{
+    code: "missing_ingredients" | "no_recipe" | "already_unlocked" | "ok";
+    resultMaterialId?: string;
+  } | null>(null);
   const [choiceTimeLeft, setChoiceTimeLeft] = useState<number>(0);
   useEffect(() => {
     if (panel === "music" && selectedMaterial) {
@@ -297,15 +403,31 @@ export function GameSession({
     q.addEventListener("change", f);
     return () => q.removeEventListener("change", f);
   }, []);
-  const updatePreferences = (next: PlayerPreferences) => {
-    setPreferences(next);
-    try {
-      slotStorage.setItem(preferenceKey(project.id), JSON.stringify(next));
-      setPreferenceError("");
-    } catch {
-      setPreferenceError("阅读设置仅在本次生效，浏览器偏好未保存。");
-    }
-  };
+  const updatePreferences = useCallback(
+    (next: PlayerPreferences) => {
+      setPreferences(next);
+      try {
+        slotStorage.setItem(preferenceKey(rawProject.id), JSON.stringify(next));
+        setPreferenceError("");
+      } catch {
+        setPreferenceError(t(activeLocale, "player.prefSaveError"));
+      }
+    },
+    [slotStorage, rawProject.id, activeLocale],
+  );
+  const handleLocaleChange = useCallback(
+    (code: string) => {
+      const nextCode = normalizeLocale(code, localeCodes, defaultLocale);
+      updatePreferences({ ...preferences, locale: nextCode });
+    },
+    [localeCodes, defaultLocale, preferences, updatePreferences],
+  );
+  const cycleLocale = useCallback(() => {
+    if (availableLocales.length < 2) return;
+    const idx = availableLocales.findIndex((l) => l.code === activeLocale);
+    const next = availableLocales[(idx + 1) % availableLocales.length];
+    handleLocaleChange(next.code);
+  }, [availableLocales, activeLocale, handleLocaleChange]);
   const previousMaterials = useRef(save.unlockedMaterials);
   useEffect(() => {
     const added = save.unlockedMaterials.filter(
@@ -323,16 +445,20 @@ export function GameSession({
     if (!featureEnabled(project, targetPanel)) return;
     setNotice(
       project.ui?.notifications?.[notificationKey(category || "")] ||
-        "有新的调查资料可读",
+        t(activeLocale, "player.newMaterialNotice"),
       {
         panel: targetPanel,
         id: added.at(-1),
       },
     );
-  }, [save.unlockedMaterials.join("|"), project]);
+  }, [save.unlockedMaterials.join("|"), project, activeLocale]);
   const node = store.runtime.node,
     line = store.runtime.line,
     choices = store.runtime.choices;
+  const baseNode = useMemo(
+    () => rawProject.nodes.find((n) => n.id === save.nodeId),
+    [rawProject.nodes, save.nodeId],
+  );
   useEffect(() => {
     const limit = node?.choiceTimeLimit;
     if (
@@ -378,7 +504,10 @@ export function GameSession({
     }
   };
   const text = formatStoryText(line?.text ?? "", save.variables);
-  const segments = useMemo(() => graphemes(text), [text]);
+  const segments = useMemo(
+    () => graphemes(text, activeLocale),
+    [text, activeLocale],
+  );
   const revealKey = `${save.nodeId}:${line?.id}:${text}`;
   const [pageActive, setPageActive] = useState(true);
   const {
@@ -396,16 +525,25 @@ export function GameSession({
   );
   const collectionProgress = store.collections.snapshot;
   const previousCollections = useRef(collectionProgress);
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const activeLocaleRef = useRef(activeLocale);
+  activeLocaleRef.current = activeLocale;
   useEffect(() => {
     for (const kind of ["gallery", "music"] as const) {
       const added = collectionProgress[kind].filter(
         (id) => !previousCollections.current[kind].includes(id),
       );
-      if (added.length && featureEnabled(project, kind))
-        setNotice(kind === "gallery" ? "画廊有新收录" : "音乐鉴赏有新曲目", {
-          panel: kind,
-          id: added.at(-1),
-        });
+      if (added.length && featureEnabled(projectRef.current, kind))
+        setNotice(
+          kind === "gallery"
+            ? t(activeLocaleRef.current, "player.noticeGallery")
+            : t(activeLocaleRef.current, "player.noticeMusic"),
+          {
+            panel: kind,
+            id: added.at(-1),
+          },
+        );
     }
     previousCollections.current = collectionProgress;
   }, [
@@ -464,9 +602,14 @@ export function GameSession({
     try {
       return node ? explainNext(project, node, save) : undefined;
     } catch (error) {
-      return { allowed: false, error: `无法检查出口：${describeError(error)}` };
+      return {
+        allowed: false,
+        error: t(activeLocale, "player.explainExitError", {
+          err: describeError(error),
+        }),
+      };
     }
-  }, [project, node, save]);
+  }, [project, node, save, activeLocale]);
   const logicError =
     store.runtime.availabilityError ||
     (next && "error" in next ? next.error : "");
@@ -482,16 +625,16 @@ export function GameSession({
   const canAdvance =
     !!line || (!logicError && (!save.completed || !!next?.allowed));
   const statusText = line?.input
-    ? "等待输入"
+    ? t(activeLocale, "player.statusInput")
     : line
-      ? "阅读中"
+      ? t(activeLocale, "player.statusReading")
       : choices.length
-        ? "请选择下一步"
+        ? t(activeLocale, "player.statusChoice")
         : node?.ending
-          ? "本段旅程已结束。"
+          ? t(activeLocale, "player.statusEnding")
           : next?.allowed
-            ? "点击或按 Space 继续"
-            : "当前没有可用出口，可查看资料、历史或返回标题。";
+            ? t(activeLocale, "player.statusContinue")
+            : t(activeLocale, "player.statusBlocked");
   const advance = () => {
     if (
       panel ||
@@ -533,7 +676,7 @@ export function GameSession({
     window.__MAGICKISA_ENGINE__ = store;
     if (import.meta.env.DEV)
       window.__MAGICKISA_DEBUG__ = {
-        project,
+        project: projectRef.current,
         getVariables: () => structuredClone(store.save.variables),
         testCondition: (condition) =>
           evaluateCondition(
@@ -551,6 +694,11 @@ export function GameSession({
       delete window.__MAGICKISA_DEBUG__;
     };
   }, [store]);
+  useEffect(() => {
+    if (import.meta.env.DEV && window.__MAGICKISA_DEBUG__) {
+      window.__MAGICKISA_DEBUG__.project = project;
+    }
+  }, [project]);
   const pointerNavigation = useRef(false);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -596,9 +744,8 @@ export function GameSession({
       }
       if (e.code === "ArrowLeft") {
         e.preventDefault();
-        confirm(
-          "回退会截断之后的剧情历史；玩家笔记与已获得收藏保留。继续？",
-          () => invoke(() => store.rollback()),
+        confirm(t(activeLocale, "player.rollbackConfirm"), () =>
+          invoke(() => store.rollback()),
         );
       }
     };
@@ -624,7 +771,7 @@ export function GameSession({
     }
     if (fast && line && !save.readLineIds.includes(line.id)) {
       setFast(false);
-      setNotice("已到达未读文本，快进已停止");
+      setNotice(t(activeLocale, "player.fastStopUnread"));
       return;
     }
     if (revealing || voice.pending) return;
@@ -648,10 +795,11 @@ export function GameSession({
     canAdvance,
     voice.pending,
     activeInsert,
+    activeLocale,
   ]);
   const playback = resolvePlayback(
-    project,
-    node?.title || "",
+    rawProject,
+    baseNode?.title || "",
     save.audio.currentTrackId,
   );
   const musicRef = useRef<HTMLAudioElement | null>(null);
@@ -860,12 +1008,12 @@ export function GameSession({
     stopPlayback();
     setPanel(null);
     setStarted(true);
-    setNotice("存档已读取");
+    setNotice(t(activeLocale, "player.noticeLoaded"));
   };
   const restart = () => {
     const action = () =>
       invoke(() => {
-        const fresh = new EngineStore(project, { persist: false });
+        const fresh = new EngineStore(rawProject, { persist: false });
         fresh.runtime.save.readLineIds = [...store.save.readLineIds];
         fresh.setAudio(preferences.volume, preferences.muted, false);
         // Prepare and persist before replacing live progress; quota errors leave it intact.
@@ -878,14 +1026,11 @@ export function GameSession({
         setStarted(true);
       });
     if (resumable)
-      confirm(
-        "重新开始将替换当前自动进度，先保留最近恢复副本。手动槽保持不变。继续？",
-        action,
-      );
+      confirm(t(activeLocale, "player.restartConfirm"), action);
     else action();
   };
   function exportSave() {
-    downloadText(JSON.stringify(save, null, 2), `${project.id}-save.json`);
+    downloadText(JSON.stringify(save, null, 2), `${rawProject.id}-save.json`);
   }
   const css = {
     "--work-text": project.theme?.textColor,
@@ -904,7 +1049,10 @@ export function GameSession({
     "--player-opacity": preferences.opacity,
   } as CSSProperties;
   const names = Object.fromEntries(
-    Object.keys(menuLabels).map((key) => [key, uiLabel(project, key)]),
+    Object.keys(menuLabels).map((key) => [
+      key,
+      uiLabel(project, key, undefined, activeLocale),
+    ]),
   );
   const showMaterials = (category: string) => (
     <MaterialReader
@@ -915,13 +1063,27 @@ export function GameSession({
       read={save.readMaterials}
       selected={selectedMaterial}
       markRead={markRead}
+      locale={activeLocale}
     />
   );
+  const synthFeedback = synthResult
+    ? synthResult.code === "ok"
+      ? t(activeLocale, "synthesis.ok", {
+          title:
+            project.materials.find((m) => m.id === synthResult.resultMaterialId)
+              ?.title ?? "",
+        })
+      : synthResult.code === "missing_ingredients"
+        ? t(activeLocale, "synthesis.missingIngredients")
+        : synthResult.code === "already_unlocked"
+          ? t(activeLocale, "synthesis.alreadyUnlocked")
+          : t(activeLocale, "synthesis.noRecipe")
+    : "";
   const clueSynthesisSection = (project.syntheses?.length ?? 0) > 0 && (
     <section className="clue-synthesis-box">
-      <h3>线索合成</h3>
+      <h3>{t(activeLocale, "synthesis.title")}</h3>
       <p className="clue-synthesis-hint">
-        选择 2 条已解锁线索进行推论合成（已选 {synthPick.length}/2）：
+        {t(activeLocale, "synthesis.hint", { picked: synthPick.length })}
       </p>
       <div className="clue-synthesis-grid">
         {project.materials
@@ -934,7 +1096,7 @@ export function GameSession({
                 type="button"
                 className={`clue-pick-btn ${selected ? "is-selected" : ""}`}
                 onClick={() => {
-                  setSynthFeedback("");
+                  setSynthResult(null);
                   setSynthPick((prev) =>
                     prev.includes(m.id)
                       ? prev.filter((x) => x !== m.id)
@@ -957,11 +1119,14 @@ export function GameSession({
           onClick={() => {
             if (synthPick.length !== 2) return;
             const res = store.synthesizeClues(synthPick[0], synthPick[1]);
-            setSynthFeedback(res.message);
+            setSynthResult({
+              code: res.code,
+              resultMaterialId: res.resultMaterialId,
+            });
             if (res.ok) setSynthPick([]);
           }}
         >
-          合成推论
+          {t(activeLocale, "synthesis.button")}
         </button>
         {synthFeedback && (
           <span className="clue-synthesis-msg" role="status">
@@ -982,6 +1147,7 @@ export function GameSession({
         <PlayerDialog
           title={names[panel] || panel}
           onClose={() => setPanel(null)}
+          locale={activeLocale}
         >
           {panel === "menu" ? (
             <nav className="player-menu">
@@ -1005,18 +1171,20 @@ export function GameSession({
                     {["clue", "encyclopedia", "newspaper", "notes"].includes(
                       id,
                     ) && unread(id)
-                      ? " · 未读"
+                      ? t(activeLocale, "menu.unread")
                       : ""}
                   </button>
                 ))}
-              <button onClick={exportSave}>导出当前进度</button>
+              <button onClick={exportSave}>
+                {t(activeLocale, "menu.exportSave")}
+              </button>
               <button
                 onClick={() => {
                   if (
                     !document.fullscreenEnabled &&
                     !document.fullscreenElement
                   ) {
-                    setError("此浏览器不支持全屏，可使用浏览器菜单调整显示。");
+                    setError(t(activeLocale, "menu.fullscreenUnsupported"));
                     return;
                   }
                   void (
@@ -1024,11 +1192,11 @@ export function GameSession({
                       ? document.exitFullscreen()
                       : document.documentElement.requestFullscreen()
                   ).catch(() =>
-                    setError("无法进入全屏，请使用浏览器菜单调整显示。"),
+                    setError(t(activeLocale, "menu.fullscreenFailed")),
                   );
                 }}
               >
-                全屏
+                {t(activeLocale, "menu.fullscreen")}
               </button>
               <button
                 onClick={() => {
@@ -1037,19 +1205,16 @@ export function GameSession({
                   stopPlayback();
                 }}
               >
-                返回标题
+                {t(activeLocale, "menu.returnTitle")}
               </button>
-              <button onClick={restart}>重新开始</button>
+              <button onClick={restart}>{t(activeLocale, "menu.restart")}</button>
               {onRelease && (
                 <button
                   onClick={() =>
-                    confirm(
-                      "释放后当前页面停止游玩，其他页面可以重新接管最新进度。继续？",
-                      onRelease,
-                    )
+                    confirm(t(activeLocale, "menu.releaseConfirm"), onRelease)
                   }
                 >
-                  释放存档写权限
+                  {t(activeLocale, "menu.releaseLock")}
                 </button>
               )}
             </nav>
@@ -1058,17 +1223,21 @@ export function GameSession({
               store={store}
               confirm={confirm}
               selectedId={selectedMaterial}
+              locale={activeLocale}
             />
           ) : panel === "settings" ? (
             <>
               <ReadingSettings
                 value={preferences}
                 onChange={updatePreferences}
+                locale={activeLocale}
+                locales={availableLocales}
+                onLocaleChange={handleLocaleChange}
               />
               <label>
-                主音量
+                {t(activeLocale, "settings.masterVolume")}
                 <input
-                  aria-label="主音量"
+                  aria-label={t(activeLocale, "settings.masterVolume")}
                   type="range"
                   min="0"
                   max="1"
@@ -1108,15 +1277,17 @@ export function GameSession({
                   })
                 }
               >
-                {save.audio.muted ? "恢复声音" : "静音"}
+                {save.audio.muted
+                  ? t(activeLocale, "settings.unmute")
+                  : t(activeLocale, "settings.mute")}
               </button>
             </>
           ) : panel === "saves" ? (
             <>
               <p>
                 {embedded || store.temporary
-                  ? "当前使用临时内存槽位，刷新后丢失，请导出进度。"
-                  : "存档保存在此浏览器，不会自动上传。"}
+                  ? t(activeLocale, "saves.tempBanner")
+                  : t(activeLocale, "saves.localBanner")}
               </p>
               <SavePanel
                 project={project}
@@ -1125,14 +1296,15 @@ export function GameSession({
                 confirm={confirm}
                 onLoad={load}
                 notify={setNotice}
+                locale={activeLocale}
               />
             </>
           ) : panel === "history" ? (
             <>
               <label>
-                搜索历史
+                {t(activeLocale, "history.search")}
                 <input
-                  aria-label="搜索历史"
+                  aria-label={t(activeLocale, "history.search")}
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
                 />
@@ -1147,27 +1319,36 @@ export function GameSession({
                 }}
               >
                 {(() => {
+                  const hq = historySearch.trim().toLowerCase();
                   const formatted = save.history
                     .filter((h) => h.text)
                     .map((h) => ({
                       entry: h,
-                      speaker: formatStoryText(h.speaker ?? "", h.variables),
-                      text: formatStoryText(h.text ?? "", h.variables),
+                      ...resolveHistoryDisplay(
+                        h,
+                        rawProject,
+                        project,
+                        activeLocale,
+                      ),
                     }))
-                    .filter((item) =>
-                      `${item.speaker} ${item.text}`.includes(historySearch),
+                    .filter(
+                      (item) =>
+                        !hq ||
+                        `${item.speaker} ${item.text} ${item.section}`
+                          .toLowerCase()
+                          .includes(hq),
                     );
                   return (
                     <>
-                      {formatted.map(({ entry: h, speaker, text }) => (
+                      {formatted.map(({ entry: h, speaker, text, section }) => (
                         <article key={h.id}>
                           <strong>{speaker}</strong>
-                          <small>{h.section}</small>
+                          <small>{section}</small>
                           <p>{text}</p>
                           <button
                             onClick={() =>
                               confirm(
-                                "回到此处会截断之后的剧情历史；玩家笔记与已获得收藏保留。继续？",
+                                t(activeLocale, "history.rewindConfirm"),
                                 () => {
                                   invoke(() =>
                                     store.rollback(
@@ -1181,11 +1362,13 @@ export function GameSession({
                               )
                             }
                           >
-                            回到这里
+                            {t(activeLocale, "history.rewindHere")}
                           </button>
                         </article>
                       ))}
-                      {!formatted.length && <p>暂无匹配的历史。</p>}
+                      {!formatted.length && (
+                        <p>{t(activeLocale, "history.empty")}</p>
+                      )}
                     </>
                   );
                 })()}
@@ -1199,35 +1382,33 @@ export function GameSession({
                   className={chapterView === "flowchart" ? "primary" : ""}
                   onClick={() => setChapterView("flowchart")}
                 >
-                  剧情树视图
+                  {t(activeLocale, "chapters.flowchartView")}
                 </button>
                 <button
                   type="button"
                   className={chapterView === "list" ? "primary" : ""}
                   onClick={() => setChapterView("list")}
                 >
-                  列表搜索
+                  {t(activeLocale, "chapters.listView")}
                 </button>
               </div>
               {chapterView === "flowchart" ? (
                 <PlayerFlowchart
                   project={project}
                   save={save}
+                  locale={activeLocale}
                   onJump={(targetId) =>
-                    confirm(
-                      "跳转将改变当前剧情位置并保存自动进度。继续？",
-                      () => {
-                        invoke(() => store.jump(targetId));
-                        setPanel(null);
-                      },
-                    )
+                    confirm(t(activeLocale, "chapters.jumpConfirm"), () => {
+                      invoke(() => store.jump(targetId));
+                      setPanel(null);
+                    })
                   }
                 />
               ) : (
                 <>
                   <input
-                    aria-label="搜索章节"
-                    placeholder="搜索已读章节"
+                    aria-label={t(activeLocale, "chapters.searchAria")}
+                    placeholder={t(activeLocale, "chapters.searchPlaceholder")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -1237,14 +1418,17 @@ export function GameSession({
                         (n) =>
                           n.playable !== false &&
                           save.visitedNodes.includes(n.id) &&
-                          n.title.includes(search),
+                          (!search.trim() ||
+                            n.title
+                              .toLowerCase()
+                              .includes(search.trim().toLowerCase())),
                       )
                       .map((n) => (
                         <button
                           key={n.id}
                           onClick={() =>
                             confirm(
-                              "跳转将改变当前剧情位置并保存自动进度。继续？",
+                              t(activeLocale, "chapters.jumpConfirm"),
                               () => {
                                 invoke(() => store.jump(n.id));
                                 setPanel(null);
@@ -1262,9 +1446,11 @@ export function GameSession({
           ) : panel === "notes" ? (
             <>
               <label>
-                {uiLabel(project, "notes")}（自由笔记）
+                {t(activeLocale, "notes.freeLabel", {
+                  label: uiLabel(project, "notes", undefined, activeLocale),
+                })}
                 <textarea
-                  aria-label="旅者自由笔记"
+                  aria-label={t(activeLocale, "notes.freeAria")}
                   value={save.playerNotes}
                   onChange={(e) =>
                     invoke(() => store.setPlayerNotes(e.target.value))
@@ -1272,7 +1458,7 @@ export function GameSession({
                 />
               </label>
               {clueSynthesisSection}
-              <h3>剧情笔记</h3>
+              <h3>{t(activeLocale, "notes.storyNotesTitle")}</h3>
               {save.notes.map((n, i) => (
                 <p key={i}>{n}</p>
               ))}
@@ -1286,32 +1472,34 @@ export function GameSession({
           ) : panel === "music" ? (
             <div className="material-list">
               <p>
-                已解锁{" "}
-                {
-                  (project.media.musicGallery || []).filter((t) =>
+                {t(activeLocale, "music.summary", {
+                  unlocked: (project.media.musicGallery || []).filter((t) =>
                     collectionProgress.music.includes(t.id),
-                  ).length
-                }{" "}
-                / {(project.media.musicGallery || []).length}{" "}
-                首。已获得的音乐跨周目保留；关闭后继续播放剧情音乐。
+                  ).length,
+                  total: (project.media.musicGallery || []).length,
+                })}
               </p>
               {!project.media.musicGallery?.length && (
-                <p>作者尚未设置音乐鉴赏内容。</p>
+                <p>{t(activeLocale, "music.empty")}</p>
               )}
-              {(project.media.musicGallery || []).map((t) => (
-                <article key={t.id} data-music-id={t.id} tabIndex={-1}>
+              {(project.media.musicGallery || []).map((tItem) => (
+                <article
+                  key={tItem.id}
+                  data-music-id={tItem.id}
+                  tabIndex={-1}
+                >
                   <h3>
-                    {collectionProgress.music.includes(t.id)
-                      ? t.title
-                      : "尚未解锁"}
+                    {collectionProgress.music.includes(tItem.id)
+                      ? tItem.title
+                      : t(activeLocale, "gallery.locked")}
                   </h3>
-                  {collectionProgress.music.includes(t.id) && (
+                  {collectionProgress.music.includes(tItem.id) && (
                     <GalleryAudio
                       group={galleryAudioGroup}
-                      src={t.src}
+                      src={tItem.src}
                       audio={save.audio}
                       volume={
-                        project.audio.find((a) => a.src === t.src)?.volume
+                        project.audio.find((a) => a.src === tItem.src)?.volume
                       }
                     />
                   )}
@@ -1341,12 +1529,16 @@ export function GameSession({
                         setPanel(null);
                       }}
                     >
-                      {unlocked ? "开始游玩" : "未解锁"}
+                      {unlocked
+                        ? t(activeLocale, "minigames.start")
+                        : t(activeLocale, "minigames.locked")}
                     </button>
                   </article>
                 );
               })}
-              {!project.minigames?.length && <p>暂无可游玩的小游戏。</p>}
+              {!project.minigames?.length && (
+                <p>{t(activeLocale, "minigames.empty")}</p>
+              )}
             </div>
           ) : (
             showMaterials(panel)
@@ -1360,6 +1552,7 @@ export function GameSession({
           }
           config={store.runtime.pendingMinigame?.trigger.config}
           variables={save.variables}
+          locale={activeLocale}
           onProgress={(patch) =>
             invoke(() =>
               store.updateMinigameProgress(
@@ -1389,12 +1582,13 @@ export function GameSession({
       )}
       {confirmation && (
         <PlayerDialog
-          title="确认操作"
+          title={t(activeLocale, "player.confirmTitle")}
           onClose={() => setConfirmation(undefined)}
+          locale={activeLocale}
         >
           <p>{confirmation.message}</p>
           <button autoFocus onClick={() => setConfirmation(undefined)}>
-            取消
+            {t(activeLocale, "player.cancel")}
           </button>
           <button
             onClick={() => {
@@ -1403,7 +1597,7 @@ export function GameSession({
               action();
             }}
           >
-            确认继续
+            {t(activeLocale, "player.confirm")}
           </button>
         </PlayerDialog>
       )}
@@ -1425,16 +1619,24 @@ export function GameSession({
           canContinue={resumable}
           continueSummary={
             resumable
-              ? `${saveSummary(project, save)} · ${new Date(save.savedAt).toLocaleString()}`
-              : "暂无可继续的进度，请开始游戏或读取存档。"
+              ? `${saveSummary(project, save, activeLocale)} · ${new Date(save.savedAt).toLocaleString()}`
+              : t(activeLocale, "title.continueEmpty")
           }
           onLoad={() => open("saves")}
           onSettings={() => open("settings")}
           onEnableAudio={() => window.dispatchEvent(new Event("pointerdown"))}
+          locale={activeLocale}
+          locales={availableLocales}
+          onChangeLocale={handleLocaleChange}
         >
           {import.meta.env.DEV && (
             <a href="/engine.html">
-              {project.ui?.labels?.development || "开发预览"}
+              {uiLabel(
+                project,
+                "development",
+                t(activeLocale, "title.devPreview"),
+                activeLocale,
+              )}
             </a>
           )}
         </TitleScreenHost>
@@ -1461,13 +1663,14 @@ export function GameSession({
       {(store.temporary || store.persistenceError) && !embedded && (
         <div className="recovery-error" role="alert">
           <p>
-            {store.persistenceError ||
-              "临时周目：当前进度不会自动保存，刷新前请导出存档。"}
+            {store.persistenceError || t(activeLocale, "player.tempWarning")}
           </p>
-          <button onClick={exportSave}>导出当前存档</button>
+          <button onClick={exportSave}>
+            {t(activeLocale, "player.exportCurrentSave")}
+          </button>
           {!store.temporary && (
             <button onClick={() => invoke(() => store.retrySave())}>
-              重试保存
+              {t(activeLocale, "player.retrySave")}
             </button>
           )}
         </div>
@@ -1491,11 +1694,15 @@ export function GameSession({
                 setNotice("");
               }}
             >
-              {noticeTarget ? "查看" : "关闭提示"}
+              {noticeTarget
+                ? t(activeLocale, "player.view")
+                : t(activeLocale, "player.dismiss")}
             </button>
           </div>
         )}
-      {splash && <EngineSplash project={project} onReady={ready} />}
+      {splash && (
+        <EngineSplash project={project} onReady={ready} locale={activeLocale} />
+      )}
       {!splash &&
         !save.presentation &&
         node?.presentation === "dedication" &&
@@ -1506,6 +1713,7 @@ export function GameSession({
             time={0}
             pageIndex={save.lineIndex}
             resolveAsset={(asset) => resolveAsset(project, asset)}
+            locale={activeLocale}
             onSkip={() =>
               invoke(() => {
                 store.advance();
@@ -1523,7 +1731,7 @@ export function GameSession({
                 });
               }}
             >
-              继续献词
+              {t(activeLocale, "presentation.continueDedication")}
             </button>
           </ReleasePresentation>
         )}
@@ -1536,6 +1744,7 @@ export function GameSession({
           paused={!!panel || !!confirmation || !pageActive}
           onProgress={(time) => store.setPresentationPosition(time)}
           volume={save.audio.muted ? 0 : save.audio.volume}
+          locale={activeLocale}
           onFinish={() =>
             invoke(() => {
               const kind = save.presentation?.id;
@@ -1553,7 +1762,10 @@ export function GameSession({
       )}
       <header className="topbar player-topbar">
         <div className="brand">{project.title}</div>
-        <nav aria-label="游戏操作" className="player-actions">
+        <nav
+          aria-label={t(activeLocale, "player.actionsAria")}
+          className="player-actions"
+        >
           <button
             aria-pressed={auto}
             onClick={() => {
@@ -1561,7 +1773,8 @@ export function GameSession({
               setFast(false);
             }}
           >
-            自动{auto ? " ●" : ""}
+            {t(activeLocale, "player.auto")}
+            {auto ? " ●" : ""}
           </button>
           <button
             aria-pressed={fast}
@@ -1570,18 +1783,58 @@ export function GameSession({
               setAuto(false);
             }}
           >
-            快进
+            {t(activeLocale, "player.fast")}
           </button>
           {featureEnabled(project, "history") && (
             <button onClick={() => open("history")}>
-              {uiLabel(project, "history", "历史")}
+              {uiLabel(
+                project,
+                "history",
+                t(activeLocale, "player.history"),
+                activeLocale,
+              )}
             </button>
           )}
           <button onClick={() => open("saves")}>
-            {uiLabel(project, "saves")}
+            {uiLabel(
+              project,
+              "saves",
+              t(activeLocale, "player.saves"),
+              activeLocale,
+            )}
           </button>
+          {availableLocales.length > 1 && (
+            <button
+              type="button"
+              className="locale-toggle-btn"
+              aria-label={t(activeLocale, "title.language")}
+              title={t(activeLocale, "title.language")}
+              onClick={cycleLocale}
+            >
+              {availableLocales.length === 2
+                ? availableLocales.map((loc, idx) => (
+                    <span key={loc.code}>
+                      {idx > 0 && <span className="locale-sep">/</span>}
+                      <span
+                        className={
+                          loc.code === activeLocale ? "is-active" : ""
+                        }
+                      >
+                        {loc.shortLabel || loc.code}
+                      </span>
+                    </span>
+                  ))
+                : availableLocales.find((l) => l.code === activeLocale)
+                    ?.shortLabel || activeLocale}
+            </button>
+          )}
           <button onClick={() => open("menu")}>
-            {uiLabel(project, "menu", "菜单")}
+            {uiLabel(
+              project,
+              "menu",
+              t(activeLocale, "player.menu"),
+              activeLocale,
+            )}
           </button>
         </nav>
       </header>
@@ -1589,29 +1842,35 @@ export function GameSession({
         <div className="runtime-error" role="alert">
           {error || logicError}
           {error ? (
-            <button onClick={() => setError("")}>关闭</button>
+            <button onClick={() => setError("")}>
+              {t(activeLocale, "player.close")}
+            </button>
           ) : (
-            <p>
-              当前出口逻辑无法计算，请从菜单导出进度或读取其他存档，并向作者反馈。
-            </p>
+            <p>{t(activeLocale, "player.logicErrorHint")}</p>
           )}
         </div>
       )}
       {blocked && (
         <small className="audio-notice">
-          点击画面开启音乐；无法播放时仍可继续游戏。
+          {t(activeLocale, "player.audioNotice")}
         </small>
       )}
       {!pageActive && (
         <div className="player-status">
-          <button onClick={() => setPageActive(true)}>继续音画播放</button>
+          <button onClick={() => setPageActive(true)}>
+            {t(activeLocale, "player.resumeAudio")}
+          </button>
         </div>
       )}
       {voice.error && (
         <div role="alert" className="player-status">
           {voice.error}
-          <button onClick={voice.retry}>重试配音</button>
-          <button onClick={voice.skip}>跳过配音</button>
+          <button onClick={voice.retry}>
+            {t(activeLocale, "player.retryVoice")}
+          </button>
+          <button onClick={voice.skip}>
+            {t(activeLocale, "player.skipVoice")}
+          </button>
         </div>
       )}
       <div className="progressbar player-location">
@@ -1623,16 +1882,16 @@ export function GameSession({
           !splash &&
           node?.presentation !== "dedication" && (
             <span className="music-now-playing" title={musicTitle}>
-              <small>NOW PLAYING</small>
+              <small>{t(activeLocale, "player.nowPlaying")}</small>
               {musicTitle}
             </span>
           )}
         <span role="status" className="save-status-badge">
           {store.temporary
-            ? "临时周目 · 不自动保存"
+            ? t(activeLocale, "player.tempSaveBadge")
             : store.persistenceError
-              ? "自动保存失败"
-              : "进度自动保存"}
+              ? t(activeLocale, "player.saveFailedBadge")
+              : t(activeLocale, "player.autoSaveBadge")}
         </span>
       </div>
       <main className="avg-shell">
@@ -1656,12 +1915,14 @@ export function GameSession({
                 !save.presentation &&
                 !save.sequence &&
                 node
-                  ? choiceHints(node, save, choices)
+                  ? choiceHints(node, save, choices, activeLocale)
                   : undefined
               }
               context={selectContext(project, save, choices)}
               visibleText={segments.slice(0, count).join("")}
               statusText={statusText}
+              locale={activeLocale}
+              sceneRuleTitle={baseNode?.title}
               onAdvance={advance}
               onChoose={(id) => invoke(() => store.choose(id))}
               pendingFeedback={store.runtime.pendingFeedback}
@@ -1708,6 +1969,7 @@ export function GameSession({
                         externalPaused={
                           splash || !!panel || !!confirmation || !pageActive
                         }
+                        locale={activeLocale}
                         onPlaySe={playSe}
                         onComplete={() =>
                           invoke(() => store.completeInsertPerformance())
@@ -1727,6 +1989,7 @@ export function GameSession({
                             splash || !!panel || !!confirmation || !pageActive
                           }
                           resolveSrc={resolveDeploymentSrc}
+                          locale={activeLocale}
                         />
                         <HeruOverlay
                           node={node}
@@ -1739,6 +2002,7 @@ export function GameSession({
                             !!confirmation ||
                             !pageActive
                           }
+                          locale={activeLocale}
                           onPlaySe={playSe}
                           onAction={(action, errorConfig) =>
                             invoke(() =>
@@ -1751,6 +2015,7 @@ export function GameSession({
                             nodeId={node.id}
                             hotspots={node.hotspots}
                             save={save}
+                            locale={activeLocale}
                             onTrigger={(id) =>
                               invoke(() => store.triggerHotspot(id))
                             }
@@ -1764,9 +2029,13 @@ export function GameSession({
                         <div
                           className="qte-timer-bar"
                           role="timer"
-                          aria-label="限时抉择倒计时"
+                          aria-label={t(activeLocale, "player.qteAria")}
                         >
-                          <span>限时抉择 {choiceTimeLeft.toFixed(1)}s</span>
+                          <span>
+                            {t(activeLocale, "player.qteLabel", {
+                              sec: choiceTimeLeft.toFixed(1),
+                            })}
+                          </span>
                           <div className="qte-timer-track">
                             <div
                               className="qte-timer-fill"
@@ -1790,22 +2059,21 @@ export function GameSession({
             />
             <footer className="stage-footer">
               <button
-                title="上一句"
+                title={t(activeLocale, "player.prevLineTitle")}
                 disabled={!save.history.length || !!save.presentation}
                 onClick={() =>
-                  confirm(
-                    "回退会截断之后的剧情历史；玩家笔记与已获得收藏保留。继续？",
-                    () => invoke(() => store.rollback()),
+                  confirm(t(activeLocale, "player.rollbackConfirm"), () =>
+                    invoke(() => store.rollback()),
                   )
                 }
               >
-                ‹ 上一句
+                {t(activeLocale, "player.prevLine")}
               </button>
               <span role="status">
-                {revealing ? "点击补全文字" : statusText}
+                {revealing ? t(activeLocale, "player.revealText") : statusText}
               </span>
               <button
-                title="下一句"
+                title={t(activeLocale, "player.nextLineTitle")}
                 disabled={
                   !!save.presentation ||
                   (!canAdvance && !revealing) ||
@@ -1813,15 +2081,15 @@ export function GameSession({
                 }
                 onClick={advance}
               >
-                继续 ›
+                {t(activeLocale, "player.nextLine")}
               </button>
             </footer>
             <section className="notebook-strip">
-              <span>{uiLabel(project, "notes")}</span>
+              <span>{uiLabel(project, "notes", undefined, activeLocale)}</span>
               <input
-                aria-label="自由笔记"
+                aria-label={t(activeLocale, "player.notesAria")}
                 value={save.playerNotes}
-                placeholder="写下你的推理……"
+                placeholder={t(activeLocale, "player.notesPlaceholder")}
                 onChange={(e) =>
                   invoke(() => store.setPlayerNotes(e.target.value))
                 }
@@ -1832,8 +2100,8 @@ export function GameSession({
                   className="notebook-clue-btn"
                   onClick={() => open("clue")}
                 >
-                  {uiLabel(project, "clue", "搜查证物")}
-                  {unread("clue") ? " · 新" : ""}
+                  {uiLabel(project, "clue", undefined, activeLocale)}
+                  {unread("clue") ? ` · ${t(activeLocale, "player.newBadge")}` : ""}
                 </button>
               )}
             </section>

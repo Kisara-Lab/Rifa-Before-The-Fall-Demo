@@ -49,3 +49,12 @@ export {
   MINIGAME_FINISH_MESSAGE,
 } from "./minigame";
 export type { MinigameComponentProps } from "./minigame";
+export {
+  registerEngineMessages,
+  normalizeLocale,
+  detectBrowserLocale,
+  t,
+  applyLocalePack,
+  resolveHistoryDisplay,
+} from "./i18n";
+export type { EngineMessageKey, EngineMessages } from "./i18n";

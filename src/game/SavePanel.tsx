@@ -1,4 +1,5 @@
 import { describeError, errorSentence } from "../engine/errors";
+import { t } from "../engine/i18n";
 import { useMemo, useState } from "react";
 import type { EngineSave, StoryProject } from "../engine/types";
 import { importSave } from "../engine/save";
@@ -21,6 +22,7 @@ export function SavePanel({
   confirm,
   onLoad,
   notify,
+  locale = "zh-CN",
 }: {
   project: StoryProject;
   slots: PlayerSlots;
@@ -28,6 +30,7 @@ export function SavePanel({
   confirm: ConfirmAction;
   onLoad: (save: EngineSave) => void;
   notify: (text: string) => void;
+  locale?: string;
 }) {
   const [version, refresh] = useState(0),
     [error, setError] = useState(""),
@@ -38,9 +41,7 @@ export function SavePanel({
       refresh((n) => n + 1);
       setError("");
     } catch (e) {
-      setError(
-        `操作未完成：${errorSentence(e)}原槽位与当前进度保留，可导出后重试。`,
-      );
+      setError(t(locale, "saves.opFailed", { err: errorSentence(e) }));
     }
   };
   const { entries, recoveries } = useMemo(() => {
@@ -54,20 +55,14 @@ export function SavePanel({
   }, [slots, project, version]);
   return (
     <section className="save-manager" data-version={version}>
-      <p>
-        自动进度与 12 个手动槽分别保存。读取手动槽后继续写自动槽，原手动槽不变。
-      </p>
-      {!current && (
-        <p role="status">
-          当前没有可保存的游玩进度。请选择健康槽位读取、导入存档或恢复副本。
-        </p>
-      )}
+      <p>{t(locale, "saves.intro")}</p>
+      {!current && <p role="status">{t(locale, "saves.noProgress")}</p>}
       {error && <p role="alert">{error}</p>}
       <div className="save-tools">
         <label className="player-file">
-          导入存档
+          {t(locale, "saves.importLabel")}
           <input
-            aria-label="导入存档"
+            aria-label={t(locale, "saves.importLabel")}
             type="file"
             accept=".json,application/json"
             onChange={async (e) => {
@@ -80,7 +75,11 @@ export function SavePanel({
                   );
                   setError("");
                 } catch (err) {
-                  setError(`导入未应用：${describeError(err)}`);
+                  setError(
+                    t(locale, "saves.importError", {
+                      err: describeError(err),
+                    }),
+                  );
                 }
             }}
           />
@@ -94,29 +93,34 @@ export function SavePanel({
               )
             }
           >
-            导出当前进度
+            {t(locale, "saves.exportCurrent")}
           </button>
         )}
         <button
           onClick={() =>
             run(() => {
               const save = slots.recovery();
-              if (!save) throw new Error("暂无恢复副本");
-              confirm(
-                "恢复最近一次被覆盖的自动进度？当前自动进度也将备份。",
-                () => run(() => onLoad(save)),
+              if (!save) throw new Error(t(locale, "saves.noRecovery"));
+              confirm(t(locale, "saves.recoverAutoConfirm"), () =>
+                run(() => onLoad(save)),
               );
             })
           }
         >
-          恢复最近自动副本
+          {t(locale, "saves.recoverAutoBtn")}
         </button>
       </div>
       {incoming && (
         <div className="import-preview">
-          <strong>待导入：{saveSummary(project, incoming)}</strong>
-          <p>请选择下方目标槽；确认后才写入。</p>
-          <button onClick={() => setIncoming(undefined)}>取消导入</button>
+          <strong>
+            {t(locale, "saves.pendingImport", {
+              summary: saveSummary(project, incoming, locale),
+            })}
+          </strong>
+          <p>{t(locale, "saves.pendingImportHint")}</p>
+          <button onClick={() => setIncoming(undefined)}>
+            {t(locale, "saves.cancelImport")}
+          </button>
         </div>
       )}
       <div className="save-grid">
@@ -126,15 +130,17 @@ export function SavePanel({
             <article key={entry.id} data-slot={entry.id}>
               <h3>
                 {entry.id === "auto"
-                  ? "自动存档"
-                  : `手动槽 ${manualSlots.indexOf(entry.id) + 1}`}
+                  ? t(locale, "saves.autoSlot")
+                  : t(locale, "saves.manualSlot", {
+                      index: manualSlots.indexOf(entry.id) + 1,
+                    })}
               </h3>
               <p>
                 {entry.error
-                  ? "存档损坏或版本不兼容"
+                  ? t(locale, "saves.corrupt")
                   : entry.save
-                    ? saveSummary(project, entry.save)
-                    : "空槽位"}
+                    ? saveSummary(project, entry.save, locale)
+                    : t(locale, "saves.emptySlot")}
               </p>
               {entry.save && (
                 <time>{new Date(entry.save.savedAt).toLocaleString()}</time>
@@ -143,20 +149,25 @@ export function SavePanel({
               <div className="slot-actions">
                 {incoming ? (
                   <button
-                    onClick={() =>
+                    onClick={() => {
+                      const overwrite = entry.raw
+                        ? t(locale, "saves.overwritePhrase")
+                        : "";
                       confirm(
-                        `将导入存档写入${entry.id === "auto" ? "自动" : "手动"}槽${entry.raw ? "并覆盖原内容" : ""}？${entry.id === "auto" ? "同时恢复该进度。" : "当前游玩进度不变。"}`,
+                        entry.id === "auto"
+                          ? t(locale, "saves.importConfirmAuto", { overwrite })
+                          : t(locale, "saves.importConfirmManual", { overwrite }),
                         () =>
                           run(() => {
                             if (entry.id === "auto") onLoad(incoming);
                             else slots.write(entry.id, incoming);
                             setIncoming(undefined);
-                            notify("存档已导入");
+                            notify(t(locale, "saves.imported"));
                           }),
-                      )
-                    }
+                      );
+                    }}
                   >
-                    导入到此槽
+                    {t(locale, "saves.importHere")}
                   </button>
                 ) : (
                   <>
@@ -166,29 +177,28 @@ export function SavePanel({
                           const save = () =>
                             run(() => {
                               slots.write(entry.id, current);
-                              notify("手动存档已保存");
+                              notify(t(locale, "saves.manualSaved"));
                             });
                           if (entry.raw)
                             confirm(
-                              "覆盖此手动槽？原内容将先保留为该槽的最近恢复副本。",
+                              t(locale, "saves.overwriteManualConfirm"),
                               save,
                             );
                           else save();
                         }}
                       >
-                        保存到此槽
+                        {t(locale, "saves.saveHere")}
                       </button>
                     )}
                     <button
                       disabled={!entry.save}
                       onClick={() =>
-                        confirm(
-                          "读取此存档将替换当前自动进度，先保留最近恢复副本。继续？",
-                          () => run(() => onLoad(entry.save!)),
+                        confirm(t(locale, "saves.loadConfirm"), () =>
+                          run(() => onLoad(entry.save!)),
                         )
                       }
                     >
-                      读取
+                      {t(locale, "saves.loadBtn")}
                     </button>
                   </>
                 )}
@@ -198,50 +208,46 @@ export function SavePanel({
                     downloadText(entry.raw!, `${project.id}-${entry.id}.json`)
                   }
                 >
-                  导出
+                  {t(locale, "saves.exportBtn")}
                 </button>
                 {entry.id !== "auto" && (
                   <button
                     disabled={!entry.raw}
                     onClick={() =>
-                      confirm(
-                        "删除此手动存档？原内容将先保留为该槽的最近恢复副本。",
-                        () =>
-                          run(() => {
-                            slots.remove(entry.id);
-                            notify("手动存档已删除");
-                          }),
+                      confirm(t(locale, "saves.deleteConfirm"), () =>
+                        run(() => {
+                          slots.remove(entry.id);
+                          notify(t(locale, "saves.deleted"));
+                        }),
                       )
                     }
                   >
-                    删除
+                    {t(locale, "saves.deleteBtn")}
                   </button>
                 )}
               </div>
               {recovery.raw && (
                 <div className="slot-recovery">
                   <p>
-                    最近恢复副本：
+                    {t(locale, "saves.recoveryLabel")}
                     {recovery.save
-                      ? `${saveSummary(project, recovery.save)} · ${new Date(recovery.save.savedAt).toLocaleString()}`
-                      : "无法读取，可导出原始副本。"}
+                      ? `${saveSummary(project, recovery.save, locale)} · ${new Date(recovery.save.savedAt).toLocaleString()}`
+                      : t(locale, "saves.recoveryUnreadable")}
                   </p>
                   {recovery.error && <p role="alert">{recovery.error}</p>}
                   <button
                     disabled={!recovery.save}
                     onClick={() =>
-                      confirm(
-                        "恢复此槽最近被覆盖或删除的内容？现有内容会先备份，自动槽恢复后继续游玩。",
-                        () =>
-                          run(() => {
-                            if (entry.id === "auto") onLoad(recovery.save!);
-                            else slots.write(entry.id, recovery.save);
-                            notify("槽位副本已恢复");
-                          }),
+                      confirm(t(locale, "saves.restoreBackupConfirm"), () =>
+                        run(() => {
+                          if (entry.id === "auto") onLoad(recovery.save!);
+                          else slots.write(entry.id, recovery.save);
+                          notify(t(locale, "saves.backupRestored"));
+                        }),
                       )
                     }
                   >
-                    恢复此槽副本
+                    {t(locale, "saves.restoreBackupBtn")}
                   </button>
                   <button
                     onClick={() =>
@@ -251,7 +257,7 @@ export function SavePanel({
                       )
                     }
                   >
-                    导出此槽副本
+                    {t(locale, "saves.exportBackupBtn")}
                   </button>
                 </div>
               )}

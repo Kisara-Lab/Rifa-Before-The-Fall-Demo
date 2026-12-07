@@ -1,7 +1,8 @@
 import { featureEnabled, uiLabel } from "./uiConfig";
 import { validPublicLink } from "./links";
+import { t } from "./i18n";
 import type { ReactNode } from "react";
-import type { StoryProject } from "./types";
+import type { ProjectLocaleOption, StoryProject } from "./types";
 import { resolveAsset, resolveScene } from "./media";
 export function TitleScreenHost({
   project,
@@ -14,6 +15,9 @@ export function TitleScreenHost({
   continueSummary,
   onLoad,
   onSettings,
+  locale = "zh-CN",
+  locales,
+  onChangeLocale,
 }: {
   project: StoryProject;
   audioBlocked: boolean;
@@ -25,46 +29,72 @@ export function TitleScreenHost({
   continueSummary?: string;
   onLoad?: () => void;
   onSettings?: () => void;
+  locale?: string;
+  locales?: ProjectLocaleOption[];
+  onChangeLocale?: (code: string) => void;
 }) {
-  const t = project.titleScreen,
+  const ts = project.titleScreen,
     labels = project.ui?.labels || {};
   return (
     <div className="title-screen">
       <img
         src={
-          t.backdrop
-            ? resolveAsset(project, t.backdrop)
+          ts.backdrop
+            ? resolveAsset(project, ts.backdrop)
             : resolveScene(project, "")
         }
-        alt={`${project.title} title backdrop`}
+        alt={t(locale, "title.backdropAlt", { title: project.title })}
       />
       <div className="title-shade" />
       <div className="title-content">
-        <div className="title-overline">{t.overline || project.title}</div>
+        <div className="title-overline">{ts.overline || project.title}</div>
         <h1>{project.title}</h1>
-        <p>{t.subtitle}</p>
+        <p>{ts.subtitle}</p>
+        {locales && locales.length > 1 && onChangeLocale && (
+          <div
+            className="title-locale-switch"
+            role="group"
+            aria-label={t(locale, "title.language")}
+          >
+            {locales.map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                className={`title-locale-btn ${locale === item.code ? "is-active" : ""}`}
+                aria-pressed={locale === item.code}
+                onClick={() => onChangeLocale(item.code)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="title-menu">
           <button data-action="new-game" onClick={onStart}>
-            {labels.newGame || "开始游戏"}
+            {uiLabel(project, "newGame", undefined, locale)}
           </button>
           <button disabled={!canContinue} onClick={onContinue}>
-            {labels.continue || "继续游戏"}
+            {uiLabel(project, "continue", undefined, locale)}
           </button>
           {onLoad && (
-            <button onClick={onLoad}>{uiLabel(project, "load")}</button>
+            <button onClick={onLoad}>
+              {uiLabel(project, "load", t(locale, "title.load"), locale)}
+            </button>
           )}
           {onSettings && (
             <button onClick={onSettings}>
-              {uiLabel(project, "settings", "设置")}
+              {labels.settings || t(locale, "title.settings")}
             </button>
           )}
-          {t.galleryUrl &&
-            validPublicLink(t.galleryUrl) &&
+          {ts.galleryUrl &&
+            validPublicLink(ts.galleryUrl) &&
             featureEnabled(project, "gallery") && (
-              <a href={t.galleryUrl}>{labels.gallery || "素材画廊"}</a>
+              <a href={ts.galleryUrl}>
+                {labels.gallery || t(locale, "title.gallery")}
+              </a>
             )}
-          {t.aboutUrl && validPublicLink(t.aboutUrl) && (
-            <a href={t.aboutUrl}>{labels.about || "作品介绍"}</a>
+          {ts.aboutUrl && validPublicLink(ts.aboutUrl) && (
+            <a href={ts.aboutUrl}>{labels.about || t(locale, "title.about")}</a>
           )}
           {children}
         </div>
@@ -73,18 +103,20 @@ export function TitleScreenHost({
         )}
         <button
           className="audio-enable"
-          disabled={!t.music}
+          disabled={!ts.music}
           onClick={onEnableAudio}
         >
-          {audioBlocked ? "开启首页音乐" : `♫ ${t.musicLabel || "首页音乐"}`}
+          {audioBlocked
+            ? t(locale, "title.enableMusic")
+            : `♫ ${ts.musicLabel || t(locale, "title.musicDefault")}`}
         </button>
         <small className="title-note">
-          {t.music ? "点击进入 · 音乐循环播放" : "准备好后，开始你的故事。"}
+          {ts.music ? t(locale, "title.noteMusic") : t(locale, "title.noteDefault")}
         </small>
       </div>
       <footer className="title-footer">
-        <nav aria-label="相关作品">
-          {t.footerLinks
+        <nav aria-label={t(locale, "title.footerAria")}>
+          {ts.footerLinks
             ?.filter((link) => validPublicLink(link.url))
             .map((link) => (
               <a
@@ -98,13 +130,13 @@ export function TitleScreenHost({
             ))}
         </nav>
         <div className="title-studio">
-          {t.studio}
-          {t.studioUrl && validPublicLink(t.studioUrl) && (
+          {ts.studio}
+          {ts.studioUrl && validPublicLink(ts.studioUrl) && (
             <>
               {" "}
               ·{" "}
-              <a href={t.studioUrl} target="_blank" rel="noreferrer">
-                {t.studioUrl.replace(/^https?:\/\//, "")}
+              <a href={ts.studioUrl} target="_blank" rel="noreferrer">
+                {ts.studioUrl.replace(/^https?:\/\//, "")}
               </a>
             </>
           )}

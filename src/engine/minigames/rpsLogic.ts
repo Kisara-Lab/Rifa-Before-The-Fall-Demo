@@ -1,4 +1,5 @@
 import type { Value } from "../types";
+import { t } from "../i18n";
 
 export type RpsHand = "rock" | "paper" | "scissors";
 export type RpsMode = "classic" | "restricted";
@@ -11,6 +12,10 @@ export const RPS_LABEL: Record<RpsHand, string> = {
   paper: "布",
   scissors: "剪刀",
 };
+
+export function rpsHandLabel(hand: RpsHand, locale = "zh-CN"): string {
+  return t(locale, `rps.${hand}`);
+}
 
 export const RPS_EMOJI: Record<RpsHand, string> = {
   rock: "✊",
@@ -58,7 +63,10 @@ function asHand(value: unknown, fallback: RpsHand = "rock"): RpsHand {
     : fallback;
 }
 
-export function parseRpsConfig(raw: Record<string, Value>): RpsParsedConfig {
+export function parseRpsConfig(
+  raw: Record<string, Value>,
+  locale = "zh-CN",
+): RpsParsedConfig {
   const mode: RpsMode = raw.mode === "restricted" ? "restricted" : "classic";
   const aiStyle: RpsAiStyle =
     raw.aiStyle === "biased" ||
@@ -84,7 +92,7 @@ export function parseRpsConfig(raw: Record<string, Value>): RpsParsedConfig {
     opponentName:
       typeof raw.opponentName === "string" && raw.opponentName.trim()
         ? raw.opponentName.trim()
-        : "对手",
+        : t(locale, "rps.defaultOpponent"),
     playerHp: Math.max(1, Math.floor(Number(raw.playerHp ?? 3) || 3)),
     opponentHp: Math.max(1, Math.floor(Number(raw.opponentHp ?? 3) || 3)),
     cards: {
@@ -102,15 +110,15 @@ export function parseRpsConfig(raw: Record<string, Value>): RpsParsedConfig {
       rock:
         typeof tellsRaw.rock === "string"
           ? tellsRaw.rock
-          : "「稳扎稳打，拳头才是最实在的。」",
+          : t(locale, "rps.defaultTellRock"),
       paper:
         typeof tellsRaw.paper === "string"
           ? tellsRaw.paper
-          : "「呵，这次我打算张开手掌接住你的攻势。」",
+          : t(locale, "rps.defaultTellPaper"),
       scissors:
         typeof tellsRaw.scissors === "string"
           ? tellsRaw.scissors
-          : "「破绽已经很明显了，一刀两断吧。」",
+          : t(locale, "rps.defaultTellScissors"),
     },
   };
 }

@@ -3,6 +3,7 @@ import type { StoryProject, PresentationState } from "./types";
 import { ReleasePresentation } from "./ReleasePresentation";
 import { resolveAsset } from "./media";
 import { SequenceClock, sequenceSchema } from "./sequence";
+import { t } from "./i18n";
 
 /** Special visual renderers share the same finite clock as ordinary sequences. */
 export function PresentationHost({
@@ -12,6 +13,7 @@ export function PresentationHost({
   onProgress,
   volume = 1,
   paused: externalPause = false,
+  locale = "zh-CN",
 }: {
   project: StoryProject;
   presentation: PresentationState;
@@ -19,6 +21,7 @@ export function PresentationHost({
   onProgress?: (time: number) => void;
   volume?: number;
   paused?: boolean;
+  locale?: string;
 }) {
   const media =
     presentation.id === "opening"
@@ -152,12 +155,13 @@ export function PresentationHost({
       time={time}
       audioRef={audio}
       resolveAsset={(asset) => resolveAsset(project, asset)}
+      locale={locale}
       onSkip={finish}
     >
       <div className="restored-presentation-controls">
         {blocked && (
           <>
-            <p role="alert">演出音频加载失败或播放受阻，时间已暂停。</p>
+            <p role="alert">{t(locale, "presentation.audioError")}</p>
             <button
               onClick={() => {
                 audio.current?.load();
@@ -165,12 +169,14 @@ export function PresentationHost({
                 setRetry((value) => value + 1);
               }}
             >
-              重试播放音乐
+              {t(locale, "presentation.retryAudio")}
             </button>
           </>
         )}
         <button onClick={() => setPaused((value) => !value)}>
-          {paused ? "继续演出" : "暂停演出"}
+          {paused
+            ? t(locale, "presentation.resume")
+            : t(locale, "presentation.pause")}
         </button>
       </div>
     </ReleasePresentation>

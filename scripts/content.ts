@@ -3,7 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { assertProject, projectSchema } from "../src/engine/schema";
+import {
+  assertProject,
+  localePackSchema,
+  projectSchema,
+} from "../src/engine/schema";
 import type { StoryProject } from "../src/engine/types";
 import {
   resolveImage,
@@ -59,6 +63,14 @@ export function resourceReferences(p: StoryProject): string[] {
               ]
             : [],
         ),
+        ...(p.i18n?.locales ?? []).map((loc) => loc.src),
+        ...Object.values(p.i18n?.packs ?? {}).flatMap((pack) =>
+          Object.values(pack.nodes ?? {}).flatMap((nodeOverlay) =>
+            Object.values(nodeOverlay.lines ?? {})
+              .filter((lineOverlay) => !!lineOverlay.voice)
+              .map((lineOverlay) => asset(lineOverlay.voice!)),
+          ),
+        ),
         ...(p.resources.sceneRules || []).map((r) => asset(r.asset)),
         p.titleScreen.music,
         p.titleScreen.backdrop ? asset(p.titleScreen.backdrop) : undefined,
@@ -99,6 +111,23 @@ export function validateResources(p: StoryProject): void {
       errors.push(`资源路径越界：${ref}`);
     else if (!fs.existsSync(file) || !fs.statSync(file).isFile())
       errors.push(`资源缺失：${ref}`);
+  }
+  for (const loc of p.i18n?.locales ?? []) {
+    if (!loc.src || isExternalResource(loc.src) || /^data:/i.test(loc.src))
+      continue;
+    const clean = decodeURIComponent(resourcePath(loc.src).split(/[?#]/)[0]);
+    const file = path.resolve(
+      root,
+      "workspace-projects/default-modern-v3/public",
+      "." + clean,
+    );
+    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+      try {
+        localePackSchema.parse(JSON.parse(fs.readFileSync(file, "utf8")));
+      } catch (e) {
+        errors.push(`语言包格式无效 (${loc.code}: ${loc.src})：${e}`);
+      }
+    }
   }
   if (errors.length) throw new Error(errors.join("\n"));
 }

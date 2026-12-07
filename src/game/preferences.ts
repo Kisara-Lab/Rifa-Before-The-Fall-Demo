@@ -14,6 +14,7 @@ export interface PlayerPreferences {
   bgmVolume: number;
   voiceVolume: number;
   soundVolume: number;
+  locale?: string;
 }
 export const defaultPreferences: PlayerPreferences = {
   fontSize: 21,
@@ -42,7 +43,7 @@ export function readPreferences(
   const input = raw
     ? JSON.parse(raw)
     : { musicLabel: storage.getItem("magickisa:music-label") !== "off" };
-  const p = { ...defaultPreferences, ...defaults, ...audio };
+  const p: PlayerPreferences = { ...defaultPreferences, ...defaults, ...audio };
   for (const [key, min, max] of [
     ["fontSize", fontSizeLimits.min, fontSizeLimits.max],
     ["lineHeight", 1.4, 2.4],
@@ -58,11 +59,20 @@ export function readPreferences(
       p[key] = Math.max(min, Math.min(max, input[key]));
   for (const key of ["wheel", "musicLabel", "reduceMotion", "muted"] as const)
     if (typeof input[key] === "boolean") p[key] = input[key];
+  if (typeof input.locale === "string" && input.locale.trim())
+    p.locale = input.locale.trim();
   return p;
 }
-export function graphemes(text: string) {
-  return Array.from(
-    new Intl.Segmenter("zh", { granularity: "grapheme" }).segment(text),
-    (entry) => entry.segment,
-  );
+export function graphemes(text: string, locale = "zh-CN") {
+  try {
+    return Array.from(
+      new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(text),
+      (entry) => entry.segment,
+    );
+  } catch {
+    return Array.from(
+      new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text),
+      (entry) => entry.segment,
+    );
+  }
 }

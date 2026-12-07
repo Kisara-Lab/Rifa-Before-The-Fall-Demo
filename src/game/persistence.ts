@@ -1,4 +1,5 @@
 import { describeError } from "../engine/errors";
+import { t } from "../engine/i18n";
 import type { EngineSave, StoryProject, StorageAdapter } from "../engine/types";
 import { importSave, slotKey, writeSave } from "../engine/save";
 
@@ -102,9 +103,16 @@ export class PlayerSlots {
     return entry.save;
   }
 }
-export function saveSummary(project: StoryProject, save: EngineSave) {
+export function saveSummary(
+  project: StoryProject,
+  save: EngineSave,
+  locale = "zh-CN",
+) {
   const node = project.nodes.find((n) => n.id === save.nodeId);
   const text =
-    node?.lines[save.lineIndex]?.text ?? (node?.ending ? "结局" : "场景末尾");
-  return `${node?.chapter ? node.chapter + " · " : ""}${node?.title ?? save.nodeId} · ${text.slice(0, 90)}`;
+    node?.lines[save.lineIndex]?.text ??
+    (node?.ending
+      ? t(locale, "saves.summaryEnding")
+      : t(locale, "saves.summaryNodeEnd"));
+  return `${node?.chapter ? `${node.chapter} · ` : ""}${node?.title ?? save.nodeId} · ${text.slice(0, 90)}`;
 }

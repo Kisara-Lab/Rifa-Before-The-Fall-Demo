@@ -1,4 +1,5 @@
 import { describeError } from "../engine/errors";
+import { t } from "../engine/i18n";
 import { useState, useEffect } from "react";
 import type { EngineStore } from "../engine/store";
 import { resolveAsset } from "../engine/media";
@@ -7,10 +8,12 @@ export function GalleryPanel({
   store,
   confirm,
   selectedId,
+  locale = "zh-CN",
 }: {
   store: EngineStore;
   confirm: ConfirmAction;
   selectedId?: string;
+  locale?: string;
 }) {
   const [selected, setSelected] = useState(selectedId ?? "");
   useEffect(() => {
@@ -36,8 +39,11 @@ export function GalleryPanel({
   return (
     <section>
       <p>
-        已收集 {entries.filter((g) => progress.gallery.includes(g.id)).length} /{" "}
-        {entries.length} 张画面。收藏跨周目保留，不改变剧情变量。
+        {t(locale, "gallery.summary", {
+          unlocked: entries.filter((g) => progress.gallery.includes(g.id))
+            .length,
+          total: entries.length,
+        })}
       </p>
       {store.collections.error && <p role="alert">{store.collections.error}</p>}
       {recoveryError && <p role="alert">{recoveryError}</p>}
@@ -51,11 +57,13 @@ export function GalleryPanel({
               setImageError(false);
             }}
           >
-            {progress.gallery.includes(g.id) ? g.title : "尚未解锁"}
+            {progress.gallery.includes(g.id)
+              ? g.title
+              : t(locale, "gallery.locked")}
           </button>
         ))}
       </div>
-      {!entries.length && <p>作者尚未设置画廊内容。</p>}
+      {!entries.length && <p>{t(locale, "gallery.empty")}</p>}
       {entry && (
         <figure>
           <img
@@ -72,20 +80,20 @@ export function GalleryPanel({
           <figcaption>{entry.title}</figcaption>
           {imageError && (
             <p role="alert">
-              图片无法加载。
+              {t(locale, "gallery.imageError")}
               <button
                 onClick={() => {
                   setImageError(false);
                   setRetry((n) => n + 1);
                 }}
               >
-                重试画廊图片
+                {t(locale, "gallery.retryImage")}
               </button>
             </p>
           )}
         </figure>
       )}
-      <h3>已达成结局</h3>
+      <h3>{t(locale, "gallery.endingsTitle")}</h3>
       {progress.endings.length ? (
         <ul>
           {progress.endings.map((id) => (
@@ -95,7 +103,7 @@ export function GalleryPanel({
           ))}
         </ul>
       ) : (
-        <p>尚未达成结局。</p>
+        <p>{t(locale, "gallery.endingsEmpty")}</p>
       )}
       <button
         onClick={() => {
@@ -111,15 +119,13 @@ export function GalleryPanel({
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         }}
       >
-        导出收藏记录
+        {t(locale, "gallery.exportCollections")}
       </button>
       {store.collections.needsRecovery ? (
         <div>
-          <p>
-            重新读取可恢复暂时的存储错误；若原数据已损坏，请先导出，再备份并重建。重建只保留本次已获得收藏。
-          </p>
+          <p>{t(locale, "gallery.recoveryHint")}</p>
           <button onClick={() => run(() => store.collections.reload())}>
-            重新读取收藏记录
+            {t(locale, "gallery.reload")}
           </button>
           <button
             onClick={() =>
@@ -131,22 +137,23 @@ export function GalleryPanel({
               )
             }
           >
-            导出原收藏数据
+            {t(locale, "gallery.exportRaw")}
           </button>
           <button
             onClick={() =>
-              confirm(
-                "备份原收藏数据并以本次收藏重建？无法解析的旧解锁记录不能自动恢复；备份失败将停止操作。",
-                () => run(() => store.collections.rebuild()),
+              confirm(t(locale, "gallery.rebuildConfirm"), () =>
+                run(() => store.collections.rebuild()),
               )
             }
           >
-            备份并重建收藏
+            {t(locale, "gallery.rebuild")}
           </button>
         </div>
       ) : (
         store.collections.error && (
-          <button onClick={() => store.retrySave()}>重试保存收藏</button>
+          <button onClick={() => store.retrySave()}>
+            {t(locale, "gallery.retrySave")}
+          </button>
         )
       )}
     </section>

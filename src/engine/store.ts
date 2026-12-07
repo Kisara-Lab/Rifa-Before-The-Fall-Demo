@@ -5,6 +5,7 @@ import { createSave, importSave, readSave, writeSave } from "./save";
 import { transitionEvent, type EngineEvent, type EngineAction } from "./events";
 import { jsonEqual } from "./condition";
 import { CollectionStore } from "./collections";
+import { formatStoryText } from "./interpolation";
 import type {
   StoryProject,
   SessionOptions,
@@ -253,6 +254,44 @@ export class EngineStore {
   }
   retrySave() {
     return this.commit();
+  }
+  syncLocalizedProject(localized: StoryProject, notify = true) {
+    this.project = localized;
+    this.runtime.project = localized;
+    if (this.runtime.pendingMinigame) {
+      const def = localized.minigames?.find(
+        (m) => m.id === this.runtime.pendingMinigame?.definition.id,
+      );
+      if (def) {
+        this.runtime.pendingMinigame = {
+          ...this.runtime.pendingMinigame,
+          definition: def,
+        };
+      }
+    }
+    if (this.runtime.pendingFeedback) {
+      const fb = this.runtime.pendingFeedback;
+      const choice = this.runtime.node?.choices?.find(
+        (c) => c.id === fb.choiceId,
+      );
+      if (choice?.feedback?.message) {
+        this.runtime.pendingFeedback = {
+          ...fb,
+          message: formatStoryText(
+            choice.feedback.message,
+            this.runtime.save.variables,
+          ),
+        };
+      }
+    }
+    if (notify) {
+      this.notifying++;
+      try {
+        this.listeners.forEach((l) => l());
+      } finally {
+        this.notifying--;
+      }
+    }
   }
   reset() {
     const readLineIds = [...this.runtime.save.readLineIds];

@@ -1,4 +1,5 @@
 import type { StoryProject } from "./types";
+import { t, type EngineMessageKey } from "./i18n";
 export const menuLabels: Record<string, string> = {
   menu: "游戏菜单",
   saves: "存读档",
@@ -46,9 +47,14 @@ export function projectNotificationKeys(p: StoryProject) {
 export function uiLabel(
   p: StoryProject,
   key: string,
-  fallback = interfaceLabels[key] ?? key,
+  fallback?: string,
+  locale = "zh-CN",
 ) {
-  return p.ui?.labels?.[key] || fallback;
+  if (p.ui?.labels?.[key]) return p.ui.labels[key];
+  if (Object.hasOwn(interfaceLabels, key)) {
+    return t(locale, `ui.label.${key}` as EngineMessageKey);
+  }
+  return fallback ?? interfaceLabels[key] ?? key;
 }
 export function featureEnabled(p: StoryProject, key: string) {
   if (key === "music" || key === "musicGallery")

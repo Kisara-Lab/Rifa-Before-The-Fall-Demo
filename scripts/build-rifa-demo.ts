@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertProject } from "../src/engine/schema";
 import type { StoryProject } from "../src/engine/types";
+import { rifaLocaleEn } from "./rifa-locale-en";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outFile = path.join(
@@ -472,6 +473,16 @@ const project: StoryProject = {
       chapters: "剧情树 / 章节",
     },
     notifications: {},
+  },
+  i18n: {
+    defaultLocale: "zh-CN",
+    locales: [
+      { code: "zh-CN", label: "简体中文", shortLabel: "中" },
+      { code: "en-US", label: "English", shortLabel: "EN" },
+    ],
+    packs: {
+      "en-US": rifaLocaleEn,
+    },
   },
   nodes: [
     // ==================== OP 开场 ====================

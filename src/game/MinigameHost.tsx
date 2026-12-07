@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { t } from "../engine";
 import type {
   MinigameDefinition,
   MinigameResult,
@@ -22,6 +23,7 @@ export function MinigameHost({
   onProgress,
   onFinish,
   onCancel,
+  locale = "zh-CN",
 }: {
   definition: MinigameDefinition;
   config?: Record<string, Value>;
@@ -29,6 +31,7 @@ export function MinigameHost({
   onProgress?: (patch: { score?: number; variables?: Variables }) => void;
   onFinish: (result: MinigameResult) => void;
   onCancel: () => void;
+  locale?: string;
 }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const mergedConfig = { ...definition.config, ...config };
@@ -79,7 +82,7 @@ export function MinigameHost({
       <header className="minigame-host-header">
         <strong>{definition.title}</strong>
         <button type="button" onClick={onCancel}>
-          退出小游戏
+          {t(locale, "minigame.exit")}
         </button>
       </header>
       <div className="minigame-host-body">
@@ -92,12 +95,17 @@ export function MinigameHost({
               onProgress={onProgress}
               onFinish={onFinish}
               onCancel={onCancel}
+              locale={locale}
             />
           ) : (
             <div className="minigame-error" role="alert">
-              <p>未找到已注册的小游戏组件：{definition.componentId || "未指定"}</p>
+              <p>
+                {t(locale, "minigame.notFound", {
+                  id: definition.componentId || t(locale, "minigame.unspecified"),
+                })}
+              </p>
               <button type="button" onClick={onCancel}>
-                返回
+                {t(locale, "minigame.back")}
               </button>
             </div>
           )
@@ -122,9 +130,13 @@ export function MinigameHost({
           />
         ) : (
           <div className="minigame-error" role="alert">
-            <p>小游戏地址无效或不安全：{definition.src || "未填写"}</p>
+            <p>
+              {t(locale, "minigame.invalidUrl", {
+                url: definition.src || t(locale, "minigame.unfilled"),
+              })}
+            </p>
             <button type="button" onClick={onCancel}>
-              返回
+              {t(locale, "minigame.back")}
             </button>
           </div>
         )}

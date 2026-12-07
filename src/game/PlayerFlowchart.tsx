@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { t } from "../engine/i18n";
 import { analyzeGraph } from "../engine/graph";
 import type { SaveState, StoryProject } from "../engine/types";
 
@@ -6,12 +7,14 @@ export interface PlayerFlowchartProps {
   project: StoryProject;
   save: SaveState;
   onJump: (nodeId: string) => void;
+  locale?: string;
 }
 
 export function PlayerFlowchart({
   project,
   save,
   onJump,
+  locale = "zh-CN",
 }: PlayerFlowchartProps) {
   const visited = useMemo(
     () => new Set(save.visitedNodes),
@@ -27,13 +30,13 @@ export function PlayerFlowchart({
     const map = new Map<string, typeof project.nodes>();
     for (const n of project.nodes) {
       if (n.presentation === "dedication") continue;
-      const ch = n.chapter?.trim() || "主线流程";
+      const ch = n.chapter?.trim() || t(locale, "flowchart.defaultChapter");
       const list = map.get(ch) ?? [];
       list.push(n);
       map.set(ch, list);
     }
     return [...map.entries()];
-  }, [project.nodes]);
+  }, [project.nodes, locale]);
 
   const exploredCount = project.nodes.filter(
     (n) => n.presentation !== "dedication" && visited.has(n.id),
@@ -46,8 +49,12 @@ export function PlayerFlowchart({
   return (
     <div className="player-flowchart">
       <p className="player-flowchart-summary">
-        已探索节点：{exploredCount} / {totalCount} · 已解锁结局：{endings.size} /{" "}
-        {totalEndings} · 点击已探索节点可回溯跳转
+        {t(locale, "flowchart.summary", {
+          explored: exploredCount,
+          total: totalCount,
+          endings: endings.size,
+          totalEndings,
+        })}
       </p>
       {chapters.map(([chapterName, nodes]) => (
         <section key={chapterName} className="player-flowchart-chapter">
@@ -67,17 +74,31 @@ export function PlayerFlowchart({
                   onClick={() => onJump(n.id)}
                 >
                   <div className="player-flow-node-head">
-                    <strong>{isVisited ? n.title : "???（未探索）"}</strong>
-                    {isCurrent && <span className="player-flow-badge">当前</span>}
+                    <strong>
+                      {isVisited ? n.title : t(locale, "flowchart.lockedTitle")}
+                    </strong>
+                    {isCurrent && (
+                      <span className="player-flow-badge">
+                        {t(locale, "flowchart.current")}
+                      </span>
+                    )}
                     {n.ending && (
                       <span className="player-flow-badge is-end">
-                        {endingUnlocked ? `结局: ${n.ending}` : "未解锁结局"}
+                        {endingUnlocked
+                          ? t(locale, "flowchart.endingTag", {
+                              ending: n.ending,
+                            })
+                          : t(locale, "flowchart.endingLocked")}
                       </span>
                     )}
                   </div>
                   {isVisited && outgoing.length > 0 && (
                     <small className="player-flow-edges">
-                      分支：{outgoing.map((e) => e.label || e.to).join(" / ")}
+                      {t(locale, "flowchart.branches", {
+                        edges: outgoing
+                          .map((e) => e.label || e.to)
+                          .join(" / "),
+                      })}
                     </small>
                   )}
                 </button>

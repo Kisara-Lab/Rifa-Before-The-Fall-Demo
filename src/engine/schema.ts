@@ -355,6 +355,255 @@ const node = z
     insertPerformance: insertPerformanceSchema.optional(),
   })
   .strict();
+const nodeLocaleOverlaySchema = z
+  .object({
+    title: z.string().optional(),
+    chapter: z.string().optional(),
+    speaker: z.string().optional(),
+    lines: z
+      .record(
+        id,
+        z
+          .object({
+            speaker: z.string().optional(),
+            text: z.string().optional(),
+            voice: z.string().optional(),
+            inputLabel: z.string().optional(),
+            lyrics: z.string().optional(),
+            heru: z
+              .object({
+                subtext: z.string().optional(),
+                errorKeyword: z.string().optional(),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    choices: z
+      .record(
+        id,
+        z
+          .object({
+            label: z.string().optional(),
+            feedbackMessage: z.string().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    hotspots: z
+      .record(id, z.object({ label: z.string().optional() }).strict())
+      .optional(),
+    routes: z
+      .record(id, z.object({ label: z.string().optional() }).strict())
+      .optional(),
+    insertPerformance: z
+      .object({
+        skipLabel: z.string().optional(),
+        markers: z.record(z.string(), z.string()).optional(),
+        stageCues: z
+          .record(
+            z.string(),
+            z
+              .object({
+                hudTag: z.string().optional(),
+                hudLabel: z.string().optional(),
+              })
+              .strict(),
+          )
+          .optional(),
+        dialogueCues: z
+          .record(
+            id,
+            z
+              .object({
+                speaker: z.string().optional(),
+                text: z.string().optional(),
+              })
+              .strict(),
+          )
+          .optional(),
+        lyrics: z
+          .array(
+            z.object({
+              at: z.number().finite().nonnegative(),
+              en: z.string(),
+              zh: z.string().optional(),
+            }),
+          )
+          .optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+export const localePackSchema = z
+  .object({
+    title: z.string().optional(),
+    titleScreen: z
+      .object({
+        overline: z.string().optional(),
+        subtitle: z.string().optional(),
+        studio: z.string().optional(),
+        musicLabel: z.string().optional(),
+        footerLinks: z.record(z.string(), z.string()).optional(),
+      })
+      .strict()
+      .optional(),
+    ui: z
+      .object({
+        labels: z.record(z.string(), z.string()).optional(),
+        notifications: z.record(z.string(), z.string()).optional(),
+      })
+      .strict()
+      .optional(),
+    characters: z
+      .record(id, z.object({ name: z.string().min(1) }).strict())
+      .optional(),
+    materials: z
+      .record(
+        id,
+        z
+          .object({
+            title: z.string().optional(),
+            body: z.string().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    syntheses: z
+      .record(id, z.object({ title: z.string().optional() }).strict())
+      .optional(),
+    gallery: z
+      .record(id, z.object({ title: z.string().optional() }).strict())
+      .optional(),
+    minigames: z
+      .record(
+        id,
+        z
+          .object({
+            title: z.string().optional(),
+            description: z.string().optional(),
+            opponentName: z.string().optional(),
+            tells: z
+              .object({
+                rock: z.string().optional(),
+                paper: z.string().optional(),
+                scissors: z.string().optional(),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    evaluations: z
+      .record(
+        id,
+        z
+          .object({
+            title: z.string().optional(),
+            tiers: z
+              .record(
+                id,
+                z
+                  .object({
+                    grade: z.string().optional(),
+                    title: z.string().optional(),
+                    summary: z.string().optional(),
+                  })
+                  .strict(),
+              )
+              .optional(),
+          })
+          .strict(),
+      )
+      .optional(),
+    media: z
+      .object({
+        dedication: z
+          .object({
+            title: z.string().optional(),
+            pages: z.array(z.array(z.string())).optional(),
+            hint: z.string().optional(),
+          })
+          .strict()
+          .optional(),
+        opening: z
+          .object({
+            title: z.string().optional(),
+            pages: z
+              .array(
+                z
+                  .object({
+                    at: z.number().finite().nonnegative(),
+                    text: z.string(),
+                  })
+                  .strict(),
+              )
+              .optional(),
+            credits: z
+              .object({
+                artist: z.string().optional(),
+                studio: z.string().optional(),
+                production: z.array(z.string()).optional(),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict()
+          .optional(),
+        ending: z
+          .object({
+            title: z.string().optional(),
+            credits: z.array(z.string()).optional(),
+            lines: z
+              .array(
+                z
+                  .object({
+                    at: z.number().finite().nonnegative(),
+                    en: z.string(),
+                    zh: z.string(),
+                  })
+                  .strict(),
+              )
+              .optional(),
+          })
+          .strict()
+          .optional(),
+        musicGallery: z
+          .record(
+            id,
+            z
+              .object({
+                title: z.string().optional(),
+                mood: z.string().optional(),
+              })
+              .strict(),
+          )
+          .optional(),
+      })
+      .strict()
+      .optional(),
+    nodes: z.record(id, nodeLocaleOverlaySchema).optional(),
+  })
+  .strict();
+export const projectLocaleOptionSchema = z
+  .object({
+    code: id,
+    label: z.string().min(1),
+    shortLabel: z.string().min(1).optional(),
+    src: z.string().min(1).optional(),
+  })
+  .strict();
+export const projectI18nSchema = z
+  .object({
+    defaultLocale: id,
+    locales: z.array(projectLocaleOptionSchema).min(1),
+    packs: z.record(id, localePackSchema).optional(),
+  })
+  .strict();
 export const projectSchema = z
   .object({
     schemaVersion: z.literal(3),
@@ -555,6 +804,7 @@ export const projectSchema = z
         notifications: z.record(z.string(), z.string()).optional(),
       })
       .optional(),
+    i18n: projectI18nSchema.optional(),
   })
   .strict();
 export interface ValidationIssue {
@@ -872,6 +1122,24 @@ export function validateProject(input: unknown): ValidationIssue[] {
       path: "media.opening.credits.studioUrl",
       message: "请输入有效的 HTTP(S)、mailto 或相对链接。",
     });
+  if (p.i18n) {
+    const seenLocales = new Set<string>();
+    for (const [i, loc] of p.i18n.locales.entries()) {
+      if (seenLocales.has(loc.code)) {
+        issues.push({
+          path: `i18n.locales.${i}.code`,
+          message: `语言代码「${loc.code}」重复。`,
+        });
+      }
+      seenLocales.add(loc.code);
+    }
+    if (!seenLocales.has(p.i18n.defaultLocale)) {
+      issues.push({
+        path: "i18n.defaultLocale",
+        message: `默认语言「${p.i18n.defaultLocale}」未出现在 i18n.locales 列表中。`,
+      });
+    }
+  }
   return issues;
 }
 export function assertProject(input: unknown): StoryProject {

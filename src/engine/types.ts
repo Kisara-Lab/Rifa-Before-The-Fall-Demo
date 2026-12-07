@@ -383,6 +383,94 @@ export interface StoryProject {
     enabled?: Record<string, boolean>;
     notifications?: Record<string, string>;
   };
+  i18n?: ProjectI18nConfig;
+}
+export interface ProjectLocaleOption {
+  code: string;
+  label: string;
+  shortLabel?: string;
+  src?: string;
+}
+export interface InsertPerformanceLocaleOverlay {
+  skipLabel?: string;
+  markers?: Record<string, string>;
+  stageCues?: Record<string, { hudTag?: string; hudLabel?: string }>;
+  dialogueCues?: Record<string, { speaker?: string; text?: string }>;
+  lyrics?: StemLyricCue[];
+}
+export interface NodeLocaleOverlay {
+  title?: string;
+  chapter?: string;
+  speaker?: string;
+  lines?: Record<
+    string,
+    {
+      speaker?: string;
+      text?: string;
+      voice?: string;
+      inputLabel?: string;
+      lyrics?: string;
+      heru?: { subtext?: string; errorKeyword?: string };
+    }
+  >;
+  choices?: Record<string, { label?: string; feedbackMessage?: string }>;
+  hotspots?: Record<string, { label?: string }>;
+  routes?: Record<string, { label?: string }>;
+  insertPerformance?: InsertPerformanceLocaleOverlay;
+}
+export interface LocalePack {
+  title?: string;
+  titleScreen?: {
+    overline?: string;
+    subtitle?: string;
+    studio?: string;
+    musicLabel?: string;
+    footerLinks?: Record<string, string>;
+  };
+  ui?: {
+    labels?: Record<string, string>;
+    notifications?: Record<string, string>;
+  };
+  characters?: Record<string, { name: string }>;
+  materials?: Record<string, { title?: string; body?: string }>;
+  syntheses?: Record<string, { title?: string }>;
+  gallery?: Record<string, { title?: string }>;
+  minigames?: Record<
+    string,
+    {
+      title?: string;
+      description?: string;
+      opponentName?: string;
+      tells?: Partial<Record<"rock" | "paper" | "scissors", string>>;
+    }
+  >;
+  evaluations?: Record<
+    string,
+    {
+      title?: string;
+      tiers?: Record<string, { grade?: string; title?: string; summary?: string }>;
+    }
+  >;
+  media?: {
+    dedication?: { title?: string; pages?: string[][]; hint?: string };
+    opening?: {
+      title?: string;
+      pages?: { at: number; text: string }[];
+      credits?: { artist?: string; studio?: string; production?: string[] };
+    };
+    ending?: {
+      title?: string;
+      credits?: string[];
+      lines?: { at: number; en: string; zh: string }[];
+    };
+    musicGallery?: Record<string, { title?: string; mood?: string }>;
+  };
+  nodes?: Record<string, NodeLocaleOverlay>;
+}
+export interface ProjectI18nConfig {
+  defaultLocale: string;
+  locales: ProjectLocaleOption[];
+  packs?: Record<string, LocalePack>;
 }
 export interface PresentationState {
   id: "opening" | "ending";

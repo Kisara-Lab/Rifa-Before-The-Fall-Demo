@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "../engine";
 import type {
   HeruErrorConfig,
   HeruLineConfig,
@@ -23,6 +24,7 @@ export interface HeruOverlayProps {
     action: "break" | "wrong" | "timeout",
     error: HeruErrorConfig,
   ) => void;
+  locale?: string;
 }
 
 export function HeruOverlay({
@@ -33,6 +35,7 @@ export function HeruOverlay({
   paused = false,
   onPlaySe,
   onAction,
+  locale = "zh-CN",
 }: HeruOverlayProps) {
   const heru: HeruLineConfig | undefined = line?.heru;
   const available = Boolean(
@@ -199,7 +202,7 @@ export function HeruOverlay({
       setPresenting(false);
       triggerBreak(heru.error);
     } else {
-      setFeedback("该线索无法指证此异常，请重新比对或继续。");
+      setFeedback(t(locale, "heru.wrongEvidence"));
       onAction("wrong", heru.error);
     }
   };
@@ -209,14 +212,14 @@ export function HeruOverlay({
   return (
     <div
       className={`heru-root ${visionOn ? "is-active" : ""} ${heru?.error ? "has-error" : ""}`}
-      aria-label="H.E.R.U. 探测器"
+      aria-label={t(locale, "heru.hudAria")}
     >
       {visionOn && <div className="heru-scanline-layer" aria-hidden="true" />}
 
       {breakFlash && (
         <div className="heru-break-flash" role="status">
           <strong>H.E.R.U. // LOGIC BREAK</strong>
-          <span>底层逻辑异常已截断</span>
+          <span>{t(locale, "heru.breakFlash")}</span>
         </div>
       )}
 
@@ -231,9 +234,11 @@ export function HeruOverlay({
           aria-pressed={visionOn}
         >
           <span className="heru-dot" />
-          H.E.R.U. 视界 {visionOn ? "ON" : "OFF"}
+          {visionOn ? t(locale, "heru.visionOn") : t(locale, "heru.visionOff")}
           {!visionOn && heru?.error && (
-            <span className="heru-alert-badge">异常波动</span>
+            <span className="heru-alert-badge">
+              {t(locale, "heru.errorBadge")}
+            </span>
           )}
         </button>
       </div>
@@ -242,7 +247,7 @@ export function HeruOverlay({
         <>
           <aside
             className="heru-telemetry-panel"
-            aria-label="心智算法波形"
+            aria-label={t(locale, "heru.hudAria")}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="heru-telemetry-head">
@@ -257,15 +262,15 @@ export function HeruOverlay({
             />
             <div className="heru-metrics-grid">
               <div className="heru-metric is-rat">
-                <span>理性值</span>
+                <span>{t(locale, "heru.rationality")}</span>
                 <strong>{metrics.rationality}%</strong>
               </div>
               <div className="heru-metric is-noise">
-                <span>噪点</span>
+                <span>{t(locale, "heru.noise")}</span>
                 <strong>{metrics.noise}%</strong>
               </div>
               <div className="heru-metric is-entropy">
-                <span>熵值</span>
+                <span>{t(locale, "heru.entropy")}</span>
                 <strong>{metrics.entropy}%</strong>
               </div>
             </div>
@@ -275,13 +280,13 @@ export function HeruOverlay({
             <div
               className="heru-console"
               role="region"
-              aria-label="HERU 解包控制台"
+              aria-label={t(locale, "heru.consoleAria")}
               onClick={(e) => e.stopPropagation()}
             >
               {heru?.subtext && (
                 <div className="heru-tuner-row">
                   <label className="heru-tuner-label" htmlFor="heru-freq-slider">
-                    调频监听
+                    {t(locale, "heru.tunerLabel")}
                     <span>{freq.toFixed(1)} MHz</span>
                   </label>
                   <input
@@ -294,7 +299,10 @@ export function HeruOverlay({
                     onChange={(e) => setFreq(Number(e.target.value))}
                     className="heru-freq-slider"
                   />
-                  <div className="heru-resonance-bar" title="信号共振度">
+                  <div
+                    className="heru-resonance-bar"
+                    title={t(locale, "heru.resonanceTitle")}
+                  >
                     <div
                       className="heru-resonance-fill"
                       style={{ width: `${Math.round(matchRatio * 100)}%` }}
@@ -305,7 +313,7 @@ export function HeruOverlay({
 
               {signalLocked && (
                 <div className="heru-signal-locked" role="status">
-                  ✓ 信号锁定 · 潜台词已解码
+                  {t(locale, "heru.lockedStatus")}
                 </div>
               )}
 
@@ -327,7 +335,9 @@ export function HeruOverlay({
                     className="heru-error-btn"
                     onClick={handleInterceptClick}
                   >
-                    ERROR: {heru.error.keyword} · 点击截断
+                    {t(locale, "heru.errorIntercept", {
+                      keyword: heru.error.keyword,
+                    })}
                   </button>
                   <div className="heru-timer-wrap">
                     <div
@@ -354,20 +364,24 @@ export function HeruOverlay({
               className="heru-evidence-backdrop"
               role="dialog"
               aria-modal="true"
-              aria-label="选择举证线索"
+              aria-label={t(locale, "heru.presentModalAria")}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="heru-evidence-modal">
                 <header>
-                  <strong>异常截断：{heru.error.keyword}</strong>
+                  <strong>
+                    {t(locale, "heru.anomalyHeader", {
+                      keyword: heru.error.keyword,
+                    })}
+                  </strong>
                   <button
                     type="button"
                     onClick={() => setPresenting(false)}
                   >
-                    返回监听
+                    {t(locale, "heru.backToMonitor")}
                   </button>
                 </header>
-                <p>从已搜集的线索中选择矛盾证据进行「举证击破」：</p>
+                <p>{t(locale, "heru.presentPrompt")}</p>
                 {feedback && <p className="heru-evidence-feedback">{feedback}</p>}
                 <div className="heru-evidence-list">
                   {unlockedList.map((mat) => (
@@ -384,7 +398,7 @@ export function HeruOverlay({
                   ))}
                   {!unlockedList.length && (
                     <p className="heru-evidence-empty">
-                      当前尚未搜集到任何可用线索。
+                      {t(locale, "heru.noEvidence")}
                     </p>
                   )}
                 </div>

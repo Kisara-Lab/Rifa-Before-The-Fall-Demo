@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../engine";
 import type { StemLyricCue, StoryLine, StoryNode } from "../engine/types";
 
 export interface StemAudioPlayerProps {
@@ -7,6 +8,7 @@ export interface StemAudioPlayerProps {
   volume: number;
   paused?: boolean;
   resolveSrc: (src: string) => string;
+  locale?: string;
 }
 
 export function resolveStemLyricIndex(
@@ -39,6 +41,7 @@ export function StemAudioPlayer({
   volume,
   paused = false,
   resolveSrc,
+  locale = "zh-CN",
 }: StemAudioPlayerProps) {
   const stem = node?.stemAudio;
   const ctxRef = useRef<AudioContext | null>(null);
@@ -414,8 +417,10 @@ export function StemAudioPlayer({
   if (!stem && !line?.lyrics) return null;
 
   const altInfo = {
-    elev: vocalActive ? "VOCAL MIX · 100%" : "INSTRUMENTAL",
-    tag: stem ? "DUAL STEM SYNC" : "LYRICS",
+    elev: vocalActive
+      ? t(locale, "stem.vocalActive")
+      : t(locale, "stem.instrumental"),
+    tag: stem ? t(locale, "stem.dualStemTag") : t(locale, "stem.lyricsTag"),
   };
   const cues = stem?.lyrics;
   const activeCue =
@@ -443,14 +448,17 @@ export function StemAudioPlayer({
       {vocalActive && <div className="stem-glass-shimmer" />}
       <div
         className={`stem-altitude-hud ${vocalActive ? "is-vocal" : ""}`}
-        aria-label="分轨混音状态"
+        aria-label={t(locale, "stem.hudAria")}
       >
         <span className="stem-alt-dot" />
         <strong>{altInfo.elev}</strong>
         <small>{altInfo.tag}</small>
       </div>
       {showLyrics && (
-        <aside className="stem-lyrics-overlay" aria-label="同步歌词">
+        <aside
+          className="stem-lyrics-overlay"
+          aria-label={t(locale, "stem.lyricsAria")}
+        >
           <span className="stem-lyrics-tag">
             ♪ GLASS HORIZON · {cues?.length ? clockLabel || "SYNC" : "VOCAL SYNC"}
           </span>
