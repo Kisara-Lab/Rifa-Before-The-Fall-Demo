@@ -365,7 +365,7 @@ test("InsertPerformance resolvers interpolate stage altitude, vocal stem crossfa
     sDoors.cue.hudLabel,
     "FLOOR: APEX CORE — 相对塔高 1,200M | 绝对海拔 11,200M",
   );
-  assert.ok(sDoors.doorProgress > 0.45 && sDoors.doorProgress < 0.55);
+  assert.ok(sDoors.doorProgress > 0.5 && sDoors.doorProgress < 0.65);
 
   const vocalCues = [
     { at: 6.4, gain: 0, fadeSeconds: 0.1 },

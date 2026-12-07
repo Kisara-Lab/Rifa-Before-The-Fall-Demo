@@ -57,7 +57,7 @@ export function resolveInsertStage(
 
   const doorProgress =
     cue.transition === "doors"
-      ? Math.max(0, Math.min(1, (trackTime - cue.at) / 2.2))
+      ? 0.14 + 0.86 * Math.max(0, Math.min(1, (trackTime - cue.at) / 2.2))
       : 0;
   const burstAlpha =
     cue.transition === "cloudbreak" && trackTime >= cue.at
@@ -810,7 +810,11 @@ export function InsertPerformanceHost({
 
       {/* Arrival sliding twin elevator doors */}
       {activeCue?.transition === "doors" && (
-        <div className="insert-doors-overlay" aria-hidden="true">
+        <div
+          className="insert-doors-overlay"
+          data-door-progress={(stageState?.doorProgress ?? 0).toFixed(2)}
+          aria-hidden="true"
+        >
           <div
             className="insert-door insert-door-left"
             style={{
@@ -872,13 +876,10 @@ export function InsertPerformanceHost({
         {syntheticLine && <CharacterStage project={project} line={syntheticLine} />}
       </div>
 
-      {/* Auto-hiding cinematic dialogue bar */}
-      <div
-        className={`insert-dialogue-bar ${activeDialogue ? "is-visible" : ""}`}
-        aria-hidden={!activeDialogue}
-      >
+      {/* Unified bottom dock: auto-collapsing dialogue bar + compact transport bar */}
+      <div className="insert-bottom-dock" onClick={(e) => e.stopPropagation()}>
         {activeDialogue && (
-          <>
+          <div className="insert-dialogue-bar is-visible">
             <div className="insert-dialogue-speaker">
               {formatStoryText(
                 activeDialogue.speaker || node.speaker || "旁白",
@@ -888,105 +889,104 @@ export function InsertPerformanceHost({
             <p className="insert-dialogue-text">
               {formatStoryText(activeDialogue.text, variables)}
             </p>
-          </>
-        )}
-      </div>
-
-      {/* Bottom compact cinematic transport bar */}
-      <div className="insert-transport-bar" onClick={(e) => e.stopPropagation()}>
-        {performance.markers && performance.markers.length > 0 && (
-          <div className="insert-marker-row" role="group" aria-label="演出章节标记">
-            {performance.markers.map((marker) => {
-              const isNear = Math.abs(trackTime - marker.at) < 4;
-              return (
-                <button
-                  key={`${marker.at}-${marker.label}`}
-                  type="button"
-                  className={`insert-marker-btn ${isNear ? "is-active" : ""}`}
-                  data-marker-at={marker.at}
-                  onClick={() => seekTo(marker.at)}
-                >
-                  {marker.label}
-                </button>
-              );
-            })}
           </div>
         )}
-        <div className="insert-controls-row">
-          <button
-            type="button"
-            className="insert-ctrl-btn"
-            onClick={togglePause}
-          >
-            {userPaused ? "继续演出" : "暂停演出"}
-          </button>
-          <span className="insert-timecode">
-            {formatClock(currentElapsed)} / {formatClock(activeSpan)}
-          </span>
-          <div
-            className="insert-scrub-wrap"
-            role="slider"
-            tabIndex={0}
-            aria-label="演出进度条"
-            aria-valuemin={startOffset}
-            aria-valuemax={totalDuration}
-            aria-valuenow={Math.round(trackTime)}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              seekFromClient(
-                e.clientX,
-                e.currentTarget.getBoundingClientRect(),
-              );
-            }}
-            onPointerMove={(e) => {
-              if (
-                e.buttons === 1 ||
-                e.currentTarget.hasPointerCapture(e.pointerId)
-              ) {
+
+        <div className="insert-transport-bar">
+          {performance.markers && performance.markers.length > 0 && (
+            <div className="insert-marker-row" role="group" aria-label="演出章节标记">
+              {performance.markers.map((marker) => {
+                const isNear = Math.abs(trackTime - marker.at) < 4;
+                return (
+                  <button
+                    key={`${marker.at}-${marker.label}`}
+                    type="button"
+                    className={`insert-marker-btn ${isNear ? "is-active" : ""}`}
+                    data-marker-at={marker.at}
+                    onClick={() => seekTo(marker.at)}
+                  >
+                    {marker.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className="insert-controls-row">
+            <button
+              type="button"
+              className="insert-ctrl-btn"
+              onClick={togglePause}
+            >
+              {userPaused ? "继续演出" : "暂停演出"}
+            </button>
+            <span className="insert-timecode">
+              {formatClock(currentElapsed)} / {formatClock(activeSpan)}
+            </span>
+            <div
+              className="insert-scrub-wrap"
+              role="slider"
+              tabIndex={0}
+              aria-label="演出进度条"
+              aria-valuemin={startOffset}
+              aria-valuemax={totalDuration}
+              aria-valuenow={Math.round(trackTime)}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
                 seekFromClient(
                   e.clientX,
                   e.currentTarget.getBoundingClientRect(),
                 );
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                seekTo(trackTime - 5);
-              } else if (e.key === "ArrowRight") {
-                e.preventDefault();
-                seekTo(trackTime + 5);
-              }
-            }}
-          >
-            <div className="insert-scrub-track">
-              <div
-                className="insert-scrub-fill"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            {(performance.markers ?? []).map((marker) => {
-              const markerRatio = Math.max(
-                0,
-                Math.min(100, ((marker.at - startOffset) / activeSpan) * 100),
-              );
-              return (
-                <span
-                  key={`dot-${marker.at}`}
-                  className="insert-scrub-dot"
-                  style={{ left: `${markerRatio}%` }}
-                  title={marker.label}
+              }}
+              onPointerMove={(e) => {
+                if (
+                  e.buttons === 1 ||
+                  e.currentTarget.hasPointerCapture(e.pointerId)
+                ) {
+                  seekFromClient(
+                    e.clientX,
+                    e.currentTarget.getBoundingClientRect(),
+                  );
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  seekTo(trackTime - 5);
+                } else if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  seekTo(trackTime + 5);
+                }
+              }}
+            >
+              <div className="insert-scrub-track">
+                <div
+                  className="insert-scrub-fill"
+                  style={{ width: `${progressPct}%` }}
                 />
-              );
-            })}
+              </div>
+              {(performance.markers ?? []).map((marker) => {
+                const markerRatio = Math.max(
+                  0,
+                  Math.min(100, ((marker.at - startOffset) / activeSpan) * 100),
+                );
+                return (
+                  <span
+                    key={`dot-${marker.at}`}
+                    className="insert-scrub-dot"
+                    style={{ left: `${markerRatio}%` }}
+                    title={marker.label}
+                  />
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="insert-skip-btn"
+              onClick={() => onComplete()}
+            >
+              {performance.skipLabel || "跳过演出"}
+            </button>
           </div>
-          <button
-            type="button"
-            className="insert-skip-btn"
-            onClick={() => onComplete()}
-          >
-            {performance.skipLabel || "跳过演出"}
-          </button>
         </div>
       </div>
     </div>
