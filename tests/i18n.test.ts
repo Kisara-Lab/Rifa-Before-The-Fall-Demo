@@ -8,8 +8,10 @@ import {
   detectBrowserLocale,
   normalizeLocale,
   registerEngineMessages,
+  registeredLocales,
   resolveHistoryDisplay,
   t,
+  type EngineMessageKey,
 } from "../src/engine/i18n";
 import { mapProjectResources } from "../src/engine/projectResources";
 import { contentLayout } from "../src/engine/contentLayout.js";
@@ -841,4 +843,40 @@ test("resolveHistoryDisplay supports 3-way ZH <-> EN <-> JA re-projection for ch
   assert.equal(cueJaToEn.text, cueEn.text);
 });
 
+test("registeredLocales lists built-in locales and every EngineMessageKey has non-empty placeholder-matched translations", () => {
+  const locales = registeredLocales();
+  assert.ok(locales.includes("zh-CN"));
+  assert.ok(locales.includes("en-US"));
+  assert.ok(locales.includes("ja-JP"));
 
+  assert.equal(t("zh-CN", "flowchart.endingUnlocked"), "已达成结局");
+  assert.equal(t("en-US", "flowchart.endingUnlocked"), "Ending Cleared");
+  assert.equal(t("ja-JP", "flowchart.endingUnlocked"), "回収済みエンディング");
+
+  const src = fs.readFileSync(path.resolve("src/engine/i18n.ts"), "utf8");
+  const zhBlock = src.match(/const zhCN = \{([\s\S]*?)\n\} as const;/);
+  assert.ok(zhBlock, "zhCN dictionary block should exist in src/engine/i18n.ts");
+  const keys = Array.from(
+    zhBlock[1].matchAll(/^\s*"([a-zA-Z0-9_.]+)":/gm),
+    (m) => m[1] as EngineMessageKey,
+  );
+  assert.ok(keys.length >= 356, `expected >= 356 keys, got ${keys.length}`);
+
+  const extractPlaceholders = (text: string) =>
+    [...(text.match(/\{\{[a-zA-Z0-9_]+\}\}/g) ?? [])].sort();
+
+  for (const key of keys) {
+    const zh = t("zh-CN", key);
+    const en = t("en-US", key);
+    const ja = t("ja-JP", key);
+    assert.ok(zh.trim().length > 0, `zh-CN empty for ${key}`);
+    assert.ok(en.trim().length > 0, `en-US empty for ${key}`);
+    assert.ok(ja.trim().length > 0, `ja-JP empty for ${key}`);
+
+    const zhVars = extractPlaceholders(zh);
+    const enVars = extractPlaceholders(en);
+    const jaVars = extractPlaceholders(ja);
+    assert.deepEqual(enVars, zhVars, `en-US placeholder mismatch for ${key}`);
+    assert.deepEqual(jaVars, zhVars, `ja-JP placeholder mismatch for ${key}`);
+  }
+});

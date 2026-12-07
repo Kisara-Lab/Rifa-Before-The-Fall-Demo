@@ -3,6 +3,7 @@ import {
   applyLocalePack,
   detectBrowserLocale,
   normalizeLocale,
+  registeredLocales,
   resolveHistoryDisplay,
   t,
 } from "../engine/i18n";
@@ -94,13 +95,27 @@ declare global {
     };
   }
 }
+function resolveStoredProjectLocale(project: StoryProject): string {
+  const codes = project.i18n?.locales.map((l) => l.code) ?? ["zh-CN"];
+  const fallback = detectBrowserLocale(
+    codes,
+    project.i18n?.defaultLocale ?? "zh-CN",
+  );
+  try {
+    const saved = readPreferences(window.localStorage, project.id).locale;
+    return normalizeLocale(saved, codes, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
 export function GameApp() {
   const [project, setProject] = useState<StoryProject | null>(null),
     [error, setError] = useState(""),
     [fresh, setFresh] = useState(false);
   useEffect(() => {
     const c = new AbortController();
-    const initialLocale = detectBrowserLocale(["zh-CN", "en-US"], "zh-CN");
+    const initialLocale = detectBrowserLocale(registeredLocales(), "zh-CN");
     fetch(`${import.meta.env.BASE_URL}content/engine-story.json`, {
       signal: c.signal,
     })
@@ -120,12 +135,7 @@ export function GameApp() {
       });
     return () => c.abort();
   }, []);
-  const gateLocale = project
-    ? detectBrowserLocale(
-        project.i18n?.locales.map((l) => l.code) ?? ["zh-CN"],
-        project.i18n?.defaultLocale ?? "zh-CN",
-      )
-    : undefined;
+  const gateLocale = project ? resolveStoredProjectLocale(project) : undefined;
   return error ? (
     <div className="loading" role="alert">
       {error}
@@ -159,10 +169,7 @@ function LoadSession({
   storage: PlayerStorage;
   onRelease: () => void;
 }) {
-  const fallbackLocale = detectBrowserLocale(
-    project.i18n?.locales.map((l) => l.code) ?? ["zh-CN"],
-    project.i18n?.defaultLocale ?? "zh-CN",
-  );
+  const fallbackLocale = resolveStoredProjectLocale(project);
   const sessionStorage = useMemo(
     () => (fresh ? memoryStorage() : storage),
     [fresh, storage],
@@ -1626,7 +1633,7 @@ export function GameSession({
           canContinue={resumable}
           continueSummary={
             resumable
-              ? `${saveSummary(project, save, activeLocale)} · ${new Date(save.savedAt).toLocaleString()}`
+              ? `${saveSummary(project, save, activeLocale)} · ${new Date(save.savedAt).toLocaleString(activeLocale)}`
               : t(activeLocale, "title.continueEmpty")
           }
           onLoad={() => open("saves")}

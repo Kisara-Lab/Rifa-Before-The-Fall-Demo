@@ -1,5 +1,5 @@
 import { describeError } from "../engine/errors";
-import { detectBrowserLocale, t } from "../engine/i18n";
+import { detectBrowserLocale, registeredLocales, t } from "../engine/i18n";
 import { useMemo, useState } from "react";
 import type { EngineSave, StoryProject } from "../engine/types";
 import { createSave, slotKey } from "../engine/save";
@@ -22,7 +22,7 @@ export function SaveRecovery({
   locale?: string;
 }) {
   const activeLocale =
-    locale || detectBrowserLocale(["zh-CN", "en-US"], "zh-CN");
+    locale || detectBrowserLocale(registeredLocales(), "zh-CN");
   const slots = useMemo(
     () => new PlayerSlots(project, storage),
     [project, storage],

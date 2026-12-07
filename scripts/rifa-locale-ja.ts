@@ -247,7 +247,11 @@ export const rifaLocaleJa: LocalePack = {
         { at: 149.8, en: "", zh: "" },
         { at: 159.6, en: "Open hands above the clouds...", zh: "雲海の上、開かれた二つの手……" },
         { at: 163.9, en: "Today tastes different now.", zh: "今日の紅茶は、少し違う味がする。" },
-        { at: 170.5, en: "Fin — 『リファ墜落前夜』をプレイしてくれてありがとう", zh: "" },
+        {
+          at: 170.5,
+          en: "Fin — Unwritten Tomorrow",
+          zh: "『リファ墜落前夜』をプレイしてくれてありがとう",
+        },
       ],
     },
     musicGallery: {

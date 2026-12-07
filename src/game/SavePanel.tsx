@@ -143,7 +143,7 @@ export function SavePanel({
                     : t(locale, "saves.emptySlot")}
               </p>
               {entry.save && (
-                <time>{new Date(entry.save.savedAt).toLocaleString()}</time>
+                <time>{new Date(entry.save.savedAt).toLocaleString(locale)}</time>
               )}
               {entry.error && <p role="alert">{entry.error}</p>}
               <div className="slot-actions">
@@ -231,7 +231,7 @@ export function SavePanel({
                   <p>
                     {t(locale, "saves.recoveryLabel")}
                     {recovery.save
-                      ? `${saveSummary(project, recovery.save, locale)} · ${new Date(recovery.save.savedAt).toLocaleString()}`
+                      ? `${saveSummary(project, recovery.save, locale)} · ${new Date(recovery.save.savedAt).toLocaleString(locale)}`
                       : t(locale, "saves.recoveryUnreadable")}
                   </p>
                   {recovery.error && <p role="alert">{recovery.error}</p>}

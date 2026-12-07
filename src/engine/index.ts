@@ -50,6 +50,7 @@ export {
 } from "./minigame";
 export type { MinigameComponentProps } from "./minigame";
 export {
+  registeredLocales,
   registerEngineMessages,
   normalizeLocale,
   detectBrowserLocale,

@@ -85,9 +85,7 @@ export function PlayerFlowchart({
                     {n.ending && (
                       <span className="player-flow-badge is-end">
                         {endingUnlocked
-                          ? t(locale, "flowchart.endingTag", {
-                              ending: n.ending,
-                            })
+                          ? t(locale, "flowchart.endingUnlocked")
                           : t(locale, "flowchart.endingLocked")}
                       </span>
                     )}

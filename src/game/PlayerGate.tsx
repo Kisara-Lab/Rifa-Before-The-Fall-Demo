@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { detectBrowserLocale, t } from "../engine";
+import { detectBrowserLocale, registeredLocales, t } from "../engine";
 import {
   guardedStorage,
   memoryStorage,
@@ -19,7 +19,7 @@ export function PlayerGate({
   ) => ReactNode;
 }) {
   const activeLocale =
-    locale || detectBrowserLocale(["zh-CN", "en-US"], "zh-CN");
+    locale || detectBrowserLocale(registeredLocales(), "zh-CN");
   const [attempt, setAttempt] = useState(0),
     [status, setStatus] = useState("waiting"),
     [temporary, setTemporary] = useState(false);

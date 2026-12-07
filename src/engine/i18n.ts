@@ -141,6 +141,7 @@ const zhCN = {
   "flowchart.current": "当前",
   "flowchart.endingTag": "结局: {{ending}}",
   "flowchart.endingLocked": "未解锁结局",
+  "flowchart.endingUnlocked": "已达成结局",
   "flowchart.branches": "分支：{{edges}}",
 
   "notes.freeLabel": "{{label}}（自由笔记）",
@@ -528,6 +529,7 @@ const enUS: EngineMessages = {
   "flowchart.current": "Current",
   "flowchart.endingTag": "Ending: {{ending}}",
   "flowchart.endingLocked": "Locked Ending",
+  "flowchart.endingUnlocked": "Ending Cleared",
   "flowchart.branches": "Exits: {{edges}}",
 
   "notes.freeLabel": "{{label}} (Freeform Notes)",
@@ -912,6 +914,7 @@ const jaJP: EngineMessages = {
   "flowchart.current": "現在地",
   "flowchart.endingTag": "END: {{ending}}",
   "flowchart.endingLocked": "未回収エンディング",
+  "flowchart.endingUnlocked": "回収済みエンディング",
   "flowchart.branches": "分岐：{{edges}}",
 
   "notes.freeLabel": "{{label}}（フリーメモ）",
@@ -1167,6 +1170,10 @@ const registry = new Map<string, Partial<EngineMessages>>([
   ["en-US", enUS],
   ["ja-JP", jaJP],
 ]);
+
+export function registeredLocales(): string[] {
+  return [...registry.keys()];
+}
 
 export function registerEngineMessages(
   locale: string,
