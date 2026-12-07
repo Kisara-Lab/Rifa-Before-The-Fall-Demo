@@ -1268,19 +1268,19 @@
         "audio": {
           "inst": "/assets/audio/insert_glass_horizon_inst.ogg",
           "vocal": "/assets/audio/insert_glass_horizon_vocal.ogg",
-          "startOffset": 6.4,
+          "startOffset": 0,
           "duration": 165.5,
-          "fadeSeconds": 1
+          "fadeSeconds": 1.2
         },
         "stageCues": [
           {
-            "at": 6.4,
+            "at": 0,
             "background": "/assets/images/bg_elevator_ascent_1_night.jpg",
             "transition": "crossfade",
             "motion": "ascent",
             "speed": 1.35,
             "mood": "alert",
-            "altitudeStart": 500,
+            "altitudeStart": 350,
             "altitudeEnd": 850,
             "baseAltitude": 10000,
             "hudTag": "EMERGENCY ASCENT · 警报拉响"
@@ -1334,19 +1334,25 @@
         ],
         "vocalCues": [
           {
-            "at": 6.4,
-            "gain": 0,
-            "fadeSeconds": 0.1
+            "at": 0,
+            "gain": 0.45,
+            "instGain": 0.85,
+            "highlight": false,
+            "fadeSeconds": 0
           },
           {
             "at": 36.3,
             "gain": 1,
-            "fadeSeconds": 1
+            "instGain": 1,
+            "highlight": true,
+            "fadeSeconds": 1.2
           },
           {
             "at": 161.2,
             "gain": 0.35,
-            "fadeSeconds": 2
+            "instGain": 0.45,
+            "highlight": false,
+            "fadeSeconds": 2.5
           }
         ],
         "seCues": [
@@ -1483,7 +1489,7 @@
         ],
         "lyrics": [
           {
-            "at": 6.4,
+            "at": 0.8,
             "en": "♪ Ooh — ah — ah...",
             "zh": "空灵合成器女声透过全息天幕回荡在天空城上空"
           },
@@ -4161,15 +4167,15 @@
                 "118.4": "Final Chorus"
               },
               "stageCues": {
+                "0": {
+                  "hudTag": "EMERGENCY ASCENT · RED ALERT"
+                },
                 "18": {
                   "hudTag": "ALARM CUT · APPROACHING CANOPY"
                 },
                 "163": {
                   "hudTag": "ARRIVAL · DOORS OPENING",
                   "hudLabel": "FLOOR: APEX CORE — Tower Height 1,200M | Altitude 11,200M"
-                },
-                "6.4": {
-                  "hudTag": "EMERGENCY ASCENT · RED ALERT"
                 },
                 "36.3": {
                   "hudTag": "STRATOSPHERE · CANOPY BREACH"
@@ -4210,7 +4216,7 @@
               },
               "lyrics": [
                 {
-                  "at": 6.4,
+                  "at": 0.8,
                   "en": "♪ Ooh — ah — ah...",
                   "zh": ""
                 },

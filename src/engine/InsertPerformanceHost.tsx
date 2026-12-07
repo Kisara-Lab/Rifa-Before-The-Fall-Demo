@@ -75,24 +75,80 @@ export function resolveInsertStage(
   };
 }
 
+export interface ResolvedInsertMix {
+  vocalGain: number;
+  instGain: number;
+  lowpassHz: number;
+  highlight: boolean;
+  showLyrics: boolean;
+}
+
+const clampGain = (v: number) => Math.max(0, Math.min(1, v));
+const clampFreq = (f: number) => Math.max(20, Math.min(24000, f));
+
+export function resolveInsertMix(
+  vocalCues: InsertVocalCue[] | undefined,
+  trackTime: number,
+): ResolvedInsertMix {
+  let vocalGain = 0;
+  let instGain = 1;
+  let lowpassHz = 20000;
+  let highlight = false;
+  let showLyrics = false;
+
+  if (!vocalCues?.length) {
+    return { vocalGain, instGain, lowpassHz, highlight, showLyrics };
+  }
+
+  const sorted = [...vocalCues].sort((a, b) => a.at - b.at);
+  for (const cue of sorted) {
+    if (trackTime < cue.at) break;
+    const targetVocal = clampGain(cue.gain);
+    const targetInst = clampGain(cue.instGain ?? instGain);
+    const targetLowpass = clampFreq(cue.lowpassHz ?? lowpassHz);
+    const targetHighlight =
+      cue.highlight !== undefined ? cue.highlight : targetVocal >= 0.75;
+    const fade = cue.fadeSeconds ?? 0;
+
+    if (fade > 0 && trackTime < cue.at + fade) {
+      const frac = Math.max(0, Math.min(1, (trackTime - cue.at) / fade));
+      const interpVocal = vocalGain + (targetVocal - vocalGain) * frac;
+      const interpInst = instGain + (targetInst - instGain) * frac;
+      const safePrevFreq = Math.max(20, lowpassHz);
+      const safeTargetFreq = Math.max(20, targetLowpass);
+      const interpFreq =
+        safeTargetFreq === safePrevFreq
+          ? safePrevFreq
+          : safePrevFreq * Math.pow(safeTargetFreq / safePrevFreq, frac);
+      const targetShowLyrics =
+        cue.showLyrics !== undefined
+          ? cue.showLyrics
+          : targetVocal > 0.04 || vocalGain > 0.04;
+      return {
+        vocalGain: clampGain(interpVocal),
+        instGain: clampGain(interpInst),
+        lowpassHz: clampFreq(interpFreq),
+        highlight: targetHighlight,
+        showLyrics: targetShowLyrics,
+      };
+    }
+
+    vocalGain = targetVocal;
+    instGain = targetInst;
+    lowpassHz = targetLowpass;
+    highlight = targetHighlight;
+    showLyrics =
+      cue.showLyrics !== undefined ? cue.showLyrics : targetVocal > 0.04;
+  }
+
+  return { vocalGain, instGain, lowpassHz, highlight, showLyrics };
+}
+
 export function resolveInsertVocalGain(
   vocalCues: InsertVocalCue[] | undefined,
   trackTime: number,
 ): number {
-  if (!vocalCues?.length) return 0;
-  const sorted = [...vocalCues].sort((a, b) => a.at - b.at);
-  let gain = 0;
-  for (const cue of sorted) {
-    if (trackTime < cue.at) break;
-    const fade = cue.fadeSeconds ?? 0;
-    if (fade > 0 && trackTime < cue.at + fade) {
-      const t = Math.max(0, Math.min(1, (trackTime - cue.at) / fade));
-      gain = gain + (cue.gain - gain) * t;
-      break;
-    }
-    gain = cue.gain;
-  }
-  return Math.max(0, Math.min(1, gain));
+  return resolveInsertMix(vocalCues, trackTime).vocalGain;
 }
 
 export function resolveInsertDialogue(
@@ -188,6 +244,7 @@ export function InsertPerformanceHost({
     vocalSource: AudioBufferSourceNode | null;
     instGain: GainNode | null;
     vocalGain: GainNode | null;
+    vocalFilter: BiquadFilterNode | null;
     masterGain: GainNode | null;
     analyser: AnalyserNode | null;
     ctxStart: number;
@@ -201,6 +258,7 @@ export function InsertPerformanceHost({
     vocalSource: null,
     instGain: null,
     vocalGain: null,
+    vocalFilter: null,
     masterGain: null,
     analyser: null,
     ctxStart: 0,
@@ -250,7 +308,7 @@ export function InsertPerformanceHost({
     inst.buffer = a.instBuffer;
     vocal.buffer = a.vocalBuffer;
     inst.connect(a.instGain);
-    vocal.connect(a.vocalGain);
+    vocal.connect(a.vocalFilter ?? a.vocalGain);
 
     const safeOffset = Math.max(
       0,
@@ -260,11 +318,12 @@ export function InsertPerformanceHost({
       ),
     );
     const when = a.ctx.currentTime + 0.025;
-    a.vocalGain.gain.setValueAtTime(
-      resolveInsertVocalGain(performanceRef.current.vocalCues, safeOffset),
-      a.ctx.currentTime,
-    );
-    a.instGain.gain.setValueAtTime(1, a.ctx.currentTime);
+    const mix = resolveInsertMix(performanceRef.current.vocalCues, safeOffset);
+    a.vocalGain.gain.setValueAtTime(mix.vocalGain, a.ctx.currentTime);
+    a.instGain.gain.setValueAtTime(mix.instGain, a.ctx.currentTime);
+    if (a.vocalFilter) {
+      a.vocalFilter.frequency.setValueAtTime(mix.lowpassHz, a.ctx.currentTime);
+    }
     if (a.masterGain) {
       a.masterGain.gain.setValueAtTime(masterVolRef.current, a.ctx.currentTime);
     }
@@ -300,17 +359,20 @@ export function InsertPerformanceHost({
     const masterGain = ctx.createGain();
     const instGain = ctx.createGain();
     const vocalGain = ctx.createGain();
+    const vocalFilter = ctx.createBiquadFilter();
+    vocalFilter.type = "lowpass";
+    vocalFilter.Q.value = 0.707;
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 64;
 
+    const initMix = resolveInsertMix(performance.vocalCues, initOffset);
     masterGain.gain.value = masterVolRef.current;
-    instGain.gain.value = 1;
-    vocalGain.gain.value = resolveInsertVocalGain(
-      performance.vocalCues,
-      initOffset,
-    );
+    instGain.gain.value = initMix.instGain;
+    vocalGain.gain.value = initMix.vocalGain;
+    vocalFilter.frequency.value = initMix.lowpassHz;
 
     instGain.connect(masterGain);
+    vocalFilter.connect(vocalGain);
     vocalGain.connect(masterGain);
     masterGain.connect(analyser);
     analyser.connect(ctx.destination);
@@ -323,6 +385,7 @@ export function InsertPerformanceHost({
       vocalSource: null,
       instGain,
       vocalGain,
+      vocalFilter,
       masterGain,
       analyser,
       ctxStart: 0,
@@ -461,10 +524,22 @@ export function InsertPerformanceHost({
         setTrackTime(nextTime);
       }
 
-      // Apply vocal gain curve cleanly to Web Audio node
-      const targetVocalGain = resolveInsertVocalGain(perf.vocalCues, nextTime);
-      if (a.ctx && a.vocalGain) {
-        a.vocalGain.gain.setTargetAtTime(targetVocalGain, a.ctx.currentTime, 0.05);
+      // Apply dual-stem mix curve cleanly to Web Audio nodes
+      const mix = resolveInsertMix(perf.vocalCues, nextTime);
+      if (a.ctx) {
+        if (a.vocalGain) {
+          a.vocalGain.gain.setTargetAtTime(mix.vocalGain, a.ctx.currentTime, 0.05);
+        }
+        if (a.instGain) {
+          a.instGain.gain.setTargetAtTime(mix.instGain, a.ctx.currentTime, 0.05);
+        }
+        if (a.vocalFilter) {
+          a.vocalFilter.frequency.setTargetAtTime(
+            mix.lowpassHz,
+            a.ctx.currentTime,
+            0.05,
+          );
+        }
       }
 
       // Fire any crossed SE cues
@@ -546,7 +621,7 @@ export function InsertPerformanceHost({
           if (
             mood === "cloudbreak" ||
             mood === "starlight" ||
-            targetVocalGain > 0.05
+            mix.highlight
           ) {
             const pCount = mood === "starlight" ? 36 : 22;
             for (let i = 0; i < pCount; i++) {
@@ -560,8 +635,8 @@ export function InsertPerformanceHost({
               const r = 1.4 + (i % 4) * 1.1;
               ctx2d.fillStyle =
                 i % 2 === 0
-                  ? `rgba(253, 230, 138, ${0.22 + targetVocalGain * 0.36})`
-                  : `rgba(196, 181, 253, ${0.25 + targetVocalGain * 0.4})`;
+                  ? `rgba(253, 230, 138, ${0.22 + mix.vocalGain * 0.36})`
+                  : `rgba(196, 181, 253, ${0.25 + mix.vocalGain * 0.4})`;
               ctx2d.beginPath();
               ctx2d.arc(px, py, r, 0, Math.PI * 2);
               ctx2d.fill();
@@ -630,14 +705,14 @@ export function InsertPerformanceHost({
           for (let b = 0; b < barCount; b++) {
             const binVal = a.playing
               ? bins[b % bins.length] / 255
-              : targetVocalGain > 0.04
+              : mix.highlight
                 ? 0.22 + 0.18 * Math.abs(Math.sin(tNow * 4 + b * 0.55))
                 : 0.1 + 0.08 * Math.abs(Math.sin(tNow * 2.5 + b * 0.4));
             const barH = 4 + binVal * 26;
             ctx2d.fillStyle =
               mood === "alert"
                 ? "rgba(251, 113, 133, 0.38)"
-                : targetVocalGain > 0.05
+                : mix.highlight
                   ? "rgba(216, 180, 254, 0.42)"
                   : "rgba(56, 189, 248, 0.35)";
             ctx2d.fillRect(startX + b * (barW + gap), h - 94 - barH, barW, barH);
@@ -681,11 +756,20 @@ export function InsertPerformanceHost({
       } else {
         syncAudioAt(clamped, true);
       }
-    } else if (a.ctx && a.vocalGain) {
-      a.vocalGain.gain.setValueAtTime(
-        resolveInsertVocalGain(performance.vocalCues, clamped),
-        a.ctx.currentTime,
-      );
+    } else if (a.ctx) {
+      const seekMix = resolveInsertMix(performance.vocalCues, clamped);
+      if (a.vocalGain) {
+        a.vocalGain.gain.setValueAtTime(seekMix.vocalGain, a.ctx.currentTime);
+      }
+      if (a.instGain) {
+        a.instGain.gain.setValueAtTime(seekMix.instGain, a.ctx.currentTime);
+      }
+      if (a.vocalFilter) {
+        a.vocalFilter.frequency.setValueAtTime(
+          seekMix.lowpassHz,
+          a.ctx.currentTime,
+        );
+      }
     }
   };
 
@@ -723,19 +807,8 @@ export function InsertPerformanceHost({
     totalDuration,
   );
   const activeCue = stageState?.cue;
-  const vocalGain = resolveInsertVocalGain(performance.vocalCues, trackTime);
-  const vocalCueActive = useMemo(() => {
-    const cues = performance.vocalCues;
-    if (!cues?.length) return false;
-    const sorted = [...cues].sort((a, b) => a.at - b.at);
-    let current = false;
-    for (const c of sorted) {
-      if (trackTime >= c.at) current = c.gain > 0;
-      else break;
-    }
-    return current;
-  }, [performance.vocalCues, trackTime]);
-  const vocalSectionActive = vocalCueActive || vocalGain > 0.04;
+  const mix = resolveInsertMix(performance.vocalCues, trackTime);
+  const vocalHighlight = mix.highlight;
 
   const songTitle = useMemo(() => {
     const found = project.media.musicGallery?.find(
@@ -749,7 +822,7 @@ export function InsertPerformanceHost({
     performance.dialogueCues,
     trackTime,
   );
-  const activeLyric = vocalSectionActive
+  const activeLyric = mix.showLyrics
     ? resolveInsertLyric(performance.lyrics, trackTime)
     : undefined;
 
@@ -851,7 +924,7 @@ export function InsertPerformanceHost({
         className={`insert-hud ${
           activeCue?.mood === "alert"
             ? "is-alert"
-            : vocalSectionActive
+            : vocalHighlight
               ? "is-vocal"
               : ""
         }`}
@@ -864,9 +937,13 @@ export function InsertPerformanceHost({
         </div>
       </div>
 
-      {/* Top-Right live synced LRC overlay once vocals fade in */}
+      {/* Top-Right live synced LRC overlay with ambient vs climax highlight */}
       {activeLyric && (
-        <aside className="insert-lyrics-card" aria-live="polite">
+        <aside
+          className={`insert-lyrics-card ${vocalHighlight ? "is-highlight" : "is-ambient"}`}
+          data-vocal-mode={vocalHighlight ? "highlight" : "ambient"}
+          aria-live="polite"
+        >
           <span className="insert-lyrics-tag">
             ♪ {songTitle} · {t(locale, "insert.liveSync")}
           </span>

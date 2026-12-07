@@ -654,7 +654,7 @@ export const rifaLocaleEn: LocalePack = {
           "163": "Arrival",
         },
         stageCues: {
-          "6.4": { hudTag: "EMERGENCY ASCENT · RED ALERT" },
+          "0": { hudTag: "EMERGENCY ASCENT · RED ALERT" },
           "18": { hudTag: "ALARM CUT · APPROACHING CANOPY" },
           "36.3": { hudTag: "STRATOSPHERE · CANOPY BREACH" },
           "118.4": { hudTag: "APPROACHING APEX CORE" },
@@ -695,7 +695,7 @@ export const rifaLocaleEn: LocalePack = {
           },
         },
         lyrics: [
-          { at: 6.4, en: "♪ Ooh — ah — ah...", zh: "" },
+          { at: 0.8, en: "♪ Ooh — ah — ah...", zh: "" },
           { at: 9.5, en: "Drifting slow above the silver rain", zh: "" },
           { at: 13.7, en: "Neon halos humming through my veins", zh: "" },
           { at: 17.9, en: "Built of glass and cold geometry", zh: "" },

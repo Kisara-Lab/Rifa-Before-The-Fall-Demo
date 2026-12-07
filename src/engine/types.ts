@@ -226,6 +226,10 @@ export interface InsertStageCue {
 export interface InsertVocalCue {
   at: number;
   gain: number;
+  instGain?: number;
+  lowpassHz?: number;
+  highlight?: boolean;
+  showLyrics?: boolean;
   fadeSeconds?: number;
 }
 export interface InsertSeCue {

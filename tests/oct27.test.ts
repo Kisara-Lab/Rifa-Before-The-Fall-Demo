@@ -16,6 +16,7 @@ import {
 } from "../src/game/StemAudioPlayer";
 import {
   resolveInsertStage,
+  resolveInsertMix,
   resolveInsertVocalGain,
   resolveInsertDialogue,
   resolveInsertLyric,
@@ -377,6 +378,49 @@ test("InsertPerformance resolvers interpolate stage altitude, vocal stem crossfa
   assert.equal(resolveInsertVocalGain(vocalCues, 60), 1);
   assert.ok(Math.abs(resolveInsertVocalGain(vocalCues, 162.2) - 0.675) < 1e-6);
   assert.equal(resolveInsertVocalGain(vocalCues, 164), 0.35);
+
+  const mixCues = [
+    { at: 0, gain: 0.45, instGain: 0.85, highlight: false, fadeSeconds: 0 },
+    { at: 36.3, gain: 1, instGain: 1, highlight: true, fadeSeconds: 1.2 },
+    { at: 161.2, gain: 0.35, instGain: 0.45, highlight: false, fadeSeconds: 2.5 },
+  ];
+  assert.deepEqual(resolveInsertMix(mixCues, 0), {
+    vocalGain: 0.45,
+    instGain: 0.85,
+    lowpassHz: 20000,
+    highlight: false,
+    showLyrics: true,
+  });
+  const mixMid = resolveInsertMix(mixCues, 36.9);
+  assert.ok(Math.abs(mixMid.vocalGain - 0.725) < 1e-6);
+  assert.ok(Math.abs(mixMid.instGain - 0.925) < 1e-6);
+  assert.equal(mixMid.lowpassHz, 20000);
+  assert.equal(mixMid.highlight, true);
+  assert.equal(mixMid.showLyrics, true);
+
+  assert.deepEqual(resolveInsertMix(mixCues, 40), {
+    vocalGain: 1,
+    instGain: 1,
+    lowpassHz: 20000,
+    highlight: true,
+    showLyrics: true,
+  });
+  const mixOutro = resolveInsertMix(mixCues, 162.45);
+  assert.ok(Math.abs(mixOutro.vocalGain - 0.675) < 1e-6);
+  assert.ok(Math.abs(mixOutro.instGain - 0.725) < 1e-6);
+  assert.equal(mixOutro.highlight, false);
+  assert.equal(mixOutro.showLyrics, true);
+
+  const sweepCues = [
+    { at: 0, gain: 0.5, lowpassHz: 1800, showLyrics: false },
+    { at: 2, gain: 1, lowpassHz: 20000, fadeSeconds: 1.0 },
+  ];
+  const sweepHidden = resolveInsertMix(sweepCues, 1);
+  assert.equal(sweepHidden.lowpassHz, 1800);
+  assert.equal(sweepHidden.showLyrics, false);
+  const sweepMid = resolveInsertMix(sweepCues, 2.5);
+  assert.ok(Math.abs(sweepMid.lowpassHz - Math.sqrt(1800 * 20000)) < 1e-3);
+  assert.equal(sweepMid.showLyrics, true);
 
   const dialogueCues = [
     { id: "d1", at: 7.2, until: 17.2, speaker: "米娅", text: "急升中" },

@@ -247,6 +247,10 @@ const insertVocalCueSchema = z
   .object({
     at: z.number().finite().nonnegative(),
     gain: z.number().finite().min(0).max(1),
+    instGain: z.number().finite().min(0).max(1).optional(),
+    lowpassHz: z.number().finite().min(20).max(24000).optional(),
+    highlight: z.boolean().optional(),
+    showLyrics: z.boolean().optional(),
     fadeSeconds: z.number().finite().nonnegative().optional(),
   })
   .strict();

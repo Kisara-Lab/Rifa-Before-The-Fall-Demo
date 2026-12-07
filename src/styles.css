@@ -3678,6 +3678,39 @@ button {
   color: rgba(248, 250, 252, 0.96);
   box-shadow: 0 8px 28px rgba(2, 6, 23, 0.45);
   pointer-events: none;
+  transform-origin: top right;
+  transition:
+    opacity 0.8s ease,
+    background 0.8s ease,
+    border-color 0.8s ease,
+    box-shadow 0.8s ease,
+    transform 0.8s ease;
+}
+
+.insert-lyrics-card.is-ambient {
+  opacity: 0.72;
+  background: rgba(10, 16, 30, 0.42);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 4px 16px rgba(2, 6, 23, 0.25);
+  transform: scale(0.96);
+}
+
+.insert-lyrics-card.is-ambient .insert-lyrics-tag {
+  color: rgba(186, 230, 253, 0.65);
+}
+
+.insert-lyrics-card.is-highlight {
+  opacity: 1;
+  background: rgba(18, 22, 46, 0.68);
+  border-color: rgba(216, 180, 254, 0.52);
+  box-shadow:
+    0 10px 34px rgba(139, 92, 246, 0.28),
+    0 0 18px rgba(253, 230, 138, 0.14);
+  transform: scale(1);
+}
+
+.insert-lyrics-card.is-highlight .insert-lyrics-tag {
+  color: #fde68a;
 }
 
 .insert-lyrics-tag {
@@ -3687,6 +3720,7 @@ button {
   font-size: 10px;
   letter-spacing: 0.12em;
   color: rgba(186, 230, 253, 0.88);
+  transition: color 0.8s ease;
 }
 
 .insert-lyric-body {

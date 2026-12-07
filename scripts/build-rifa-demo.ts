@@ -1112,9 +1112,9 @@ const project: StoryProject = {
         audio: {
           inst: AUD("insert_glass_horizon_inst.ogg"),
           vocal: AUD("insert_glass_horizon_vocal.ogg"),
-          startOffset: 6.4,
+          startOffset: 0,
           duration: 165.5,
-          fadeSeconds: 1.0,
+          fadeSeconds: 1.2,
         },
         markers: [
           { at: 18.0, label: "警报切断" },
@@ -1125,13 +1125,13 @@ const project: StoryProject = {
         ],
         stageCues: [
           {
-            at: 6.4,
+            at: 0,
             background: IMG("bg_elevator_ascent_1_night.jpg"),
             transition: "crossfade",
             motion: "ascent",
             speed: 1.35,
             mood: "alert",
-            altitudeStart: 500,
+            altitudeStart: 350,
             altitudeEnd: 850,
             baseAltitude: 10000,
             hudTag: "EMERGENCY ASCENT · 警报拉响",
@@ -1184,9 +1184,15 @@ const project: StoryProject = {
           },
         ],
         vocalCues: [
-          { at: 6.4, gain: 0, fadeSeconds: 0.1 },
-          { at: 36.3, gain: 1, fadeSeconds: 1.0 },
-          { at: 161.2, gain: 0.35, fadeSeconds: 2.0 },
+          { at: 0, gain: 0.45, instGain: 0.85, highlight: false, fadeSeconds: 0 },
+          { at: 36.3, gain: 1, instGain: 1, highlight: true, fadeSeconds: 1.2 },
+          {
+            at: 161.2,
+            gain: 0.35,
+            instGain: 0.45,
+            highlight: false,
+            fadeSeconds: 2.5,
+          },
         ],
         seCues: [
           { at: 18.0, trackId: "stinger_a_break" },
@@ -1277,7 +1283,7 @@ const project: StoryProject = {
           },
         ],
         lyrics: [
-          { at: 6.4, en: "♪ Ooh — ah — ah...", zh: "空灵合成器女声透过全息天幕回荡在天空城上空" },
+          { at: 0.8, en: "♪ Ooh — ah — ah...", zh: "空灵合成器女声透过全息天幕回荡在天空城上空" },
           { at: 9.5, en: "Drifting slow above the silver rain", zh: "在银色微雨之上缓缓浮游" },
           { at: 13.7, en: "Neon halos humming through my veins", zh: "霓虹光环在我脉搏间低声共鸣" },
           { at: 17.9, en: "Built of glass and cold geometry", zh: "以琉璃与冰冷几何铸就之躯" },
