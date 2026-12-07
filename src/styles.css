@@ -2929,17 +2929,24 @@ button {
   flex-shrink: 0;
 }
 
-.avg-shell {
-  flex: 1 1 0;
-  min-height: 0;
-  height: auto;
-  display: flex;
-  flex-direction: column;
-}
+@media (min-width: 701px) {
+  .avg-shell {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
 
-.player-root .avg-shell .stage {
-  flex: 1 1 0;
-  min-height: 0;
+  .player-root .avg-shell .stage {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .player-root .stage-footer {
+    min-height: 42px;
+    height: 42px;
+  }
 }
 
 .player-root .stage-footer,
@@ -2951,10 +2958,14 @@ button {
 }
 
 .player-root .stage-footer {
-  min-height: 42px;
-  height: 42px;
   padding: 4px 16px;
   gap: 22px;
+}
+
+@media (max-width: 700px) {
+  .player-root .stage-footer {
+    height: auto;
+  }
 }
 
 .player-root .stage-footer button {

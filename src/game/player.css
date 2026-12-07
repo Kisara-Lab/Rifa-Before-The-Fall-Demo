@@ -63,7 +63,7 @@
   overflow-wrap: anywhere;
 }
 .player-root .stage {
-  min-height: 0;
+  min-height: min(660px, 75dvh);
 }
 .player-root .stage-footer {
   flex-wrap: wrap;
