@@ -572,6 +572,7 @@ export function GameSession({
       !!save.sequence ||
       !pageActive,
     fast,
+    activeLocale,
   );
   const [reveal, setReveal] = useState({ key: "", count: 0 });
   const typed = !reduced && preferences.characterDelay > 0 && !fast;
@@ -610,9 +611,15 @@ export function GameSession({
       };
     }
   }, [project, node, save, activeLocale]);
-  const logicError =
-    store.runtime.availabilityError ||
-    (next && "error" in next ? next.error : "");
+  const logicError = store.runtime.availabilityError
+    ? store.runtime.availabilityErrorDetail
+      ? t(activeLocale, "player.explainExitError", {
+          err: store.runtime.availabilityErrorDetail,
+        })
+      : store.runtime.availabilityError
+    : next && "error" in next
+      ? next.error
+      : "";
   const activeInsert =
     started &&
     !save.presentation &&
@@ -1663,7 +1670,13 @@ export function GameSession({
       {(store.temporary || store.persistenceError) && !embedded && (
         <div className="recovery-error" role="alert">
           <p>
-            {store.persistenceError || t(activeLocale, "player.tempWarning")}
+            {store.persistenceError
+              ? store.persistenceErrorDetail
+                ? t(activeLocale, "player.persistenceError", {
+                    err: store.persistenceErrorDetail,
+                  })
+                : store.persistenceError
+              : t(activeLocale, "player.tempWarning")}
           </p>
           <button onClick={exportSave}>
             {t(activeLocale, "player.exportCurrentSave")}
@@ -1796,12 +1809,7 @@ export function GameSession({
             </button>
           )}
           <button onClick={() => open("saves")}>
-            {uiLabel(
-              project,
-              "saves",
-              t(activeLocale, "player.saves"),
-              activeLocale,
-            )}
+            {uiLabel(project, "saves", undefined, activeLocale)}
           </button>
           {availableLocales.length > 1 && (
             <button
@@ -1904,6 +1912,8 @@ export function GameSession({
             sound={preferences.soundVolume}
             voice={preferences.voiceVolume}
             onSave={() => open("saves")}
+            locale={activeLocale}
+            sceneRuleTitle={baseNode?.title}
           />
         )}
         {!save.sequence && (

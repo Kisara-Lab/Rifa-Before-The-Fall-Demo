@@ -33,6 +33,7 @@ export interface PendingMinigame {
 }
 export class StoryRuntime {
   availabilityError = "";
+  availabilityErrorDetail = "";
   pendingFeedback: PendingChoiceFeedback | null = null;
   pendingMinigame: PendingMinigame | null = null;
   private completedMinigameTokens = new Set<string>();
@@ -82,6 +83,7 @@ export class StoryRuntime {
   }
   get choices(): StoryChoice[] {
     this.availabilityError = "";
+    this.availabilityErrorDetail = "";
     if (
       !this.done ||
       this.save.presentation ||
@@ -107,7 +109,9 @@ export class StoryRuntime {
           this.targetAllowed(c, basis),
       );
     } catch (error) {
-      this.availabilityError = `无法检查出口：${describeError(error)}`;
+      const detail = describeError(error);
+      this.availabilityErrorDetail = detail;
+      this.availabilityError = `无法检查出口：${detail}`;
       return [];
     }
   }

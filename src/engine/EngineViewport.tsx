@@ -124,6 +124,7 @@ export function EngineViewport({
             sequence={terminal}
             time={terminal.duration}
             playing={false}
+            locale={locale}
             backdrop={
               node?.background
                 ? resolveAsset(project, node.background)

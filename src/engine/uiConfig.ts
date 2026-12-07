@@ -51,10 +51,11 @@ export function uiLabel(
   locale = "zh-CN",
 ) {
   if (p.ui?.labels?.[key]) return p.ui.labels[key];
+  if (fallback) return fallback;
   if (Object.hasOwn(interfaceLabels, key)) {
     return t(locale, `ui.label.${key}` as EngineMessageKey);
   }
-  return fallback ?? interfaceLabels[key] ?? key;
+  return interfaceLabels[key] ?? key;
 }
 export function featureEnabled(p: StoryProject, key: string) {
   if (key === "music" || key === "musicGallery")

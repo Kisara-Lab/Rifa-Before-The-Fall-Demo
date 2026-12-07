@@ -42,6 +42,7 @@ export class EngineStore {
   private current: EngineSave;
   private storage?: StorageAdapter;
   persistenceError = "";
+  persistenceErrorDetail = "";
   readonly temporary: boolean;
   readonly collections: CollectionStore;
   constructor(
@@ -98,8 +99,11 @@ export class EngineStore {
       try {
         writeSave(this.runtime.save, this.storage);
         this.persistenceError = "";
+        this.persistenceErrorDetail = "";
       } catch (e) {
-        this.persistenceError = `进度未保存：${errorSentence(e)}可先导出当前进度；请根据上述原因处理后重试保存。`;
+        const detail = errorSentence(e);
+        this.persistenceErrorDetail = detail;
+        this.persistenceError = `进度未保存：${detail}可先导出当前进度；请根据上述原因处理后重试保存。`;
       }
     }
     if (changed) {

@@ -358,6 +358,36 @@ const zhCN = {
   "rps.defaultTellRock": "「稳扎稳打，拳头才是最实在的。」",
   "rps.defaultTellPaper": "「呵，这次我打算张开手掌接住你的攻势。」",
   "rps.defaultTellScissors": "「破绽已经很明显了，一刀两断吧。」",
+  "player.persistenceError": "进度未保存：{{err}}可先导出当前进度；请根据上述原因处理后重试保存。",
+  "voice.loadError": "配音加载或播放失败，可以重试或跳过此配音。",
+  "voice.blockedError": "浏览器暂未允许配音播放，请点击重试或跳过配音。",
+  "presentation.openingAria": "开场动画",
+  "presentation.endingAria": "结局动画",
+  "presentation.endingBackdropAlt": "结局背景",
+  "sequence.mediaBlocked": "媒体播放受阻，请重试或跳过演出。",
+  "sequence.mediaError": "媒体无法加载或浏览器不支持该编码。",
+  "sequence.stageAria": "演出画面",
+  "sequence.backdropAlt": "场景背景",
+  "sequence.backdropError": "场景背景加载失败。",
+  "sequence.imageError": "图片加载失败：{{asset}}",
+  "sequence.resume": "继续演出",
+  "sequence.skip": "跳过演出",
+  "sequence.retryMedia": "重试媒体",
+  "graph.next": "继续",
+  "graph.route": "条件路由",
+  "graph.minigameWin": "小游戏胜利",
+  "graph.minigameLose": "小游戏失败",
+  "graph.heruBreak": "HERU击破({{keyword}})",
+  "graph.heruWrong": "HERU举证错误",
+  "graph.heruTimeout": "HERU截断超时",
+  "graph.choiceTimeout": "选项超时",
+  "graph.hotspot": "热点:{{label}}",
+  "history.minigameSpeaker": "小游戏",
+  "history.outcomeWin": "胜利",
+  "history.outcomeLose": "失利",
+  "history.outcomeQuit": "退出",
+  "history.timeoutSpeaker": "限时抉择",
+  "history.timeoutText": "超时未作答",
 } as const;
 
 export type EngineMessageKey = keyof typeof zhCN;
@@ -715,6 +745,36 @@ const enUS: EngineMessages = {
   "rps.defaultTellRock": "\"Slow and steady — a closed fist never wavers.\"",
   "rps.defaultTellPaper": "\"I intend to meet your strike with an open palm.\"",
   "rps.defaultTellScissors": "\"An opening presents itself — time to sever the loop.\"",
+  "player.persistenceError": "Progress not saved: {{err}} Export your current save as backup, resolve the issue above, then retry saving.",
+  "voice.loadError": "Voice clip failed to load or play. You can retry or skip this voice line.",
+  "voice.blockedError": "Browser blocked voice playback. Click Retry Voice or Skip Voice to continue.",
+  "presentation.openingAria": "Opening",
+  "presentation.endingAria": "Ending",
+  "presentation.endingBackdropAlt": "Ending backdrop",
+  "sequence.mediaBlocked": "Media playback blocked. Please retry or skip sequence.",
+  "sequence.mediaError": "Media failed to load or codec is unsupported.",
+  "sequence.stageAria": "Sequence stage",
+  "sequence.backdropAlt": "Scene backdrop",
+  "sequence.backdropError": "Scene backdrop failed to load.",
+  "sequence.imageError": "Image failed to load: {{asset}}",
+  "sequence.resume": "Resume Sequence",
+  "sequence.skip": "Skip Sequence",
+  "sequence.retryMedia": "Retry Media",
+  "graph.next": "Continue",
+  "graph.route": "Conditional Route",
+  "graph.minigameWin": "Minigame Win",
+  "graph.minigameLose": "Minigame Lose",
+  "graph.heruBreak": "HERU Break ({{keyword}})",
+  "graph.heruWrong": "HERU Wrong Evidence",
+  "graph.heruTimeout": "HERU Timeout",
+  "graph.choiceTimeout": "Choice Timeout",
+  "graph.hotspot": "Hotspot: {{label}}",
+  "history.minigameSpeaker": "Minigame",
+  "history.outcomeWin": "Victory",
+  "history.outcomeLose": "Defeat",
+  "history.outcomeQuit": "Quit",
+  "history.timeoutSpeaker": "Timed Choice",
+  "history.timeoutText": "Timed out",
 };
 
 const registry = new Map<string, Partial<EngineMessages>>([
@@ -1110,6 +1170,15 @@ export function resolveHistoryDisplay(
   const baseNode = base.nodes.find((n) => n.id === entry.nodeId);
   const locNode = localized.nodes.find((n) => n.id === entry.nodeId);
   const section = locNode?.title ?? entry.section ?? "";
+  const packs = Object.values(base.i18n?.packs ?? {});
+  const matchesEntry = (candidate: string | undefined) =>
+    candidate !== undefined &&
+    (formatStoryText(candidate, entry.variables) === entry.text ||
+      candidate === entry.text);
+  const matchesValue = (candidate: string | undefined, value: string) =>
+    candidate !== undefined &&
+    (formatStoryText(candidate, entry.variables) === value ||
+      candidate === value);
 
   if (entry.lineId && locNode) {
     const locLine = locNode.lines.find((l) => l.id === entry.lineId);
@@ -1123,24 +1192,27 @@ export function resolveHistoryDisplay(
     }
   }
 
-  if (entry.text && (entry.speaker === "选择" || entry.speaker === "Choice")) {
-    const choiceIndex = (baseNode?.choices ?? []).findIndex(
-      (c) =>
-        formatStoryText(c.label, entry.variables) === entry.text ||
-        c.label === entry.text,
+  if (
+    entry.text &&
+    (entry.speaker === "选择" ||
+      entry.speaker === "Choice" ||
+      entry.speaker === t(locale, "history.choiceSpeaker"))
+  ) {
+    let choiceIdx = (baseNode?.choices ?? []).findIndex(
+      (c, i) =>
+        matchesEntry(c.label) ||
+        matchesEntry(locNode?.choices?.[i]?.label) ||
+        packs.some((p) =>
+          matchesEntry(p.nodes?.[entry.nodeId]?.choices?.[c.id]?.label),
+        ),
     );
-    const altIndex =
-      choiceIndex >= 0
-        ? choiceIndex
-        : (locNode?.choices ?? []).findIndex(
-            (c) =>
-              formatStoryText(c.label, entry.variables) === entry.text ||
-              c.label === entry.text,
-          );
-    if (altIndex >= 0 && locNode?.choices?.[altIndex]) {
+    if (choiceIdx < 0) {
+      choiceIdx = (locNode?.choices ?? []).findIndex((c) => matchesEntry(c.label));
+    }
+    if (choiceIdx >= 0 && locNode?.choices?.[choiceIdx]) {
       return {
         speaker: t(locale, "history.choiceSpeaker"),
-        text: formatStoryText(locNode.choices[altIndex].label, entry.variables),
+        text: formatStoryText(locNode.choices[choiceIdx].label, entry.variables),
         section,
       };
     }
@@ -1148,26 +1220,26 @@ export function resolveHistoryDisplay(
 
   if (
     entry.text &&
-    (entry.speaker === "调查" || entry.speaker === "Investigate")
+    (entry.speaker === "调查" ||
+      entry.speaker === "Investigate" ||
+      entry.speaker === t(locale, "history.hotspotSpeaker"))
   ) {
-    const spotIndex = (baseNode?.hotspots ?? []).findIndex(
-      (h) =>
-        formatStoryText(h.label, entry.variables) === entry.text ||
-        h.label === entry.text,
+    let spotIdx = (baseNode?.hotspots ?? []).findIndex(
+      (h, i) =>
+        matchesEntry(h.label) ||
+        matchesEntry(locNode?.hotspots?.[i]?.label) ||
+        packs.some((p) =>
+          matchesEntry(p.nodes?.[entry.nodeId]?.hotspots?.[h.id]?.label),
+        ),
     );
-    const altIndex =
-      spotIndex >= 0
-        ? spotIndex
-        : (locNode?.hotspots ?? []).findIndex(
-            (h) =>
-              formatStoryText(h.label, entry.variables) === entry.text ||
-              h.label === entry.text,
-          );
-    if (altIndex >= 0 && locNode?.hotspots?.[altIndex]) {
+    if (spotIdx < 0) {
+      spotIdx = (locNode?.hotspots ?? []).findIndex((h) => matchesEntry(h.label));
+    }
+    if (spotIdx >= 0 && locNode?.hotspots?.[spotIdx]) {
       return {
         speaker: t(locale, "history.hotspotSpeaker"),
         text: formatStoryText(
-          locNode.hotspots[altIndex].label,
+          locNode.hotspots[spotIdx].label,
           entry.variables,
         ),
         section,
@@ -1175,26 +1247,114 @@ export function resolveHistoryDisplay(
     }
   }
 
-  if (entry.text && baseNode?.insertPerformance && locNode?.insertPerformance) {
-    const baseCues = baseNode.insertPerformance.dialogueCues;
-    const locCues = locNode.insertPerformance.dialogueCues;
+  if (
+    entry.speaker === "小游戏" ||
+    entry.speaker === "Minigame" ||
+    entry.speaker === t(locale, "history.minigameSpeaker")
+  ) {
+    const rawText = entry.text ?? "";
+    const sep = rawText.lastIndexOf(" · ");
+    const recordedTitle = sep >= 0 ? rawText.slice(0, sep) : rawText;
+    const rawOutcome = sep >= 0 ? rawText.slice(sep + 3) : "";
+
+    const baseMgs = base.minigames ?? [];
+    const locMgs = localized.minigames ?? [];
+    let locTitle = recordedTitle;
+    if (recordedTitle) {
+      const mgIdx = baseMgs.findIndex(
+        (m, i) =>
+          matchesValue(m.title, recordedTitle) ||
+          matchesValue(locMgs[i]?.title, recordedTitle) ||
+          packs.some((p) => matchesValue(p.minigames?.[m.id]?.title, recordedTitle)),
+      );
+      if (mgIdx >= 0) {
+        const mgId = baseMgs[mgIdx].id;
+        locTitle =
+          locMgs.find((m) => m.id === mgId)?.title ??
+          locMgs[mgIdx]?.title ??
+          baseMgs[mgIdx].title;
+      } else {
+        const locMatch = locMgs.find((m) => matchesValue(m.title, recordedTitle));
+        if (locMatch) locTitle = locMatch.title;
+      }
+    }
+
+    let locOutcome = rawOutcome;
+    if (
+      rawOutcome === "win" ||
+      rawOutcome === "胜利" ||
+      rawOutcome === "Victory" ||
+      rawOutcome === t(locale, "history.outcomeWin")
+    ) {
+      locOutcome = t(locale, "history.outcomeWin");
+    } else if (
+      rawOutcome === "lose" ||
+      rawOutcome === "失利" ||
+      rawOutcome === "Defeat" ||
+      rawOutcome === t(locale, "history.outcomeLose")
+    ) {
+      locOutcome = t(locale, "history.outcomeLose");
+    } else if (
+      rawOutcome === "quit" ||
+      rawOutcome === "退出" ||
+      rawOutcome === "Quit" ||
+      rawOutcome === t(locale, "history.outcomeQuit")
+    ) {
+      locOutcome = t(locale, "history.outcomeQuit");
+    }
+
+    const displayTitle = formatStoryText(locTitle, entry.variables);
+    return {
+      speaker: t(locale, "history.minigameSpeaker"),
+      text: rawOutcome ? `${displayTitle} · ${locOutcome}` : displayTitle,
+      section,
+    };
+  }
+
+  if (
+    entry.speaker === "限时抉择" ||
+    entry.speaker === "Timed Choice" ||
+    entry.speaker === t(locale, "history.timeoutSpeaker")
+  ) {
+    const isDefaultTimeout =
+      !entry.text ||
+      entry.text === "超时未作答" ||
+      entry.text === "Timed out" ||
+      entry.text === t(locale, "history.timeoutText");
+    return {
+      speaker: t(locale, "history.timeoutSpeaker"),
+      text: isDefaultTimeout
+        ? t(locale, "history.timeoutText")
+        : formatStoryText(entry.text ?? "", entry.variables),
+      section,
+    };
+  }
+
+  if (
+    entry.text &&
+    (baseNode?.insertPerformance || locNode?.insertPerformance)
+  ) {
+    const baseCues = baseNode?.insertPerformance?.dialogueCues ?? [];
+    const locCues = locNode?.insertPerformance?.dialogueCues ?? [];
     let cueIdx = baseCues.findIndex(
-      (c) =>
-        formatStoryText(c.text, entry.variables) === entry.text ||
-        c.text === entry.text,
+      (c, i) =>
+        matchesEntry(c.text) ||
+        matchesEntry(locCues[i]?.text) ||
+        packs.some((p) =>
+          matchesEntry(
+            p.nodes?.[entry.nodeId]?.insertPerformance?.dialogueCues?.[c.id]
+              ?.text,
+          ),
+        ),
     );
     if (cueIdx < 0) {
-      cueIdx = locCues.findIndex(
-        (c) =>
-          formatStoryText(c.text, entry.variables) === entry.text ||
-          c.text === entry.text,
-      );
+      cueIdx = locCues.findIndex((c) => matchesEntry(c.text));
     }
     if (cueIdx >= 0 && locCues[cueIdx]) {
       const lc = locCues[cueIdx];
       return {
         speaker: formatStoryText(
-          lc.speaker || locNode.speaker || entry.speaker || "",
+          lc.speaker || locNode?.speaker || entry.speaker || "",
           entry.variables,
         ),
         text: formatStoryText(lc.text, entry.variables),

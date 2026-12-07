@@ -77,7 +77,11 @@ export function ReleasePresentation({
       d = L.length ? Math.min(L.length - 1, Math.floor(time / slotDur)) : -1,
       p = w.credits;
     return (
-      <div className="op-screen" role="dialog" aria-label="Opening">
+      <div
+        className="op-screen"
+        role="dialog"
+        aria-label={t(locale, "presentation.openingAria")}
+      >
         <audio
           ref={audioRef}
           src={w.audio ? resolveAsset(w.audio) : undefined}
@@ -159,7 +163,7 @@ export function ReleasePresentation({
     <div
       className={`ed-screen${c.creditsMode === "crawl" ? " ed-crawl-active" : ""}`}
       role="dialog"
-      aria-label="Ending"
+      aria-label={t(locale, "presentation.endingAria")}
     >
       <audio
         ref={audioRef}
@@ -173,7 +177,7 @@ export function ReleasePresentation({
               key={`${i}-${src}`}
               className={edIdx === i ? "ed-image active" : "ed-image"}
               src={resolveAsset(src)}
-              alt="Ending backdrop"
+              alt={t(locale, "presentation.endingBackdropAlt")}
             />
           ))}
         </div>

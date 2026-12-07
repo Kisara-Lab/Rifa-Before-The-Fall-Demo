@@ -3,6 +3,8 @@ import type { StoryProject, StoryLine } from "./types";
 import { sequenceVisualState, type Sequence } from "./sequence";
 import { resolveAsset, resolveScene } from "./media";
 import { CharacterStage, CharacterHost } from "./character";
+import { t } from "./i18n";
+import { uiLabel } from "./uiConfig";
 
 function SequenceMedia({
   src,
@@ -12,6 +14,7 @@ function SequenceMedia({
   volume,
   loop,
   video,
+  locale = "zh-CN",
   onFailure,
 }: {
   src: string;
@@ -21,6 +24,7 @@ function SequenceMedia({
   volume: number;
   loop: boolean;
   video: boolean;
+  locale?: string;
   onFailure: (message: string) => void;
 }) {
   const ref = useRef<HTMLVideoElement & HTMLAudioElement>(null);
@@ -50,20 +54,20 @@ function SequenceMedia({
     let alive = true;
     if (playing && active)
       void media.play().catch(() => {
-        if (alive) failure.current("媒体播放受阻，请重试或跳过演出。");
+        if (alive) failure.current(t(locale, "sequence.mediaBlocked"));
       });
     else media.pause();
     return () => {
       alive = false;
       media.pause();
     };
-  }, [src, playing, active]);
+  }, [src, playing, active, locale]);
   const props = {
     ref,
     src,
     loop,
     preload: "metadata",
-    onError: () => onFailure("媒体无法加载或浏览器不支持该编码。"),
+    onError: () => onFailure(t(locale, "sequence.mediaError")),
     onLoadedMetadata: () => {
       const media = ref.current;
       if (media)
@@ -97,6 +101,7 @@ export function SequenceStage({
   assetUrl = (url: string) => url,
   backdrop,
   line,
+  locale = "zh-CN",
   onFailure,
 }: {
   project: StoryProject;
@@ -111,6 +116,7 @@ export function SequenceStage({
   assetUrl?: (url: string) => string;
   backdrop?: string;
   line?: StoryLine;
+  locale?: string;
   onFailure: (message: string) => void;
 }) {
   const { samples, camera, visual } = sequenceVisualState(sequence, time);
@@ -130,7 +136,7 @@ export function SequenceStage({
       }
     : undefined;
   return (
-    <div className="sequence-stage" aria-label="演出画面">
+    <div className="sequence-stage" aria-label={t(locale, "sequence.stageAria")}>
       <div
         className="sequence-world"
         style={{
@@ -141,7 +147,7 @@ export function SequenceStage({
           <img
             className="sequence-base"
             src={assetUrl(backdrop)}
-            alt="场景背景"
+            alt={t(locale, "sequence.backdropAlt")}
             style={{
               position: "absolute",
               inset: 0,
@@ -149,7 +155,7 @@ export function SequenceStage({
               height: "100%",
               objectFit: "cover",
             }}
-            onError={() => onFailure("场景背景加载失败。 ")}
+            onError={() => onFailure(t(locale, "sequence.backdropError"))}
           />
         )}
         {baseLine && <CharacterStage project={project} line={baseLine} />}
@@ -201,7 +207,11 @@ export function SequenceStage({
               key={track.id}
               src={assetUrl(resolveAsset(project, track.asset!))}
               alt={track.target}
-              onError={() => onFailure(`图片加载失败：${track.asset}`)}
+              onError={() =>
+                onFailure(
+                  t(locale, "sequence.imageError", { asset: track.asset ?? "" }),
+                )
+              }
             />
           );
         })}
@@ -219,6 +229,7 @@ export function SequenceStage({
               active={active}
               playing={playing}
               loop={track.loop}
+              locale={locale}
               volume={
                 master *
                 track.volume *
@@ -246,6 +257,8 @@ export function SequencePlayer({
   voice,
   sound,
   onSave,
+  locale = "zh-CN",
+  sceneRuleTitle,
 }: {
   store: import("./store").EngineStore;
   paused: boolean;
@@ -254,6 +267,8 @@ export function SequencePlayer({
   voice: number;
   sound: number;
   onSave: () => void;
+  locale?: string;
+  sceneRuleTitle?: string;
 }) {
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -296,10 +311,14 @@ export function SequencePlayer({
         master={volume}
         bgm={bgm}
         voice={voice}
+        locale={locale}
         backdrop={
           store.runtime.node?.background
             ? resolveAsset(store.project, store.runtime.node.background)
-            : resolveScene(store.project, store.runtime.node?.title ?? "")
+            : resolveScene(
+                store.project,
+                sceneRuleTitle ?? store.runtime.node?.title ?? "",
+              )
         }
         line={store.runtime.line}
         sound={sound}
@@ -311,15 +330,19 @@ export function SequencePlayer({
           {sequence.name} · {cursor.time.toFixed(1)} / {sequence.duration}s
         </span>
         {cursor.waiting !== null && (
-          <button onClick={() => store.resumeSequence()}>继续演出</button>
+          <button onClick={() => store.resumeSequence()}>
+            {t(locale, "sequence.resume")}
+          </button>
         )}
         <button
           disabled={!sequence.skippable}
           onClick={() => store.skipSequence()}
         >
-          跳过演出
+          {t(locale, "sequence.skip")}
         </button>
-        <button onClick={onSave}>存读档</button>
+        <button onClick={onSave}>
+          {uiLabel(store.project, "saves", undefined, locale)}
+        </button>
         {error && (
           <div role="alert">
             {error}
@@ -329,7 +352,7 @@ export function SequencePlayer({
                 setError("");
               }}
             >
-              重试媒体
+              {t(locale, "sequence.retryMedia")}
             </button>
           </div>
         )}

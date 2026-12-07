@@ -10,21 +10,11 @@ export const rifaLocaleEn: LocalePack = {
   },
   ui: {
     labels: {
-      menu: "Menu",
-      saves: "Save / Load",
-      settings: "Settings",
-      history: "Backlog",
       notes: "Agent Notes",
       clue: "Evidence",
       encyclopedia: "Rifa Archives",
       newspaper: "City Bulletins",
       chapters: "Flowchart / Chapters",
-      music: "Music Box",
-      gallery: "CG Gallery",
-      minigames: "Minigames",
-      newGame: "New Game",
-      continue: "Continue",
-      load: "Load Save",
       development: "Studio Preview",
     },
     notifications: {

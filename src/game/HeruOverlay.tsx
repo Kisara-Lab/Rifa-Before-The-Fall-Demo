@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../engine";
+import { materialCategory } from "../engine/resource.js";
 import type {
   HeruErrorConfig,
   HeruLineConfig,
@@ -391,7 +392,18 @@ export function HeruOverlay({
                       className="heru-evidence-item"
                       onClick={() => handlePresentMaterial(mat.id)}
                     >
-                      <span className="heru-evidence-cat">{mat.category}</span>
+                      <span className="heru-evidence-cat">
+                        {(() => {
+                          const cat = materialCategory(mat.category);
+                          if (cat === "clue") return t(locale, "ui.label.clue");
+                          if (cat === "note") return t(locale, "ui.label.notes");
+                          if (cat === "encyclopedia")
+                            return t(locale, "ui.label.encyclopedia");
+                          if (cat === "newspaper")
+                            return t(locale, "ui.label.newspaper");
+                          return cat;
+                        })()}
+                      </span>
                       <strong>{mat.title}</strong>
                       <small>{mat.body.slice(0, 64)}</small>
                     </button>

@@ -24,7 +24,7 @@ export function PlayerFlowchart({
     () => new Set(save.completedEndings),
     [save.completedEndings],
   );
-  const graph = useMemo(() => analyzeGraph(project), [project]);
+  const graph = useMemo(() => analyzeGraph(project, locale), [project, locale]);
 
   const chapters = useMemo(() => {
     const map = new Map<string, typeof project.nodes>();

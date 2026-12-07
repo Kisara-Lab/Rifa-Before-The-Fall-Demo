@@ -1,4 +1,5 @@
 import type { StoryProject } from "./types";
+import { t } from "./i18n";
 export interface StoryEdge {
   key: string;
   from: string;
@@ -17,7 +18,7 @@ export interface GraphIssue {
   edgeKey?: string;
   field?: string;
 }
-export function analyzeGraph(project: StoryProject) {
+export function analyzeGraph(project: StoryProject, locale = "zh-CN") {
   const byId = new Map(project.nodes.map((n) => [n.id, n]));
   const evalById = new Map(
     (project.evaluations ?? []).map((e) => [e.id, e]),
@@ -30,7 +31,7 @@ export function analyzeGraph(project: StoryProject) {
             from: n.id,
             to: n.next,
             kind: "next" as const,
-            label: "继续",
+            label: t(locale, "graph.next"),
             conditional: !!byId.get(n.next)?.condition,
             crossChapter: n.chapter !== byId.get(n.next)?.chapter,
           },
@@ -42,22 +43,22 @@ export function analyzeGraph(project: StoryProject) {
       to: r.target,
       kind: "route" as const,
       id: r.id,
-      label: r.label || "条件路由",
+      label: r.label || t(locale, "graph.route"),
       conditional: !!(r.condition || byId.get(r.target)?.condition),
       crossChapter: n.chapter !== byId.get(r.target)?.chapter,
     })),
     ...(n.evaluationId
       ? (evalById.get(n.evaluationId)?.tiers ?? [])
-          .filter((t): t is typeof t & { target: string } => !!t.target)
-          .map((t) => ({
-            key: JSON.stringify([n.id, "route", `eval:${t.id}`]),
+          .filter((tier): tier is typeof tier & { target: string } => !!tier.target)
+          .map((tier) => ({
+            key: JSON.stringify([n.id, "route", `eval:${tier.id}`]),
             from: n.id,
-            to: t.target,
+            to: tier.target,
             kind: "route" as const,
-            id: `eval:${t.id}`,
-            label: `${t.grade || t.title} →`,
+            id: `eval:${tier.id}`,
+            label: `${tier.grade || tier.title} →`,
             conditional: true,
-            crossChapter: n.chapter !== byId.get(t.target)?.chapter,
+            crossChapter: n.chapter !== byId.get(tier.target)?.chapter,
           }))
       : []),
     ...(n.minigame?.winTarget
@@ -68,7 +69,7 @@ export function analyzeGraph(project: StoryProject) {
             to: n.minigame.winTarget,
             kind: "route" as const,
             id: "minigame:win",
-            label: "小游戏胜利",
+            label: t(locale, "graph.minigameWin"),
             conditional: true,
             crossChapter: n.chapter !== byId.get(n.minigame.winTarget)?.chapter,
           },
@@ -82,7 +83,7 @@ export function analyzeGraph(project: StoryProject) {
             to: n.minigame.loseTarget,
             kind: "route" as const,
             id: "minigame:lose",
-            label: "小游戏失败",
+            label: t(locale, "graph.minigameLose"),
             conditional: true,
             crossChapter: n.chapter !== byId.get(n.minigame.loseTarget)?.chapter,
           },
@@ -97,7 +98,7 @@ export function analyzeGraph(project: StoryProject) {
               to: l.minigame.winTarget,
               kind: "route" as const,
               id: `minigame:${l.id}:win`,
-              label: "小游戏胜利",
+              label: t(locale, "graph.minigameWin"),
               conditional: true,
               crossChapter:
                 n.chapter !== byId.get(l.minigame.winTarget)?.chapter,
@@ -112,7 +113,7 @@ export function analyzeGraph(project: StoryProject) {
               to: l.minigame.loseTarget,
               kind: "route" as const,
               id: `minigame:${l.id}:lose`,
-              label: "小游戏失败",
+              label: t(locale, "graph.minigameLose"),
               conditional: true,
               crossChapter:
                 n.chapter !== byId.get(l.minigame.loseTarget)?.chapter,
@@ -127,7 +128,9 @@ export function analyzeGraph(project: StoryProject) {
               to: l.heru.error.breakTarget,
               kind: "route" as const,
               id: `heru:${l.id}:break`,
-              label: `HERU击破(${l.heru.error.keyword})`,
+              label: t(locale, "graph.heruBreak", {
+                keyword: l.heru.error.keyword,
+              }),
               conditional: true,
               crossChapter:
                 n.chapter !== byId.get(l.heru.error.breakTarget)?.chapter,
@@ -142,7 +145,7 @@ export function analyzeGraph(project: StoryProject) {
               to: l.heru.error.wrongTarget,
               kind: "route" as const,
               id: `heru:${l.id}:wrong`,
-              label: "HERU举证错误",
+              label: t(locale, "graph.heruWrong"),
               conditional: true,
               crossChapter:
                 n.chapter !== byId.get(l.heru.error.wrongTarget)?.chapter,
@@ -157,7 +160,7 @@ export function analyzeGraph(project: StoryProject) {
               to: l.heru.error.timeoutTarget,
               kind: "route" as const,
               id: `heru:${l.id}:timeout`,
-              label: "HERU截断超时",
+              label: t(locale, "graph.heruTimeout"),
               conditional: true,
               crossChapter:
                 n.chapter !== byId.get(l.heru.error.timeoutTarget)?.chapter,
@@ -173,7 +176,7 @@ export function analyzeGraph(project: StoryProject) {
             to: n.timeoutTarget,
             kind: "route" as const,
             id: "choice:timeout",
-            label: "选项超时",
+            label: t(locale, "graph.choiceTimeout"),
             conditional: true,
             crossChapter: n.chapter !== byId.get(n.timeoutTarget)?.chapter,
           },
@@ -187,7 +190,7 @@ export function analyzeGraph(project: StoryProject) {
         to: h.target,
         kind: "route" as const,
         id: `hotspot:${h.id}`,
-        label: `热点:${h.label}`,
+        label: t(locale, "graph.hotspot", { label: h.label }),
         conditional: true,
         crossChapter: n.chapter !== byId.get(h.target)?.chapter,
       })),
