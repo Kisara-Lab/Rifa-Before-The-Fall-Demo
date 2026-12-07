@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { assertProject } from "../src/engine/schema";
 import type { StoryProject } from "../src/engine/types";
 import { rifaLocaleEn } from "./rifa-locale-en";
+import { rifaLocaleJa } from "./rifa-locale-ja";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outFile = path.join(
@@ -479,9 +480,11 @@ const project: StoryProject = {
     locales: [
       { code: "zh-CN", label: "简体中文", shortLabel: "中" },
       { code: "en-US", label: "English", shortLabel: "EN" },
+      { code: "ja-JP", label: "日本語", shortLabel: "日" },
     ],
     packs: {
       "en-US": rifaLocaleEn,
+      "ja-JP": rifaLocaleJa,
     },
   },
   nodes: [

@@ -22,10 +22,13 @@ import type { StoryProject } from "../src/engine/types";
 const CJK_RE = /[\u4e00-\u9fff]/;
 
 test("normalizeLocale & detectBrowserLocale match exact, prefix, and fallback cleanly", () => {
-  const available = ["zh-CN", "en-US"] as const;
+  const available = ["zh-CN", "en-US", "ja-JP"] as const;
   assert.equal(normalizeLocale("en-US", available, "zh-CN"), "en-US");
   assert.equal(normalizeLocale("en-GB", available, "zh-CN"), "en-US");
   assert.equal(normalizeLocale("EN_au", available, "zh-CN"), "en-US");
+  assert.equal(normalizeLocale("ja", available, "zh-CN"), "ja-JP");
+  assert.equal(normalizeLocale("ja-JP", available, "zh-CN"), "ja-JP");
+  assert.equal(normalizeLocale("ja_JP", available, "zh-CN"), "ja-JP");
   assert.equal(normalizeLocale("fr-FR", available, "zh-CN"), "zh-CN");
   assert.equal(normalizeLocale(undefined, available, "zh-CN"), "zh-CN");
 
@@ -36,6 +39,12 @@ test("normalizeLocale & detectBrowserLocale match exact, prefix, and fallback cl
       configurable: true,
     });
     assert.equal(detectBrowserLocale(available, "zh-CN"), "en-US");
+
+    Object.defineProperty(globalThis, "navigator", {
+      value: { languages: ["ja"], language: "ja" },
+      configurable: true,
+    });
+    assert.equal(detectBrowserLocale(available, "zh-CN"), "ja-JP");
 
     Object.defineProperty(globalThis, "navigator", {
       value: { languages: ["fr-FR"], language: "fr-FR" },
@@ -50,16 +59,22 @@ test("normalizeLocale & detectBrowserLocale match exact, prefix, and fallback cl
   }
 });
 
-test("t() interpolates parameters, supports custom locales, and falls back to zh-CN", () => {
+test("t() interpolates parameters, supports built-in ja-JP & custom locales, and falls back to zh-CN", () => {
   assert.equal(
     t("en-US", "insert.altitudeTelemetry", { rel: "1,000", abs: "11,000" }),
     "Tower Height 1,000M | Altitude 11,000M",
   );
-  registerEngineMessages("ja-JP", {
-    "player.auto": "オート",
-  });
+  assert.equal(
+    t("ja-JP", "insert.altitudeTelemetry", { rel: "1,000", abs: "11,000" }),
+    "塔高 1,000M | 絶対高度 11,000M",
+  );
   assert.equal(t("ja-JP", "player.auto"), "オート");
-  assert.equal(t("ja-JP", "player.fast"), "快进");
+  assert.equal(t("ja-JP", "player.fast"), "スキップ");
+  registerEngineMessages("fr-FR", {
+    "player.auto": "Auto (FR)",
+  });
+  assert.equal(t("fr-FR", "player.auto"), "Auto (FR)");
+  assert.equal(t("fr-FR", "player.fast"), "快进");
 });
 
 test("schema validateProject rejects duplicate i18n locale codes and missing defaultLocale", () => {
@@ -559,4 +574,271 @@ test("resolveHistoryDisplay supports bidirectional EN <-> ZH lookup plus minigam
   );
   assert.equal(cueEnToZh.text, cueZh.text);
 });
+
+const SIMPLIFIED_ZH_RE = /[这们吗请进档跳过选设单瑞罗娅砧维旁调频噪熵胜败黑]/;
+const ZH_PROPER_NOUNS = ["瑞法", "罗伊", "米娅", "铁砧", "维克多", "旁白", "奥古斯特"];
+
+function assertNoZhLeak(text: string, where: string) {
+  assert.ok(!SIMPLIFIED_ZH_RE.test(text), `Simplified Chinese char leaked in JA ${where}: ${text}`);
+  for (const noun of ZH_PROPER_NOUNS) {
+    assert.ok(!text.includes(noun), `ZH proper noun "${noun}" leaked in JA ${where}: ${text}`);
+  }
+}
+
+test("Rifa demo JA-JP localization has 100% ID coverage, layout parity, Japanese graph edges, and zero Chinese leakage", () => {
+  const projectPath = path.resolve(
+    "workspace-projects/default-modern-v3/project.json",
+  );
+  const raw = JSON.parse(fs.readFileSync(projectPath, "utf8"));
+  const base = assertProject(raw);
+  const ja = applyLocalePack(base, "ja-JP");
+
+  assert.equal(contentLayout(base), contentLayout(ja));
+  assert.equal(base.i18n?.locales.length, 3);
+  assert.equal(base.i18n?.locales[2].code, "ja-JP");
+
+  assertNoZhLeak(ja.title, "title");
+  assert.notEqual(ja.title, base.title);
+  assertNoZhLeak(ja.titleScreen.subtitle ?? "", "titleScreen.subtitle");
+
+  for (const [k, v] of Object.entries(ja.ui?.labels ?? {})) {
+    assertNoZhLeak(v, `ui.labels.${k}`);
+  }
+  for (const [k, v] of Object.entries(ja.ui?.notifications ?? {})) {
+    assertNoZhLeak(v, `ui.notifications.${k}`);
+  }
+  for (const c of ja.characters) {
+    assertNoZhLeak(c.name, `character.${c.id}`);
+    assert.notEqual(c.name, base.characters.find((bc) => bc.id === c.id)?.name);
+  }
+  for (const m of ja.materials) {
+    assertNoZhLeak(m.title, `material.title.${m.id}`);
+    assertNoZhLeak(m.body, `material.body.${m.id}`);
+    assert.notEqual(m.body, base.materials.find((bm) => bm.id === m.id)?.body);
+  }
+  for (const s of ja.syntheses ?? []) {
+    assertNoZhLeak(s.title, `synthesis.${s.id}`);
+  }
+  for (const g of ja.gallery ?? []) {
+    assertNoZhLeak(g.title, `gallery.${g.id}`);
+  }
+  for (const mg of ja.minigames ?? []) {
+    assertNoZhLeak(mg.title, `minigame.title.${mg.id}`);
+    assertNoZhLeak(mg.description ?? "", `minigame.desc.${mg.id}`);
+    assertNoZhLeak(JSON.stringify(mg.config ?? {}), `minigame.config.${mg.id}`);
+  }
+  for (const track of ja.media.musicGallery ?? []) {
+    assertNoZhLeak(track.title, `music.title.${track.id}`);
+    assertNoZhLeak(track.mood ?? "", `music.mood.${track.id}`);
+  }
+  for (const page of ja.media.opening?.pages ?? []) {
+    assertNoZhLeak(page.text, `opening.page.${page.at}`);
+  }
+  for (const credit of ja.media.ending?.credits ?? []) {
+    assertNoZhLeak(credit, "ending.credit");
+  }
+  for (const line of ja.media.ending?.lines ?? []) {
+    assertNoZhLeak(line.en, `ending.en.${line.at}`);
+    assertNoZhLeak(line.zh ?? "", `ending.ja.${line.at}`);
+  }
+
+  for (const n of ja.nodes) {
+    const bn = base.nodes.find((x) => x.id === n.id)!;
+    assertNoZhLeak(n.title, `node.title.${n.id}`);
+    assertNoZhLeak(n.chapter ?? "", `node.chapter.${n.id}`);
+    for (const l of n.lines) {
+      assertNoZhLeak(l.speaker ?? "", `line.speaker.${n.id}.${l.id}`);
+      assertNoZhLeak(l.text, `line.text.${n.id}.${l.id}`);
+      assertNoZhLeak(l.heru?.subtext ?? "", `line.heru.subtext.${n.id}.${l.id}`);
+      assertNoZhLeak(l.heru?.error?.keyword ?? "", `line.heru.keyword.${n.id}.${l.id}`);
+      const bl = bn.lines.find((x) => x.id === l.id)!;
+      assert.notEqual(l.text, bl.text, `Untranslated JA line text at ${n.id}.${l.id}`);
+    }
+    for (const ch of n.choices ?? []) {
+      assertNoZhLeak(ch.label, `choice.${n.id}.${ch.id}`);
+      assertNoZhLeak(ch.feedback?.message ?? "", `choice.feedback.${n.id}.${ch.id}`);
+    }
+    for (const hs of n.hotspots ?? []) {
+      assertNoZhLeak(hs.label, `hotspot.${n.id}.${hs.id}`);
+    }
+    for (const rt of n.routes ?? []) {
+      assertNoZhLeak(rt.label ?? "", `route.${n.id}.${rt.id}`);
+    }
+    if (n.insertPerformance) {
+      const ip = n.insertPerformance;
+      assertNoZhLeak(ip.skipLabel ?? "", "insert.skipLabel");
+      for (const m of ip.markers ?? []) {
+        assertNoZhLeak(m.label, `insert.marker.${m.at}`);
+      }
+      for (const sc of ip.stageCues) {
+        assertNoZhLeak(sc.hudTag ?? "", `insert.stageCue.hudTag.${sc.at}`);
+        assertNoZhLeak(sc.hudLabel ?? "", `insert.stageCue.hudLabel.${sc.at}`);
+      }
+      for (const dc of ip.dialogueCues) {
+        assertNoZhLeak(dc.speaker ?? "", `insert.dialogueCue.speaker.${dc.id}`);
+        assertNoZhLeak(dc.text, `insert.dialogueCue.text.${dc.id}`);
+      }
+      for (const lyr of ip.lyrics ?? []) {
+        assertNoZhLeak(lyr.en, `insert.lyric.en.${lyr.at}`);
+        assertNoZhLeak(lyr.zh ?? "", `insert.lyric.ja.${lyr.at}`);
+      }
+    }
+  }
+
+  const jaEdges = analyzeGraph(ja, "ja-JP").edges;
+  assert.ok(jaEdges.some((e) => e.kind === "next" && e.label === "次へ"));
+  for (const edge of jaEdges) {
+    assertNoZhLeak(edge.label, `graph.edge.${edge.key}`);
+  }
+});
+
+test("resolveHistoryDisplay supports 3-way ZH <-> EN <-> JA re-projection for choices, hotspots, minigames, timeouts, and insert cues", () => {
+  const projectPath = path.resolve(
+    "workspace-projects/default-modern-v3/project.json",
+  );
+  const raw = JSON.parse(fs.readFileSync(projectPath, "utf8"));
+  const base = assertProject(raw);
+  const en = applyLocalePack(base, "en-US");
+  const ja = applyLocalePack(base, "ja-JP");
+
+  const cpStub = {
+    id: "cp-3way",
+    createdAt: "2026-01-01T00:00:00Z",
+    nodeId: "",
+    lineId: null as string | null,
+    phase: "line" as const,
+    lineIndex: 0,
+    speaker: "",
+    text: "",
+    section: "",
+    variables: {},
+    visitedNodes: [] as string[],
+    unlockedMaterials: [] as string[],
+    readMaterials: [] as string[],
+    notes: [],
+    playerNotes: "",
+    usedChoices: [] as string[],
+    entered: true,
+    completed: false,
+    completedEndings: [] as string[],
+    seenPresentations: [] as string[],
+    presentation: null,
+    audio: { volume: 1, muted: false },
+  };
+
+  const choiceNodeZh = base.nodes.find((n) => (n.choices?.length ?? 0) > 0)!;
+  const choiceNodeEn = en.nodes.find((n) => n.id === choiceNodeZh.id)!;
+  const choiceNodeJa = ja.nodes.find((n) => n.id === choiceNodeZh.id)!;
+
+  // JA -> EN -> ZH
+  const jaChoice = choiceNodeJa.choices![0];
+  const cpFromJa = {
+    ...cpStub,
+    nodeId: choiceNodeZh.id,
+    speaker: t("ja-JP", "history.choiceSpeaker"),
+    text: jaChoice.label,
+  };
+  const chJaToEn = resolveHistoryDisplay(cpFromJa, base, en, "en-US");
+  assert.equal(chJaToEn.speaker, "Choice");
+  assert.equal(chJaToEn.text, choiceNodeEn.choices![0].label);
+
+  const chJaToZh = resolveHistoryDisplay(cpFromJa, base, base, "zh-CN");
+  assert.equal(chJaToZh.speaker, "选择");
+  assert.equal(chJaToZh.text, choiceNodeZh.choices![0].label);
+
+  // EN -> JA
+  const chEnToJa = resolveHistoryDisplay(
+    {
+      ...cpStub,
+      nodeId: choiceNodeZh.id,
+      speaker: "Choice",
+      text: choiceNodeEn.choices![0].label,
+    },
+    base,
+    ja,
+    "ja-JP",
+  );
+  assert.equal(chEnToJa.speaker, "選択");
+  assert.equal(chEnToJa.text, jaChoice.label);
+
+  // Hotspot JA -> EN
+  const spotNodeZh = base.nodes.find((n) => (n.hotspots?.length ?? 0) > 0)!;
+  const spotNodeEn = en.nodes.find((n) => n.id === spotNodeZh.id)!;
+  const spotNodeJa = ja.nodes.find((n) => n.id === spotNodeZh.id)!;
+  const spJaToEn = resolveHistoryDisplay(
+    {
+      ...cpStub,
+      nodeId: spotNodeZh.id,
+      speaker: t("ja-JP", "history.hotspotSpeaker"),
+      text: spotNodeJa.hotspots![0].label,
+    },
+    base,
+    en,
+    "en-US",
+  );
+  assert.equal(spJaToEn.speaker, "Investigate");
+  assert.equal(spJaToEn.text, spotNodeEn.hotspots![0].label);
+
+  // Minigame JA -> EN -> ZH
+  const mgJa = ja.minigames![0];
+  const mgEn = en.minigames![0];
+  const mgZh = base.minigames![0];
+  const mgJaToEn = resolveHistoryDisplay(
+    { ...cpStub, nodeId: base.startNodeId, speaker: "ミニゲーム", text: `${mgJa.title} · 勝利` },
+    base,
+    en,
+    "en-US",
+  );
+  assert.equal(mgJaToEn.speaker, "Minigame");
+  assert.equal(mgJaToEn.text, `${mgEn.title} · Victory`);
+
+  const mgJaToZh = resolveHistoryDisplay(
+    { ...cpStub, nodeId: base.startNodeId, speaker: "ミニゲーム", text: `${mgJa.title} · 敗北` },
+    base,
+    base,
+    "zh-CN",
+  );
+  assert.equal(mgJaToZh.speaker, "小游戏");
+  assert.equal(mgJaToZh.text, `${mgZh.title} · 失利`);
+
+  // Timeout JA -> EN & EN -> JA
+  const toJaToEn = resolveHistoryDisplay(
+    { ...cpStub, nodeId: choiceNodeZh.id, speaker: "制限時間選択", text: "時間切れ" },
+    base,
+    en,
+    "en-US",
+  );
+  assert.equal(toJaToEn.speaker, "Timed Choice");
+  assert.equal(toJaToEn.text, "Timed out");
+
+  const toEnToJa = resolveHistoryDisplay(
+    { ...cpStub, nodeId: choiceNodeZh.id, speaker: "Timed Choice", text: "Timed out" },
+    base,
+    ja,
+    "ja-JP",
+  );
+  assert.equal(toEnToJa.speaker, "制限時間選択");
+  assert.equal(toEnToJa.text, "時間切れ");
+
+  // InsertPerformance cue JA -> EN
+  const insNodeZh = base.nodes.find((n) => (n.insertPerformance?.dialogueCues?.length ?? 0) > 0)!;
+  const insNodeEn = en.nodes.find((n) => n.id === insNodeZh.id)!;
+  const insNodeJa = ja.nodes.find((n) => n.id === insNodeZh.id)!;
+  const cueJa = insNodeJa.insertPerformance!.dialogueCues[0];
+  const cueEn = insNodeEn.insertPerformance!.dialogueCues[0];
+  const cueJaToEn = resolveHistoryDisplay(
+    {
+      ...cpStub,
+      nodeId: insNodeZh.id,
+      speaker: cueJa.speaker ?? insNodeJa.speaker ?? "",
+      text: cueJa.text,
+    },
+    base,
+    en,
+    "en-US",
+  );
+  assert.equal(cueJaToEn.speaker, cueEn.speaker);
+  assert.equal(cueJaToEn.text, cueEn.text);
+});
+
 

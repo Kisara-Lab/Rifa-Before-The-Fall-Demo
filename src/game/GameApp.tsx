@@ -1819,7 +1819,7 @@ export function GameSession({
               title={t(activeLocale, "title.language")}
               onClick={cycleLocale}
             >
-              {availableLocales.length === 2
+              {availableLocales.length <= 3
                 ? availableLocales.map((loc, idx) => (
                     <span key={loc.code}>
                       {idx > 0 && <span className="locale-sep">/</span>}

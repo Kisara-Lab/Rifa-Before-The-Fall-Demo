@@ -777,9 +777,395 @@ const enUS: EngineMessages = {
   "history.timeoutText": "Timed out",
 };
 
+const jaJP: EngineMessages = {
+  "ui.label.menu": "メニュー",
+  "ui.label.saves": "セーブ／ロード",
+  "ui.label.settings": "環境設定",
+  "ui.label.history": "バックログ",
+  "ui.label.chapters": "チャプター",
+  "ui.label.notes": "メモ",
+  "ui.label.music": "ミュージック",
+  "ui.label.gallery": "ギャラリー＆エンディング",
+  "ui.label.minigames": "ミニゲーム",
+  "ui.label.clue": "証拠品",
+  "ui.label.encyclopedia": "アーカイブ",
+  "ui.label.newspaper": "速報",
+  "ui.label.newGame": "はじめから",
+  "ui.label.continue": "つづきから",
+  "ui.label.load": "ロード",
+  "ui.label.about": "作品について",
+
+  "title.load": "ロード",
+  "title.settings": "環境設定",
+  "title.gallery": "ギャラリー",
+  "title.about": "作品について",
+  "title.enableMusic": "タイトルBGMをオン",
+  "title.musicDefault": "タイトルBGM",
+  "title.noteMusic": "クリックで開始 · BGMループ再生中",
+  "title.noteDefault": "準備ができたら、物語を始めましょう。",
+  "title.footerAria": "関連リンク",
+  "title.continueEmpty": "再開できるセーブデータがありません。「はじめから」または「ロード」を選択してください。",
+  "title.devPreview": "スタジオプレビュー",
+  "title.language": "言語",
+  "title.backdropAlt": "{{title}} タイトル背景",
+  "splash.aria": "Magickisa AVG エンジン起動中",
+  "splash.status": "シナリオシーンを読み込み中",
+
+  "player.loadingFailed": "シナリオデータの読み込みに失敗しました。",
+  "player.actionsAria": "ゲーム操作",
+  "player.auto": "オート",
+  "player.fast": "スキップ",
+  "player.history": "ログ",
+  "player.saves": "セーブ",
+  "player.menu": "メニュー",
+  "player.nowPlaying": "NOW PLAYING",
+  "player.tempSaveBadge": "一時プレイ · 自動保存なし",
+  "player.saveFailedBadge": "オートセーブ失敗",
+  "player.autoSaveBadge": "オートセーブ有効",
+  "player.tempWarning": "一時セッション：進行状況は自動保存されません。ページを閉じる前に書き出してください。",
+  "player.exportCurrentSave": "現在のセーブを書き出す",
+  "player.retrySave": "再保存",
+  "player.view": "確認",
+  "player.dismiss": "閉じる",
+  "player.audioNotice": "画面をクリックしてBGMを有効にしてください（無音でもプレイ可能です）。",
+  "player.resumeAudio": "音声と演出を再開",
+  "player.retryVoice": "ボイス再試行",
+  "player.skipVoice": "ボイススキップ",
+  "player.logicErrorHint": "分岐条件の評価に失敗しました。メニューからセーブデータを書き出すか別スロットを読み込んでください。",
+  "player.fastStopUnread": "未読テキストに到達したため、スキップを停止しました。",
+  "player.noticeLoaded": "セーブデータを読み込みました",
+  "player.noticeGallery": "ギャラリーに新規CGが追加されました",
+  "player.noticeMusic": "ミュージックに新規楽曲が追加されました",
+  "player.statusInput": "入力待ち",
+  "player.statusReading": "再生中",
+  "player.statusChoice": "選択肢を選んでください",
+  "player.statusEnding": "このルートは完結しました。",
+  "player.statusContinue": "クリックまたは Space キーで進む",
+  "player.statusBlocked": "進行可能なルートがありません。メモ・バックログを確認するかタイトルへ戻ってください。",
+  "player.revealText": "クリックで全文表示",
+  "player.prevLine": "‹ 前へ",
+  "player.prevLineTitle": "前の台詞",
+  "player.nextLine": "次へ ›",
+  "player.nextLineTitle": "次の台詞",
+  "player.notesPlaceholder": "推理メモを記入……",
+  "player.notesAria": "フリーメモ",
+  "player.newBadge": "NEW",
+  "player.qteAria": "制限時間カウントダウン",
+  "player.qteLabel": "制限時間 {{sec}}秒",
+  "player.close": "閉じる",
+  "player.closePanel": "閉じる ×",
+  "player.closePanelAria": "パネルを閉じる",
+  "player.confirmTitle": "確認",
+  "player.cancel": "キャンセル",
+  "player.confirm": "続行する",
+  "player.rollbackConfirm": "この時点へ巻き戻すと以降の履歴は削除されます。メモと収集要素は保持されますが、よろしいですか？",
+  "player.restartConfirm": "最初からやり直すと現在のオートセーブが置き換わります（復旧バックアップは保存、手動スロットは維持）。続行しますか？",
+  "player.explainExitError": "分岐の確認に失敗しました：{{err}}",
+  "player.loadingSave": "セーブデータを読み込み中……",
+  "player.prefReadError": "ブラウザ設定を読み込めなかったため、初期設定を使用します。",
+  "player.prefSaveError": "表示設定はこのセッションのみ有効です（ブラウザに保存されませんでした）。",
+  "player.newMaterialNotice": "新しい調査資料が追加されました",
+
+  "menu.unread": " · 未読",
+  "menu.exportSave": "現在の進行状況を書き出す",
+  "menu.fullscreen": "フルスクリーン",
+  "menu.fullscreenUnsupported": "お使いのブラウザではフルスクリーンAPIが利用できません。ブラウザメニューから切り替えてください。",
+  "menu.fullscreenFailed": "フルスクリーンに切り替えられませんでした。ブラウザメニューから調整してください。",
+  "menu.returnTitle": "タイトルへ戻る",
+  "menu.restart": "最初からやり直す",
+  "menu.releaseLock": "セーブ書き込み権限を解放",
+  "menu.releaseConfirm": "解放するとこのタブでの操作を終了し、別タブから最新進行を引き継げるようになります。続行しますか？",
+
+  "settings.language": "表示・シナリオ言語",
+  "settings.fontSize": "文字サイズ",
+  "settings.lineHeight": "行間",
+  "settings.opacity": "メッセージウィンドウ不透明度",
+  "settings.characterDelay": "文字表示速度（ms／0で瞬間表示）",
+  "settings.autoDelay": "オート待機時間（秒）",
+  "settings.bgmVolume": "BGM音量",
+  "settings.voiceVolume": "ボイス音量",
+  "settings.soundVolume": "効果音音量",
+  "settings.wheel": "マウスホイールで文字送り／上スクロールで履歴表示",
+  "settings.musicLabel": "再生中のBGM曲名を表示",
+  "settings.reduceMotion": "演出効果を抑える（点滅・トランジションを無効化）",
+  "settings.shortcutsHint": "Space／右矢印キーで次へ、左矢印キーで前へ。文字送り中に押すと全文表示します。オート・スキップはパネル表示またはタブ切替時に停止します。",
+  "settings.masterVolume": "マスター音量",
+  "settings.unmute": "ミュート解除",
+  "settings.mute": "ミュート",
+
+  "history.search": "履歴を検索",
+  "history.rewindHere": "ここへ戻る",
+  "history.rewindConfirm": "この台詞へ巻き戻すと以降の履歴は削除されます。メモと収集要素は保持されますが、よろしいですか？",
+  "history.empty": "該当する履歴がありません。",
+  "history.choiceSpeaker": "選択",
+  "history.hotspotSpeaker": "調査",
+
+  "chapters.flowchartView": "フローチャート",
+  "chapters.listView": "リスト検索",
+  "chapters.jumpConfirm": "指定チャプターへ移動し、オートセーブを更新します。続行しますか？",
+  "chapters.searchAria": "チャプター検索",
+  "chapters.searchPlaceholder": "既読シーンを検索",
+
+  "flowchart.summary": "探索済み：{{explored}} / {{total}} · エンディング：{{endings}} / {{totalEndings}} · 既読ノードをクリックして移動",
+  "flowchart.defaultChapter": "メインルート",
+  "flowchart.lockedTitle": "???（未探索）",
+  "flowchart.current": "現在地",
+  "flowchart.endingTag": "END: {{ending}}",
+  "flowchart.endingLocked": "未回収エンディング",
+  "flowchart.branches": "分岐：{{edges}}",
+
+  "notes.freeLabel": "{{label}}（フリーメモ）",
+  "notes.freeAria": "自由記入メモ",
+  "notes.storyNotesTitle": "ストーリーメモ",
+
+  "synthesis.title": "手がかり統合",
+  "synthesis.hint": "解放済みの証拠品・手がかりを2つ選んで推理を統合（{{picked}}/2）：",
+  "synthesis.button": "推理を統合する",
+  "synthesis.missingIngredients": "選択した証拠品がまだ揃っていません。",
+  "synthesis.noRecipe": "この2つの証拠品の組み合わせでは新たな推理は導けません。",
+  "synthesis.alreadyUnlocked": "この統合推理はすでに解禁されています。",
+  "synthesis.ok": "推理を統合しました：{{title}}",
+
+  "materials.search": "資料を検索",
+  "materials.empty": "解放済みの資料はまだありません。捜査を進めてから再度確認してください。",
+  "materials.read": "· 既読",
+  "materials.unread": "· 未読",
+  "materials.noMatch": "一致する資料が見つかりません。",
+  "materials.clear": "検索をクリア",
+  "materials.bodyAria": "資料本文",
+  "materials.selectPrompt": "左のリストから資料を選んで閲覧してください。リストを開くだけでは既読になりません。",
+
+  "gallery.summary": "収集済み {{unlocked}} / {{total}} 枚。コレクションは周回をまたいで保持され、シナリオ変数には影響しません。",
+  "gallery.locked": "未開放",
+  "gallery.empty": "ギャラリー項目が設定されていません。",
+  "gallery.imageError": "画像の読み込みに失敗しました。",
+  "gallery.retryImage": "画像を再読み込み",
+  "gallery.endingsTitle": "回収済みエンディング",
+  "gallery.endingsEmpty": "まだエンディングに到達していません。",
+  "gallery.exportCollections": "収集記録を書き出す",
+  "gallery.recoveryHint": "再読み込みで一時的な読込エラーを復旧できます。保存データが破損している場合は先に生データを書き出してから再構築してください。",
+  "gallery.reload": "収集記録を再読み込み",
+  "gallery.exportRaw": "元の収集データを書き出す",
+  "gallery.rebuild": "バックアップして再構築",
+  "gallery.rebuildConfirm": "元のデータをバックアップした上で今回の収集状態から再構築しますか？破損した旧記録は自動復元できません。",
+  "gallery.retrySave": "収集データの再保存",
+
+  "music.summary": "開放済み {{unlocked}} / {{total}} 曲。獲得した楽曲は周回後も保持されます（パネルを閉じると本編BGMへ復帰します）。",
+  "music.empty": "ミュージック項目が設定されていません。",
+
+  "minigames.start": "プレイする",
+  "minigames.locked": "未解放",
+  "minigames.empty": "プレイ可能なミニゲームがありません。",
+
+  "saves.tempBanner": "一時メモリスロットを使用中です。ページを更新すると消えるため、必要に応じて書き出してください。",
+  "saves.localBanner": "セーブデータはこのブラウザ内に保存され、外部サーバーには送信されません。",
+  "saves.intro": "オートセーブ1枠と手動スロット12枠を別々に保存します。手動スロットを読み込んで進めるとオートセーブ側のみ更新されます。",
+  "saves.noProgress": "保存できる進行状況がありません。正常なスロットから読み込むか、書き出しファイルを読み込んでください。",
+  "saves.opFailed": "操作を完了できませんでした：{{err}}元データと現在位置は保持されています。",
+  "saves.importLabel": "セーブを読み込む（JSON）",
+  "saves.importError": "インポートに失敗しました：{{err}}",
+  "saves.exportCurrent": "現在の進行状況を書き出す",
+  "saves.noRecovery": "復旧用バックアップなし",
+  "saves.recoverAutoConfirm": "直前に上書きされたオートセーブを復元しますか？（現在のオートセーブもバックアップされます）",
+  "saves.recoverAutoBtn": "直前のオートセーブを復元",
+  "saves.pendingImport": "読込待機中：{{summary}}",
+  "saves.pendingImportHint": "下の対象スロットを選択して確認後に書き込みます。",
+  "saves.cancelImport": "インポートを中止",
+  "saves.autoSlot": "オートセーブ",
+  "saves.manualSlot": "手動スロット {{index}}",
+  "saves.corrupt": "データが破損しているか互換性がありません",
+  "saves.emptySlot": "空きスロット",
+  "saves.importConfirmAuto": "読み込んだデータをオートスロット{{overwrite}}へ書き込み、その時点から再開しますか？",
+  "saves.importConfirmManual": "読み込んだデータを手動スロット{{overwrite}}へ書き込みますか？（現在の進行状況は維持）",
+  "saves.overwritePhrase": "（既存データを上書き）",
+  "saves.imported": "セーブデータを読み込みました",
+  "saves.importHere": "ここへ読み込む",
+  "saves.saveHere": "ここへセーブ",
+  "saves.manualSaved": "手動セーブを保存しました",
+  "saves.overwriteManualConfirm": "この手動スロットを上書きしますか？元のデータは復旧用バックアップに退避されます。",
+  "saves.loadBtn": "ロード",
+  "saves.loadConfirm": "このデータをロードすると現在のオートセーブが置き換わります（復旧バックアップは保存）。よろしいですか？",
+  "saves.exportBtn": "書き出し",
+  "saves.deleteBtn": "削除",
+  "saves.deleteConfirm": "この手動セーブを削除しますか？元データは復旧用バックアップに退避されます。",
+  "saves.deleted": "手動セーブを削除しました",
+  "saves.recoveryLabel": "直近バックアップ：",
+  "saves.recoveryUnreadable": "読み取れませんでした。生データ書き出しをご利用ください。",
+  "saves.restoreBackupConfirm": "このスロットで直前に上書き・削除されたデータを復元しますか？",
+  "saves.backupRestored": "バックアップから復元しました",
+  "saves.restoreBackupBtn": "バックアップを復元",
+  "saves.exportBackupBtn": "バックアップを書き出す",
+  "saves.summaryEnding": "エンディング",
+  "saves.summaryNodeEnd": "シーン末尾",
+
+  "recovery.title": "セーブデータの復旧",
+  "recovery.desc": "元のオートセーブは保護されています。別スロットの読み込み、生データの書き出し、または一時セッションで続行できます。",
+  "recovery.openTemp": "一時セッションで開く（自動保存なし）",
+  "recovery.exportDamaged": "元のオートセーブを書き出す",
+  "recovery.freshConfirm": "元のオートセーブをバックアップして新規セーブを作成しますか？（バックアップ失敗時は上書きしません）",
+  "recovery.freshBtn": "元データをバックアップして新規作成",
+  "recovery.failed": "復旧に失敗しました（元データは保護されています）：{{err}}",
+
+  "gate.unsupportedTitle": "自動保存を利用できない環境です",
+  "gate.busyTitle": "別タブがセーブ書き込み権を保持しています",
+  "gate.unsupportedDesc": "Web Locks 対応ブラウザかつ HTTPS またはローカル環境でのプレイを推奨します。このまま一時セッションでも遊べます。",
+  "gate.busyDesc": "データ競合を防ぐため、1作品につき1タブのみ保存権限を持てます。元タブを閉じるかメニューから権限を解放し、「再取得」を押してください。",
+  "gate.claimBtn": "権限を再取得",
+  "gate.tempBtn": "一時プレイ（自動保存なし）",
+
+  "viewport.sceneAlt": "シーン背景",
+  "viewport.questionImageAlt": "問題画像",
+  "viewport.terminalAria": "演出保持画面",
+  "viewport.defaultSpeaker": "ナレーション",
+  "viewport.feedbackCorrect": "正解！",
+  "viewport.feedbackWrong": "不正解",
+  "viewport.feedbackHint": "ヒント",
+  "viewport.retryChoice": "もう一度選ぶ",
+  "viewport.continueChoice": "次へ進む",
+  "viewport.noChoices": "選択可能な分岐がありません。資料を確認するかメニューから戻る・移動してください。",
+  "viewport.evalDefault": "判定結果",
+  "viewport.scoreUnit": " 点",
+  "viewport.evalNextHint": "クリックまたは Space キーで次へ進みます",
+  "viewport.nodeEndDefault": "このシーンはここまで。",
+  "viewport.continuePrompt": "クリックまたは Space キーで進む",
+  "viewport.endingPrompt": "フローチャートで他ルートへ戻ったり、ギャラリーやタイトルへ移動できます。",
+  "viewport.openFlowchart": "フローチャートで分岐をやり直す",
+  "viewport.openGallery": "ギャラリー＆エンディング",
+  "viewport.returnTitle": "タイトルへ戻る",
+
+  "presentation.dedicationAria": "オープニングメッセージ",
+  "presentation.clickToContinue": "クリックして次へ",
+  "presentation.skipOp": "OPをスキップ",
+  "presentation.skipEd": "EDをスキップ",
+  "presentation.audioError": "演出オーディオの読み込みまたは再生がブロックされました。タイムラインを一時停止しています。",
+  "presentation.retryAudio": "音声を再試行",
+  "presentation.pause": "一時停止",
+  "presentation.resume": "再開",
+  "presentation.continueDedication": "続ける",
+
+  "insert.altitudeTelemetry": "塔高 {{rel}}M | 絶対高度 {{abs}}M",
+  "insert.liveSync": "LIVE SYNC",
+  "insert.markersAria": "演出チャプターマーカー",
+  "insert.sliderAria": "演出シークバー",
+  "insert.pause": "一時停止",
+  "insert.resume": "再開",
+  "insert.skip": "演出をスキップ",
+
+  "stem.hudAria": "デュアルステムミックス状態",
+  "stem.lyricsAria": "同期歌詞",
+  "stem.vocalActive": "VOCAL MIX · 100%",
+  "stem.instrumental": "INSTRUMENTAL",
+  "stem.dualStemTag": "DUAL STEM SYNC",
+  "stem.lyricsTag": "LYRICS",
+
+  "heru.visionOn": "H.E.R.U. ヴィジョン · ON",
+  "heru.visionOff": "H.E.R.U. ヴィジョンを起動",
+  "heru.hudAria": "H.E.R.U. 心層アルゴリズム波形モニター",
+  "heru.rationality": "理性値",
+  "heru.noise": "ノイズ",
+  "heru.entropy": "エントロピー",
+  "heru.consoleAria": "H.E.R.U. 復号コンソール",
+  "heru.tunerLabel": "周波数チューナー",
+  "heru.resonanceTitle": "信号同調率",
+  "heru.lockedStatus": "✓ 同期完了 · 心層ログをデコード",
+  "heru.errorIntercept": "ERROR: {{keyword}} · クリックで捕捉",
+  "heru.presentModalAria": "証拠品を突きつける",
+  "heru.anomalyHeader": "異常タグ捕捉：{{keyword}}",
+  "heru.backToMonitor": "スキャンに戻る",
+  "heru.presentPrompt": "証言の矛盾を突きつける証拠品を選んでください：",
+  "heru.noEvidence": "提示できる証拠品・手がかりをまだ所持していません。",
+  "heru.wrongEvidence": "その証拠では矛盾を突けません！ 証拠品やメモを見直してみてください。",
+  "heru.breakFlash": "深層ロジック異常を捕捉",
+  "heru.errorBadge": "異常スパイク検知",
+
+  "hotspot.aria": "調査ポイント",
+  "hotspot.visited": "✓ 調査済み",
+
+  "choice.onceUsed": "選択済み（この周回のみ）",
+  "choice.targetLocked": "現在は進入不可",
+  "choice.conditionFailed": "選択条件を満たしていません",
+  "choice.evalError": "分岐評価エラー",
+
+  "minigame.exit": "ミニゲームを終了",
+  "minigame.notFound": "未登録のミニゲームコンポーネントです：{{id}}",
+  "minigame.unspecified": "未指定",
+  "minigame.invalidUrl": "無効または安全でないミニゲームURL：{{url}}",
+  "minigame.unfilled": "未入力",
+  "minigame.back": "戻る",
+
+  "shooter.target": "目標 {{score}} 点",
+  "shooter.aceBuff": "最強のサボり王バフ有効",
+  "shooter.score": "SCORE：{{score}}",
+  "shooter.lives": "残機：{{lives}}",
+  "shooter.timeLeft": "残り：{{sec}}秒",
+  "shooter.win": "突破成功！",
+  "shooter.end": "終了",
+  "shooter.finalScore": "最終スコア：{{score}} 点",
+  "shooter.aceUnlocked": "「最強のサボり王」バフ解放！",
+  "shooter.finish": "リザルトへ進む",
+  "shooter.hint": "矢印キー／WASD またはドラッグ操作で自機を移動（オートショット）",
+
+  "rps.round": "第 {{round}} 戦",
+  "rps.restricted": "限定カードじゃんけん",
+  "rps.classic": "クラシックじゃんけん",
+  "rps.score": "SCORE {{score}}",
+  "rps.you": "あなた",
+  "rps.hintPrefix": "読心予測：{{name}}の次の手は高確率で",
+  "rps.roundLog": "第 {{round}} 戦：あなた【{{player}}】 vs {{name}}【{{opponent}}】 →",
+  "rps.win": "勝",
+  "rps.lose": "敗",
+  "rps.draw": "あいこ",
+  "rps.doubleTag": "（ダブル ×2）",
+  "rps.resultWin": "勝負に勝利！",
+  "rps.resultLose": "勝負に敗北",
+  "rps.finalSummary": "最終スコア：{{score}} · 残ライフ {{playerHp}} vs {{opponentHp}}",
+  "rps.finish": "結果を確認して進む",
+  "rps.doubleToggle": "ダブルダウン宣言（勝敗±2ライフ・獲得スコア2倍）",
+  "rps.cardsLeft": "残り {{count}} 枚",
+  "rps.rock": "グー",
+  "rps.paper": "パー",
+  "rps.scissors": "チョキ",
+  "rps.defaultOpponent": "対戦相手",
+  "rps.defaultTellRock": "「堅実に行くさ。握った拳は揺るがない」",
+  "rps.defaultTellPaper": "「ふっ、今度はお前の攻撃をこの掌で受け止めてみせよう」",
+  "rps.defaultTellScissors": "「隙は見抜いた。このループを一刀両断だ」",
+
+  "player.persistenceError": "保存に失敗しました：{{err}} 現在のデータを書き出してバックアップした後、原因を解消して再試行してください。",
+  "voice.loadError": "ボイスの読み込みまたは再生に失敗しました。再試行またはスキップできます。",
+  "voice.blockedError": "ブラウザによりボイス再生がブロックされました。「ボイス再試行」または「ボイススキップ」を押してください。",
+  "presentation.openingAria": "オープニング",
+  "presentation.endingAria": "エンディング",
+  "presentation.endingBackdropAlt": "エンディング背景",
+  "sequence.mediaBlocked": "メディアの再生がブロックされました。再試行またはスキップしてください。",
+  "sequence.mediaError": "メディアを読み込めないか、非対応のコーデックです。",
+  "sequence.stageAria": "演出ステージ",
+  "sequence.backdropAlt": "シーン背景",
+  "sequence.backdropError": "シーン背景の読み込みに失敗しました。",
+  "sequence.imageError": "画像の読み込みに失敗しました：{{asset}}",
+  "sequence.resume": "演出を再開",
+  "sequence.skip": "演出をスキップ",
+  "sequence.retryMedia": "メディア再試行",
+  "graph.next": "次へ",
+  "graph.route": "条件分岐",
+  "graph.minigameWin": "ミニゲーム勝利",
+  "graph.minigameLose": "ミニゲーム敗北",
+  "graph.heruBreak": "HERU看破({{keyword}})",
+  "graph.heruWrong": "HERU誤指摘",
+  "graph.heruTimeout": "HERU時間切れ",
+  "graph.choiceTimeout": "選択時間切れ",
+  "graph.hotspot": "調査:{{label}}",
+  "history.minigameSpeaker": "ミニゲーム",
+  "history.outcomeWin": "勝利",
+  "history.outcomeLose": "敗北",
+  "history.outcomeQuit": "中断",
+  "history.timeoutSpeaker": "制限時間選択",
+  "history.timeoutText": "時間切れ",
+};
+
 const registry = new Map<string, Partial<EngineMessages>>([
   ["zh-CN", zhCN],
   ["en-US", enUS],
+  ["ja-JP", jaJP],
 ]);
 
 export function registerEngineMessages(
@@ -1179,6 +1565,17 @@ export function resolveHistoryDisplay(
     candidate !== undefined &&
     (formatStoryText(candidate, entry.variables) === value ||
       candidate === value);
+  const matchesRegisteredKey = (
+    value: string | undefined,
+    key: EngineMessageKey,
+  ): boolean => {
+    if (!value) return false;
+    if (value === t(locale, key)) return true;
+    for (const msgs of registry.values()) {
+      if (msgs[key] === value) return true;
+    }
+    return false;
+  };
 
   if (entry.lineId && locNode) {
     const locLine = locNode.lines.find((l) => l.id === entry.lineId);
@@ -1192,12 +1589,7 @@ export function resolveHistoryDisplay(
     }
   }
 
-  if (
-    entry.text &&
-    (entry.speaker === "选择" ||
-      entry.speaker === "Choice" ||
-      entry.speaker === t(locale, "history.choiceSpeaker"))
-  ) {
+  if (entry.text && matchesRegisteredKey(entry.speaker, "history.choiceSpeaker")) {
     let choiceIdx = (baseNode?.choices ?? []).findIndex(
       (c, i) =>
         matchesEntry(c.label) ||
@@ -1220,9 +1612,7 @@ export function resolveHistoryDisplay(
 
   if (
     entry.text &&
-    (entry.speaker === "调查" ||
-      entry.speaker === "Investigate" ||
-      entry.speaker === t(locale, "history.hotspotSpeaker"))
+    matchesRegisteredKey(entry.speaker, "history.hotspotSpeaker")
   ) {
     let spotIdx = (baseNode?.hotspots ?? []).findIndex(
       (h, i) =>
@@ -1247,11 +1637,7 @@ export function resolveHistoryDisplay(
     }
   }
 
-  if (
-    entry.speaker === "小游戏" ||
-    entry.speaker === "Minigame" ||
-    entry.speaker === t(locale, "history.minigameSpeaker")
-  ) {
+  if (matchesRegisteredKey(entry.speaker, "history.minigameSpeaker")) {
     const rawText = entry.text ?? "";
     const sep = rawText.lastIndexOf(" · ");
     const recordedTitle = sep >= 0 ? rawText.slice(0, sep) : rawText;
@@ -1282,23 +1668,17 @@ export function resolveHistoryDisplay(
     let locOutcome = rawOutcome;
     if (
       rawOutcome === "win" ||
-      rawOutcome === "胜利" ||
-      rawOutcome === "Victory" ||
-      rawOutcome === t(locale, "history.outcomeWin")
+      matchesRegisteredKey(rawOutcome, "history.outcomeWin")
     ) {
       locOutcome = t(locale, "history.outcomeWin");
     } else if (
       rawOutcome === "lose" ||
-      rawOutcome === "失利" ||
-      rawOutcome === "Defeat" ||
-      rawOutcome === t(locale, "history.outcomeLose")
+      matchesRegisteredKey(rawOutcome, "history.outcomeLose")
     ) {
       locOutcome = t(locale, "history.outcomeLose");
     } else if (
       rawOutcome === "quit" ||
-      rawOutcome === "退出" ||
-      rawOutcome === "Quit" ||
-      rawOutcome === t(locale, "history.outcomeQuit")
+      matchesRegisteredKey(rawOutcome, "history.outcomeQuit")
     ) {
       locOutcome = t(locale, "history.outcomeQuit");
     }
@@ -1311,16 +1691,9 @@ export function resolveHistoryDisplay(
     };
   }
 
-  if (
-    entry.speaker === "限时抉择" ||
-    entry.speaker === "Timed Choice" ||
-    entry.speaker === t(locale, "history.timeoutSpeaker")
-  ) {
+  if (matchesRegisteredKey(entry.speaker, "history.timeoutSpeaker")) {
     const isDefaultTimeout =
-      !entry.text ||
-      entry.text === "超时未作答" ||
-      entry.text === "Timed out" ||
-      entry.text === t(locale, "history.timeoutText");
+      !entry.text || matchesRegisteredKey(entry.text, "history.timeoutText");
     return {
       speaker: t(locale, "history.timeoutSpeaker"),
       text: isDefaultTimeout
