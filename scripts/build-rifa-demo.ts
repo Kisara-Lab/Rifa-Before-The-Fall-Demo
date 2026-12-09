@@ -223,6 +223,7 @@ const project: StoryProject = {
         IMG("bg_elevator_glass.jpg"),
         IMG("ed_frame_3_open_hand.jpg"),
         IMG("cg_true_end.jpg"),
+        IMG("ed_frame_4_group.svg"),
       ],
       creditsMode: "crawl",
       creditsDuration: 158,
@@ -331,6 +332,7 @@ const project: StoryProject = {
     { id: "gal-ed-tea", title: "ED · 78.5°C 的红茶与晨光", asset: IMG("ed_frame_1_tea.jpg"), unlock: { type: "visited", nodeId: "end-true" } },
     { id: "gal-ed-clouds", title: "ED · 黎明云海与天空城", asset: IMG("ed_frame_2_clouds.jpg"), unlock: { type: "visited", nodeId: "end-true" } },
     { id: "gal-ed-hand", title: "ED · 张开的手掌", asset: IMG("ed_frame_3_open_hand.jpg"), unlock: { type: "visited", nodeId: "end-true" } },
+    { id: "gal-ed-group", title: "ED · 管理塔前的黎明合影", asset: IMG("ed_frame_4_group.svg"), unlock: { type: "visited", nodeId: "end-true" } },
     { id: "gal-op-arcade", title: "OP · 星际卫士与RPD日常", asset: IMG("op_frame_1_arcade.jpg"), unlock: { type: "visited", nodeId: "prologue-office" } },
     { id: "gal-op-alert", title: "OP · 七日坠落红警", asset: IMG("op_frame_4_alert.jpg"), unlock: { type: "visited", nodeId: "prologue-office" } },
     { id: "gal-op-heru", title: "OP · H.E.R.U. 信号解包", asset: IMG("op_frame_2_heru.jpg"), unlock: { type: "visited", nodeId: "prologue-briefing" } },
@@ -932,6 +934,7 @@ const project: StoryProject = {
           characterId: "roy",
           expression: "serious",
           se: "stinger_a_break",
+          image: IMG("sketch_engine_root0.svg"),
           characterLayers: [
             { characterId: "roy", position: "left", expression: "serious" },
             { characterId: "anvil", position: "right", expression: "shocked" },
@@ -1075,6 +1078,7 @@ const project: StoryProject = {
           speaker: "罗伊",
           characterId: "roy",
           expression: "warm",
+          image: IMG("sketch_mansion_overflow.svg"),
           characterLayers: [
             { characterId: "roy", position: "left", expression: "warm" },
             { characterId: "victor", position: "right", expression: "default" },
@@ -1125,6 +1129,7 @@ const project: StoryProject = {
           speaker: "米娅",
           characterId: "mia",
           expression: "serious",
+          image: IMG("sketch_deduction_board.svg"),
           characterLayers: [
             { characterId: "roy", position: "left", expression: "serious" },
             { characterId: "mia", position: "right", expression: "serious" },

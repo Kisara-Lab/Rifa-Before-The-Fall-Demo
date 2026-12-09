@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1376 768" width="1376" height="768">
+  
+  <defs>
+    <!-- Hand-drawn ink wobble filter -->
+    <filter id="ink-wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="ink-wobble-subtle" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Paper grain -->
+    <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="3" result="grain"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.1
+        0 0 0 0 0.09
+        0 0 0 0 0.08
+        0 0 0 0.055 0" in="grain" result="softGrain"/>
+      <feComposite in="softGrain" in2="SourceGraphic" operator="over"/>
+    </filter>
+    <!-- Cyan & Red neon glow -->
+    <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-red" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Manga halftone screentone patterns -->
+    <pattern id="halftone-light" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.4" fill="#181a1f" opacity="0.22"/>
+    </pattern>
+    <pattern id="halftone-med" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.0" fill="#181a1f" opacity="0.38"/>
+    </pattern>
+    <pattern id="halftone-dark" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2.1" fill="#181a1f" opacity="0.68"/>
+    </pattern>
+    <!-- Cross-hatching patterns -->
+    <pattern id="hatch-45" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#181a1f" stroke-width="1.3" opacity="0.45"/>
+    </pattern>
+    <pattern id="hatch-cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#181a1f" stroke-width="1.2" opacity="0.45"/>
+      <line x1="0" y1="0" x2="8" y2="0" stroke="#181a1f" stroke-width="1.2" opacity="0.35"/>
+    </pattern>
+    <!-- CRT Scanlines & Phosphor Glitch -->
+    <pattern id="crt-scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" opacity="0"/>
+      <rect y="2" width="4" height="2" fill="#090c10" opacity="0.16"/>
+    </pattern>
+    <pattern id="crt-aperture" width="6" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2" height="4" fill="#00e5ff" opacity="0.03"/>
+      <rect x="2" y="0" width="2" height="4" fill="#ff2a4b" opacity="0.025"/>
+      <rect x="4" y="0" width="2" height="4" fill="#ffffff" opacity="0.02"/>
+    </pattern>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="88%" stop-color="#0a0e14" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#05070a" stop-opacity="0.58"/>
+    </radialGradient>
+  </defs>
+
+  <clipPath id="panel-left"><polygon points="28,28 890,28 805,740 28,740"/></clipPath>
+  <clipPath id="panel-right"><polygon points="914,28 1348,28 1348,740 829,740"/></clipPath>
+
+  <!-- Paper base -->
+  <rect width="1376" height="768" fill="#f5f1e6"/>
+
+  <!-- Left panel: Anti-gravity core gears & Root-0 breach -->
+  <g clip-path="url(#panel-left)">
+    <rect x="28" y="28" width="870" height="712" fill="#f8f5ec"/>
+    <rect x="28" y="28" width="870" height="712" fill="url(#halftone-light)"/>
+    <!-- Radial manga speed lines -->
+    <g filter="url(#ink-wobble-subtle)"><line x1="669.8" y1="403.6" x2="1249.5" y2="424.5" stroke="#14161a" stroke-width="1.2" opacity="0.25"/>
+    <line x1="695.6" y1="437.7" x2="1280.1" y2="531.5" stroke="#14161a" stroke-width="2.0" opacity="0.39"/>
+    <line x1="668.2" y1="442.9" x2="1235.9" y2="557.1" stroke="#14161a" stroke-width="2.8" opacity="0.53"/>
+    <line x1="688.0" y1="481.0" x2="1248.7" y2="667.9" stroke="#14161a" stroke-width="1.2" opacity="0.67"/>
+    <line x1="660.1" y1="481.9" x2="1200.9" y2="686.1" stroke="#14161a" stroke-width="2.0" opacity="0.25"/>
+    <line x1="673.4" y1="523.0" x2="1195.5" y2="797.8" stroke="#14161a" stroke-width="2.8" opacity="0.39"/>
+    <line x1="645.6" y1="519.5" x2="1145.3" y2="808.0" stroke="#14161a" stroke-width="1.2" opacity="0.53"/>
+    <line x1="651.8" y1="562.5" x2="1121.8" y2="917.5" stroke="#14161a" stroke-width="2.0" opacity="0.67"/>
+    <line x1="610.9" y1="570.4" x2="1024.4" y2="971.5" stroke="#14161a" stroke-width="2.8" opacity="0.25"/>
+    <line x1="623.9" y1="598.4" x2="1029.6" y2="1024.0" stroke="#14161a" stroke-width="1.2" opacity="0.39"/>
+    <line x1="581.9" y1="599.8" x2="924.4" y2="1061.7" stroke="#14161a" stroke-width="2.0" opacity="0.53"/>
+    <line x1="590.1" y1="629.6" x2="921.0" y2="1114.4" stroke="#14161a" stroke-width="2.8" opacity="0.67"/>
+    <line x1="548.1" y1="624.4" x2="810.9" y2="1134.7" stroke="#14161a" stroke-width="1.2" opacity="0.25"/>
+    <line x1="551.3" y1="655.1" x2="798.9" y2="1186.2" stroke="#14161a" stroke-width="2.0" opacity="0.39"/>
+    <line x1="510.4" y1="643.3" x2="686.9" y2="1188.5" stroke="#14161a" stroke-width="2.8" opacity="0.53"/>
+    <line x1="484.7" y1="679.8" x2="595.1" y2="1254.3" stroke="#14161a" stroke-width="1.2" opacity="0.67"/>
+    <line x1="469.6" y1="656.0" x2="555.4" y2="1221.5" stroke="#14161a" stroke-width="2.0" opacity="0.25"/>
+    <line x1="438.0" y1="687.9" x2="453.9" y2="1271.7" stroke="#14161a" stroke-width="2.8" opacity="0.39"/>
+    <line x1="426.8" y1="662.0" x2="419.9" y2="1232.9" stroke="#14161a" stroke-width="1.2" opacity="0.53"/>
+    <line x1="397.5" y1="633.8" x2="311.5" y2="1266.0" stroke="#14161a" stroke-width="2.0" opacity="0.67"/>
+    <line x1="383.1" y1="660.9" x2="284.1" y2="1222.2" stroke="#14161a" stroke-width="2.8" opacity="0.25"/>
+    <line x1="358.4" y1="628.3" x2="171.5" y2="1237.2" stroke="#14161a" stroke-width="1.2" opacity="0.39"/>
+    <line x1="318.4" y1="644.2" x2="85.8" y2="1163.5" stroke="#14161a" stroke-width="2.0" opacity="0.53"/>
+    <line x1="320.3" y1="616.3" x2="37.7" y2="1186.1" stroke="#14161a" stroke-width="2.8" opacity="0.67"/>
+    <line x1="277.9" y1="625.3" x2="-35.1" y2="1099.3" stroke="#14161a" stroke-width="1.2" opacity="0.25"/>
+    <line x1="284.2" y1="598.1" x2="-86.3" y2="1113.8" stroke="#14161a" stroke-width="2.0" opacity="0.39"/>
+    <line x1="240.6" y1="599.9" x2="-144.3" y2="1016.2" stroke="#14161a" stroke-width="2.8" opacity="0.53"/>
+    <line x1="251.1" y1="573.9" x2="-197.2" y2="1022.2" stroke="#14161a" stroke-width="1.2" opacity="0.67"/>
+    <line x1="207.6" y1="568.4" x2="-238.8" y2="916.3" stroke="#14161a" stroke-width="2.0" opacity="0.25"/>
+    <line x1="210.3" y1="526.4" x2="-333.0" y2="851.2" stroke="#14161a" stroke-width="2.8" opacity="0.39"/>
+    <line x1="179.8" y1="531.5" x2="-316.1" y2="802.2" stroke="#14161a" stroke-width="1.2" opacity="0.53"/>
+    <line x1="189.1" y1="490.2" x2="-398.6" y2="722.5" stroke="#14161a" stroke-width="2.0" opacity="0.67"/>
+    <line x1="158.2" y1="490.2" x2="-374.1" y2="676.8" stroke="#14161a" stroke-width="2.8" opacity="0.25"/>
+    <line x1="174.0" y1="450.6" x2="-442.7" y2="584.5" stroke="#14161a" stroke-width="1.2" opacity="0.39"/>
+    <line x1="143.4" y1="445.5" x2="-411.0" y2="543.3" stroke="#14161a" stroke-width="2.0" opacity="0.53"/>
+    <line x1="165.3" y1="408.6" x2="-463.8" y2="440.9" stroke="#14161a" stroke-width="2.8" opacity="0.67"/>
+    <line x1="136.8" y1="373.9" x2="-423.8" y2="333.4" stroke="#14161a" stroke-width="1.2" opacity="0.25"/>
+    <line x1="163.7" y1="365.2" x2="-461.5" y2="295.4" stroke="#14161a" stroke-width="2.0" opacity="0.39"/>
+    <line x1="194.6" y1="338.8" x2="-404.5" y2="195.6" stroke="#14161a" stroke-width="2.8" opacity="0.53"/>
+    <line x1="169.1" y1="321.7" x2="-435.5" y2="151.9" stroke="#14161a" stroke-width="1.2" opacity="0.67"/>
+    <line x1="204.1" y1="300.3" x2="-363.1" y2="62.4" stroke="#14161a" stroke-width="2.0" opacity="0.25"/>
+    <line x1="181.7" y1="279.2" x2="-314.1" y2="48.0" stroke="#14161a" stroke-width="2.8" opacity="0.39"/>
+    <line x1="219.8" y1="263.4" x2="-300.5" y2="-62.6" stroke="#14161a" stroke-width="1.2" opacity="0.53"/>
+    <line x1="215.1" y1="220.2" x2="-208.5" y2="-124.3" stroke="#14161a" stroke-width="2.0" opacity="0.67"/>
+    <line x1="241.6" y1="229.1" x2="-218.3" y2="-176.1" stroke="#14161a" stroke-width="2.8" opacity="0.25"/>
+    <line x1="244.2" y1="185.5" x2="-117.3" y2="-222.3" stroke="#14161a" stroke-width="1.2" opacity="0.39"/>
+    <line x1="269.1" y1="198.5" x2="-118.7" y2="-275.0" stroke="#14161a" stroke-width="2.0" opacity="0.53"/>
+    <line x1="279.0" y1="155.7" x2="-11.3" y2="-304.4" stroke="#14161a" stroke-width="2.8" opacity="0.67"/>
+    <line x1="301.5" y1="172.4" x2="-4.0" y2="-356.7" stroke="#14161a" stroke-width="1.2" opacity="0.25"/>
+    <line x1="318.5" y1="131.6" x2="106.9" y2="-368.5" stroke="#14161a" stroke-width="2.0" opacity="0.39"/>
+    <line x1="358.9" y1="144.9" x2="192.0" y2="-441.8" stroke="#14161a" stroke-width="2.8" opacity="0.53"/>
+    <line x1="361.9" y1="114.1" x2="234.2" y2="-412.6" stroke="#14161a" stroke-width="1.2" opacity="0.67"/>
+    <line x1="399.9" y1="133.7" x2="330.3" y2="-471.3" stroke="#14161a" stroke-width="2.0" opacity="0.25"/>
+    <line x1="408.0" y1="103.8" x2="367.4" y2="-435.6" stroke="#14161a" stroke-width="2.8" opacity="0.39"/>
+    <line x1="442.8" y1="129.3" x2="471.9" y2="-478.0" stroke="#14161a" stroke-width="1.2" opacity="0.53"/>
+    <line x1="450.9" y1="155.9" x2="502.8" y2="-436.8" stroke="#14161a" stroke-width="2.0" opacity="0.67"/>
+    <line x1="486.2" y1="131.9" x2="613.1" y2="-461.7" stroke="#14161a" stroke-width="2.8" opacity="0.25"/>
+    <line x1="509.6" y1="165.4" x2="704.2" y2="-395.8" stroke="#14161a" stroke-width="1.2" opacity="0.39"/>
+    <line x1="529.1" y1="141.7" x2="750.0" y2="-422.6" stroke="#14161a" stroke-width="2.0" opacity="0.53"/>
+    <line x1="547.1" y1="178.7" x2="829.5" y2="-342.8" stroke="#14161a" stroke-width="2.8" opacity="0.67"/>
+    <line x1="570.3" y1="158.5" x2="879.1" y2="-361.8" stroke="#14161a" stroke-width="1.2" opacity="0.25"/>
+    <line x1="582.4" y1="198.1" x2="944.9" y2="-270.0" stroke="#14161a" stroke-width="2.0" opacity="0.39"/>
+    <line x1="608.7" y1="182.0" x2="996.9" y2="-280.7" stroke="#14161a" stroke-width="2.8" opacity="0.53"/>
+    <line x1="614.5" y1="223.3" x2="1047.2" y2="-179.3" stroke="#14161a" stroke-width="1.2" opacity="0.67"/>
+    <line x1="657.7" y1="230.3" x2="1146.3" y2="-123.0" stroke="#14161a" stroke-width="2.0" opacity="0.25"/>
+    <line x1="642.3" y1="253.8" x2="1133.6" y2="-72.9" stroke="#14161a" stroke-width="2.8" opacity="0.39"/>
+    <line x1="684.0" y1="268.0" x2="1222.5" y2="-1.2" stroke="#14161a" stroke-width="1.2" opacity="0.53"/>
+    <line x1="665.1" y1="288.8" x2="1201.9" y2="46.3" stroke="#14161a" stroke-width="2.0" opacity="0.67"/>
+    <line x1="704.1" y1="309.9" x2="1278.1" y2="131.7" stroke="#14161a" stroke-width="2.8" opacity="0.25"/>
+    <line x1="682.1" y1="327.4" x2="1250.1" y2="175.3" stroke="#14161a" stroke-width="1.2" opacity="0.39"/>
+    <line x1="717.2" y1="355.0" x2="1311.5" y2="272.1" stroke="#14161a" stroke-width="2.0" opacity="0.53"/>
+    <line x1="694.0" y1="391.0" x2="1280.9" y2="382.0" stroke="#14161a" stroke-width="2.8" opacity="0.67"/></g>
+
+    <!-- Gears in ink & hatching -->
+    <g filter="url(#ink-wobble)">
+      <path d="M 269.0,575.0 L 268.2,586.6 L 287.9,596.0 L 280.6,618.5 L 259.1,614.5 L 253.0,624.4 L 245.5,633.3 L 255.9,652.4 L 236.7,666.4 L 221.7,650.6 L 211.0,654.9 L 199.7,657.7 L 196.8,679.3 L 173.2,679.3 L 170.3,657.7 L 159.0,654.9 L 148.3,650.6 L 133.3,666.4 L 114.1,652.4 L 124.5,633.3 L 117.0,624.4 L 110.9,614.5 L 89.4,618.5 L 82.1,596.0 L 101.8,586.6 L 101.0,575.0 L 101.8,563.4 L 82.1,554.0 L 89.4,531.5 L 110.9,535.5 L 117.0,525.6 L 124.5,516.7 L 114.1,497.6 L 133.3,483.6 L 148.3,499.4 L 159.0,495.1 L 170.3,492.3 L 173.2,470.7 L 196.8,470.7 L 199.7,492.3 L 211.0,495.1 L 221.7,499.4 L 236.7,483.6 L 255.9,497.6 L 245.5,516.7 L 253.0,525.6 L 259.1,535.5 L 280.6,531.5 L 287.9,554.0 L 268.2,563.4 Z" fill="#e6e1d3" stroke="#14161a" stroke-width="4.5"/>
+      <circle cx="185" cy="575" r="46" fill="#f5f1e6" stroke="#14161a" stroke-width="3.5"/>
+
+      <path d="M 830.0,210.0 L 829.3,222.1 L 853.2,231.7 L 846.8,255.3 L 821.4,251.7 L 815.9,262.5 L 809.3,272.6 L 825.2,292.9 L 807.9,310.2 L 787.6,294.3 L 777.5,300.9 L 766.7,306.4 L 770.3,331.8 L 746.7,338.2 L 737.1,314.3 L 725.0,315.0 L 712.9,314.3 L 703.3,338.2 L 679.7,331.8 L 683.3,306.4 L 672.5,300.9 L 662.4,294.3 L 642.1,310.2 L 624.8,292.9 L 640.7,272.6 L 634.1,262.5 L 628.6,251.7 L 603.2,255.3 L 596.8,231.7 L 620.7,222.1 L 620.0,210.0 L 620.7,197.9 L 596.8,188.3 L 603.2,164.7 L 628.6,168.3 L 634.1,157.5 L 640.7,147.4 L 624.8,127.1 L 642.1,109.8 L 662.4,125.7 L 672.5,119.1 L 683.3,113.6 L 679.7,88.2 L 703.3,81.8 L 712.9,105.7 L 725.0,105.0 L 737.1,105.7 L 746.7,81.8 L 770.3,88.2 L 766.7,113.6 L 777.5,119.1 L 787.6,125.7 L 807.9,109.8 L 825.2,127.1 L 809.3,147.4 L 815.9,157.5 L 821.4,168.3 L 846.8,164.7 L 853.2,188.3 L 829.3,197.9 Z" fill="url(#hatch-45)" stroke="#14161a" stroke-width="4.5"/>
+      <circle cx="725" cy="210" r="55" fill="#f5f1e6" stroke="#14161a" stroke-width="4"/>
+
+      <!-- Main core gear -->
+      <path d="M 645.0,395.0 L 644.4,411.5 L 683.4,423.4 L 677.9,455.0 L 637.1,452.8 L 632.0,468.5 L 625.8,483.8 L 658.4,508.4 L 642.4,536.1 L 604.8,520.2 L 594.7,533.2 L 583.6,545.4 L 605.9,579.7 L 581.3,600.2 L 551.5,572.4 L 537.5,581.2 L 522.9,588.9 L 532.1,628.7 L 502.0,639.6 L 483.5,603.2 L 467.3,606.7 L 451.0,609.0 L 446.0,649.5 L 414.0,649.5 L 409.0,609.0 L 392.7,606.7 L 376.5,603.2 L 358.0,639.6 L 327.9,628.7 L 337.1,588.9 L 322.5,581.2 L 308.5,572.4 L 278.7,600.2 L 254.1,579.7 L 276.4,545.4 L 265.3,533.2 L 255.2,520.2 L 217.6,536.1 L 201.6,508.4 L 234.2,483.8 L 228.0,468.5 L 222.9,452.8 L 182.1,455.0 L 176.6,423.4 L 215.6,411.5 L 215.0,395.0 L 215.6,378.5 L 176.6,366.6 L 182.1,335.0 L 222.9,337.2 L 228.0,321.5 L 234.2,306.2 L 201.6,281.6 L 217.6,253.9 L 255.2,269.8 L 265.3,256.8 L 276.4,244.6 L 254.1,210.3 L 278.7,189.8 L 308.5,217.6 L 322.5,208.8 L 337.1,201.1 L 327.9,161.3 L 358.0,150.4 L 376.5,186.8 L 392.7,183.3 L 409.0,181.0 L 414.0,140.5 L 446.0,140.5 L 451.0,181.0 L 467.3,183.3 L 483.5,186.8 L 502.0,150.4 L 532.1,161.3 L 522.9,201.1 L 537.5,208.8 L 551.5,217.6 L 581.3,189.8 L 605.9,210.3 L 583.6,244.6 L 594.7,256.8 L 604.8,269.8 L 642.4,253.9 L 658.4,281.6 L 625.8,306.2 L 632.0,321.5 L 637.1,337.2 L 677.9,335.0 L 683.4,366.6 L 644.4,378.5 Z" fill="#1c1f26" stroke="#14161a" stroke-width="5"/>
+      <circle cx="430" cy="395" r="185" fill="#f5f1e6" stroke="#14161a" stroke-width="5"/>
+      <circle cx="430" cy="395" r="150" fill="url(#hatch-cross)" stroke="#14161a" stroke-width="3"/>
+      <circle cx="430" cy="395" r="95" fill="#181a1f" stroke="#14161a" stroke-width="4"/>
+      <!-- Core spokes -->
+      <line x1="250" y1="395" x2="610" y2="395" stroke="#14161a" stroke-width="10"/>
+      <line x1="430" y1="215" x2="430" y2="575" stroke="#14161a" stroke-width="10"/>
+    </g>
+
+    <!-- Cyan H.E.R.U. ROOT-0 breach trace -->
+    <g filter="url(#glow-cyan)">
+      <circle cx="430" cy="395" r="95" fill="none" stroke="#00e5ff" stroke-width="4.5" stroke-dasharray="22 10"/>
+      <circle cx="430" cy="395" r="44" fill="#00e5ff" opacity="0.22"/>
+      <circle cx="430" cy="395" r="44" fill="none" stroke="#00e5ff" stroke-width="3.5"/>
+      <polyline points="85,155 245,155 340,265 430,395 575,395 755,545 875,545"
+        fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="340" cy="265" r="7" fill="#00e5ff"/>
+      <circle cx="575" cy="395" r="7" fill="#00e5ff"/>
+    </g>
+
+    <!-- Severed valve / disconnect stamp -->
+    <g transform="translate(80, 72)">
+      <rect x="0" y="0" width="335" height="74" fill="#14161a" stroke="#00e5ff" stroke-width="3"/>
+      <text x="20" y="33" font-family="monospace, sans-serif" font-weight="900" font-size="24" fill="#00e5ff" letter-spacing="2">ROOT-0 OVERRIDE</text>
+      <text x="20" y="59" font-family="monospace, sans-serif" font-weight="700" font-size="16" fill="#f5f1e6" letter-spacing="1.5">VALVE DISCONNECT // 0.30s</text>
+    </g>
+
+    <!-- Red alert slash -->
+    <g filter="url(#glow-red)">
+      <line x1="375" y1="340" x2="485" y2="450" stroke="#ff2a4b" stroke-width="6" stroke-linecap="round"/>
+      <line x1="485" y1="340" x2="375" y2="450" stroke="#ff2a4b" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Right panel: Dramatic close-up of Anvil's visor, mechanical jaw & wrench/conduit -->
+  <g clip-path="url(#panel-right)">
+    <rect x="820" y="28" width="530" height="712" fill="#181a1f"/>
+    <rect x="820" y="28" width="530" height="712" fill="url(#halftone-dark)"/>
+    <!-- Radial shock lines behind Anvil -->
+    <g stroke="#f5f1e6" opacity="0.16" filter="url(#ink-wobble-subtle)">
+      <line x1="1110" y1="330" x2="840" y2="90" stroke-width="2.5"/>
+      <line x1="1110" y1="330" x2="940" y2="40" stroke-width="2"/>
+      <line x1="1110" y1="330" x2="1280" y2="50" stroke-width="3"/>
+      <line x1="1110" y1="330" x2="1340" y2="180" stroke-width="2"/>
+      <line x1="1110" y1="330" x2="840" y2="520" stroke-width="2.5"/>
+      <line x1="1110" y1="330" x2="1340" y2="560" stroke-width="2.5"/>
+    </g>
+    <!-- Dramatic 3/4 close-up of Anvil's armored head, visor, bearded jaw & heavy shoulder -->
+    <g filter="url(#ink-wobble)">
+      <!-- Heavy armored shoulder & vest strap -->
+      <path d="M 835,745 L 875,545 Q 925,485 1015,475 L 1230,475 Q 1305,495 1345,565 L 1348,745 Z"
+        fill="#f2ede0" stroke="#14161a" stroke-width="5.5"/>
+      <path d="M 935,485 L 985,742 M 1235,480 L 1190,742" stroke="#14161a" stroke-width="6" fill="none"/>
+      <rect x="945" y="485" width="42" height="115" fill="url(#hatch-cross)" stroke="#14161a" stroke-width="3.5"/>
+      <rect x="1190" y="485" width="42" height="115" fill="url(#hatch-cross)" stroke="#14161a" stroke-width="3.5"/>
+      <!-- Helmet & mechanical ear pods -->
+      <path d="M 965,335 Q 960,155 1105,150 Q 1245,155 1240,335 L 1222,438 Q 1105,495 988,438 Z"
+        fill="#f2ede0" stroke="#14161a" stroke-width="5.5"/>
+      <!-- Helmet center armor plate & seam lines -->
+      <path d="M 1068,152 L 1076,245 L 1134,245 L 1142,152 Z" fill="#181a1f"/>
+      <path d="M 975,245 L 1230,245" stroke="#14161a" stroke-width="3.5"/>
+      <!-- Beard / jaw shading -->
+      <path d="M 1015,412 Q 1105,485 1195,412 L 1185,446 Q 1105,492 1025,446 Z" fill="url(#hatch-cross)" stroke="#14161a" stroke-width="3.5"/>
+      <!-- Gritted shocked mouth -->
+      <path d="M 1052,390 Q 1105,374 1158,390 L 1152,422 Q 1105,432 1058,422 Z" fill="#14161a"/>
+      <line x1="1064" y1="398" x2="1146" y2="398" stroke="#f5f1e6" stroke-width="3"/>
+      <line x1="1068" y1="414" x2="1142" y2="414" stroke="#f5f1e6" stroke-width="2.5"/>
+      <!-- Visor frame -->
+      <rect x="995" y="262" width="220" height="82" rx="16" fill="#14161a" stroke="#00e5ff" stroke-width="4.5" filter="url(#glow-cyan)"/>
+      <!-- Expressive shocked eyes & furrowed brows inside visor -->
+      <polyline points="1025,286 1072,276" stroke="#00e5ff" stroke-width="4.5" stroke-linecap="round"/>
+      <polyline points="1185,286 1138,276" stroke="#00e5ff" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="1055" cy="308" r="21" fill="none" stroke="#00e5ff" stroke-width="3.5"/>
+      <circle cx="1055" cy="308" r="5" fill="#00e5ff"/>
+      <circle cx="1155" cy="308" r="21" fill="none" stroke="#00e5ff" stroke-width="3.5"/>
+      <circle cx="1155" cy="308" r="5" fill="#00e5ff"/>
+    </g>
+    <!-- Manga shock lightning bolts -->
+    <g filter="url(#ink-wobble)">
+      <polyline points="905,135 955,180 932,196 975,235" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/>
+      <polyline points="1295,125 1250,170 1272,186 1230,225" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <rect x="862" y="655" width="452" height="54" fill="#14161a" stroke="#ff2a4b" stroke-width="2.5"/>
+    <text x="886" y="690" font-family="monospace, sans-serif" font-weight="900" font-size="21" fill="#ff2a4b" letter-spacing="1.8">! ONLY 2 HOLDERS IN RIFA !</text>
+  </g>
+
+  <!-- Crisp manga panel borders -->
+  <polygon points="28,28 890,28 805,740 28,740" fill="none" stroke="#14161a" stroke-width="7"/>
+  <polygon points="914,28 1348,28 1348,740 829,740" fill="none" stroke="#14161a" stroke-width="7"/>
+  <!-- CRT Scanlines, subtle signal jitter & curved CRT vignette -->
+  <rect width="1376" height="768" fill="url(#crt-scanlines)" pointer-events="none"/>
+  <rect width="1376" height="768" fill="url(#crt-aperture)" pointer-events="none"/>
+  <rect x="0" y="196" width="1376" height="4" fill="#00e5ff" opacity="0.12" pointer-events="none"/>
+  <rect x="0" y="542" width="1376" height="3" fill="#ff2a4b" opacity="0.10" pointer-events="none"/>
+  <rect width="1376" height="768" fill="url(#vignette)" pointer-events="none"/>
+  <rect x="6" y="6" width="1364" height="756" rx="18" fill="none" stroke="#0b0f14" stroke-width="12" opacity="0.75" pointer-events="none"/>
+</svg>

@@ -195,6 +195,15 @@
       }
     },
     {
+      "id": "gal-ed-group",
+      "title": "ED · 管理塔前的黎明合影",
+      "asset": "/assets/images/ed_frame_4_group.svg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "end-true"
+      }
+    },
+    {
       "id": "gal-op-arcade",
       "title": "OP · 星际卫士与RPD日常",
       "asset": "/assets/images/op_frame_1_arcade.jpg",
@@ -1020,7 +1029,8 @@
               "position": "right",
               "expression": "shocked"
             }
-          ]
+          ],
+          "image": "/assets/images/sketch_engine_root0.svg"
         },
         {
           "id": "engb-2",
@@ -1242,7 +1252,8 @@
               "position": "right",
               "expression": "default"
             }
-          ]
+          ],
+          "image": "/assets/images/sketch_mansion_overflow.svg"
         },
         {
           "id": "manb-3",
@@ -1326,7 +1337,8 @@
               "position": "right",
               "expression": "serious"
             }
-          ]
+          ],
+          "image": "/assets/images/sketch_deduction_board.svg"
         }
       ],
       "choices": [
@@ -2999,7 +3011,8 @@
         "/assets/images/bg_skycity_map.jpg",
         "/assets/images/bg_elevator_glass.jpg",
         "/assets/images/ed_frame_3_open_hand.jpg",
-        "/assets/images/cg_true_end.jpg"
+        "/assets/images/cg_true_end.jpg",
+        "/assets/images/ed_frame_4_group.svg"
       ],
       "title": "Unwritten Tomorrow",
       "creditsMode": "crawl",

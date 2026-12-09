@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1376 768" width="1376" height="768">
+  
+  <defs>
+    <!-- Hand-drawn ink wobble filter -->
+    <filter id="ink-wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="ink-wobble-subtle" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Paper grain -->
+    <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="3" result="grain"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.1
+        0 0 0 0 0.09
+        0 0 0 0 0.08
+        0 0 0 0.055 0" in="grain" result="softGrain"/>
+      <feComposite in="softGrain" in2="SourceGraphic" operator="over"/>
+    </filter>
+    <!-- Cyan & Red neon glow -->
+    <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-red" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Manga halftone screentone patterns -->
+    <pattern id="halftone-light" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.4" fill="#181a1f" opacity="0.22"/>
+    </pattern>
+    <pattern id="halftone-med" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.0" fill="#181a1f" opacity="0.38"/>
+    </pattern>
+    <pattern id="halftone-dark" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2.1" fill="#181a1f" opacity="0.68"/>
+    </pattern>
+    <!-- Cross-hatching patterns -->
+    <pattern id="hatch-45" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#181a1f" stroke-width="1.3" opacity="0.45"/>
+    </pattern>
+    <pattern id="hatch-cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#181a1f" stroke-width="1.2" opacity="0.45"/>
+      <line x1="0" y1="0" x2="8" y2="0" stroke="#181a1f" stroke-width="1.2" opacity="0.35"/>
+    </pattern>
+    <!-- CRT Scanlines & Phosphor Glitch -->
+    <pattern id="crt-scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" opacity="0"/>
+      <rect y="2" width="4" height="2" fill="#090c10" opacity="0.16"/>
+    </pattern>
+    <pattern id="crt-aperture" width="6" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2" height="4" fill="#00e5ff" opacity="0.03"/>
+      <rect x="2" y="0" width="2" height="4" fill="#ff2a4b" opacity="0.025"/>
+      <rect x="4" y="0" width="2" height="4" fill="#ffffff" opacity="0.02"/>
+    </pattern>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+      <stop offset="58%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="88%" stop-color="#0a0e14" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#05070a" stop-opacity="0.58"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1376" height="768" fill="#f3efe3"/>
+  <rect width="1376" height="768" fill="url(#halftone-light)"/>
+
+  <!-- Subtle detective grid background -->
+  <g stroke="#14161a" stroke-width="1" opacity="0.1">
+    <line x1="0" y1="192" x2="1376" y2="192"/>
+    <line x1="0" y1="384" x2="1376" y2="384"/>
+    <line x1="0" y1="576" x2="1376" y2="576"/>
+    <line x1="344" y1="0" x2="344" y2="768"/>
+    <line x1="688" y1="0" x2="688" y2="768"/>
+    <line x1="1032" y1="0" x2="1032" y2="768"/>
+  </g>
+
+  <!-- Top-center Sky-City Rifa detailed manga ink sketch -->
+  <g filter="url(#ink-wobble)">
+    <!-- Distant clouds behind city -->
+    <path d="M 410,275 Q 445,245 490,260 Q 535,235 585,260 L 800,260 Q 845,235 890,260 Q 935,245 965,275 Z"
+      fill="#e8e3d5" stroke="#14161a" stroke-width="2.5" opacity="0.75"/>
+    <!-- Floating island hull -->
+    <path d="M 455,250 L 920,250 L 875,295 L 770,320 L 688,395 L 606,320 L 500,295 Z"
+      fill="#181a1f" stroke="#14161a" stroke-width="4.5"/>
+    <path d="M 520,262 L 855,262 L 810,295 L 688,358 L 566,295 Z" fill="url(#hatch-45)" opacity="0.45"/>
+    <!-- Central grand spire -->
+    <path d="M 672,250 L 677,115 L 688,30 L 699,115 L 704,250 Z" fill="#f5f1e6" stroke="#14161a" stroke-width="4"/>
+    <line x1="688" y1="30" x2="688" y2="250" stroke="#14161a" stroke-width="2"/>
+    <!-- Glass dome & side towers -->
+    <path d="M 588,250 L 588,185 Q 625,140 662,185 L 662,250 Z" fill="url(#hatch-cross)" stroke="#14161a" stroke-width="3.5"/>
+    <path d="M 718,250 L 724,130 L 738,90 L 752,130 L 758,250 Z" fill="#f5f1e6" stroke="#14161a" stroke-width="3.5"/>
+    <!-- Arched sky-bridges & outer spires -->
+    <path d="M 515,250 L 522,175 L 542,145 L 562,175 L 568,250 Z" fill="#f5f1e6" stroke="#14161a" stroke-width="3.5"/>
+    <path d="M 785,250 L 792,168 L 815,135 L 838,168 L 845,250 Z" fill="url(#hatch-45)" stroke="#14161a" stroke-width="3.5"/>
+    <path d="M 562,212 Q 575,192 588,212" fill="none" stroke="#14161a" stroke-width="3"/>
+    <path d="M 758,205 Q 772,185 785,205" fill="none" stroke="#14161a" stroke-width="3"/>
+    <!-- Airship silhouettes -->
+    <path d="M 455,148 Q 485,132 515,148 Q 485,162 455,148 Z" fill="#181a1f"/>
+    <path d="M 875,118 Q 910,100 945,118 Q 910,134 875,118 Z" fill="#181a1f"/>
+    <!-- Anti-gravity rings -->
+    <ellipse cx="688" cy="348" rx="150" ry="20" fill="none" stroke="#00e5ff" stroke-width="4" filter="url(#glow-cyan)"/>
+    <ellipse cx="688" cy="378" rx="95" ry="13" fill="none" stroke="#00e5ff" stroke-width="3" filter="url(#glow-cyan)"/>
+  </g>
+
+  <!-- Countdown badge top-left -->
+  <g transform="translate(48, 42)">
+    <rect x="0" y="0" width="295" height="72" fill="#14161a" stroke="#ff2a4b" stroke-width="3.5"/>
+    <text x="20" y="31" font-family="monospace, sans-serif" font-weight="900" font-size="18" fill="#ff2a4b" letter-spacing="2">ALERT // TIME LEFT</text>
+    <text x="20" y="59" font-family="monospace, sans-serif" font-weight="900" font-size="26" fill="#f5f1e6" letter-spacing="3">00:30:00</text>
+  </g>
+
+  <!-- Red investigation strings (drawn BEFORE cards so they never cross card text, connecting from card edges/pins) -->
+  <g filter="url(#glow-red)">
+    <line x1="358" y1="365" x2="540" y2="520" stroke="#ff2a4b" stroke-width="4.5" stroke-dasharray="14 8"/>
+    <line x1="1015" y1="365" x2="875" y2="520" stroke="#ff2a4b" stroke-width="4.5" stroke-dasharray="14 8"/>
+    <line x1="428" y1="600" x2="515" y2="600" stroke="#ff2a4b" stroke-width="4.5" stroke-dasharray="14 8"/>
+    <line x1="688" y1="398" x2="688" y2="478" stroke="#ff2a4b" stroke-width="4.5"/>
+  </g>
+
+  <!-- Evidence Card 1: Left (ROOT-0) -->
+  <g transform="translate(72, 225) rotate(-3)" filter="url(#ink-wobble)">
+    <rect x="8" y="8" width="290" height="205" fill="#14161a" opacity="0.22"/>
+    <rect x="0" y="0" width="290" height="205" fill="#faf7ef" stroke="#14161a" stroke-width="4.5"/>
+    <rect x="0" y="0" width="290" height="42" fill="#14161a"/>
+    <text x="16" y="28" font-family="monospace, sans-serif" font-weight="900" font-size="18" fill="#00e5ff">CLUE 01 // ENGINE</text>
+    <path d="M 106.0,122.0 L 105.7,126.3 L 116.2,130.4 L 113.2,139.4 L 102.4,136.6 L 100.1,140.2 L 97.3,143.5 L 103.4,153.0 L 95.7,158.5 L 88.6,149.9 L 84.6,151.5 L 80.4,152.5 L 79.7,163.7 L 70.3,163.7 L 69.6,152.5 L 65.4,151.5 L 61.4,149.9 L 54.3,158.5 L 46.6,153.0 L 52.7,143.5 L 49.9,140.2 L 47.6,136.6 L 36.8,139.4 L 33.8,130.4 L 44.3,126.3 L 44.0,122.0 L 44.3,117.7 L 33.8,113.6 L 36.8,104.6 L 47.6,107.4 L 49.9,103.8 L 52.7,100.5 L 46.6,91.0 L 54.3,85.5 L 61.4,94.1 L 65.4,92.5 L 69.6,91.5 L 70.3,80.3 L 79.7,80.3 L 80.4,91.5 L 84.6,92.5 L 88.6,94.1 L 95.7,85.5 L 103.4,91.0 L 97.3,100.5 L 100.1,103.8 L 102.4,107.4 L 113.2,104.6 L 116.2,113.6 L 105.7,117.7 Z" fill="url(#hatch-45)" stroke="#14161a" stroke-width="3.5"/>
+    <circle cx="75" cy="122" r="16" fill="#faf7ef" stroke="#14161a" stroke-width="3.5"/>
+    <text x="132" y="108" font-family="monospace, sans-serif" font-weight="900" font-size="20" fill="#14161a">ROOT-0</text>
+    <text x="132" y="136" font-family="monospace, sans-serif" font-weight="700" font-size="15" fill="#14161a">0.3s VALVE CUT</text>
+    <text x="132" y="160" font-family="monospace, sans-serif" font-weight="700" font-size="14" fill="#ff2a4b">2 HOLDERS ONLY</text>
+    <circle cx="145" cy="-4" r="9" fill="#ff2a4b" stroke="#14161a" stroke-width="2.5"/>
+  </g>
+
+  <!-- Evidence Card 2: Right (0.05s CACHE) -->
+  <g transform="translate(1010, 215) rotate(3)" filter="url(#ink-wobble)">
+    <rect x="8" y="8" width="290" height="205" fill="#14161a" opacity="0.22"/>
+    <rect x="0" y="0" width="290" height="205" fill="#faf7ef" stroke="#14161a" stroke-width="4.5"/>
+    <rect x="0" y="0" width="290" height="42" fill="#14161a"/>
+    <text x="16" y="28" font-family="monospace, sans-serif" font-weight="900" font-size="18" fill="#00e5ff">CLUE 02 // MANSION</text>
+    <circle cx="58" cy="120" r="22" fill="none" stroke="#14161a" stroke-width="3.5"/>
+    <circle cx="110" cy="120" r="22" fill="none" stroke="#14161a" stroke-width="3.5"/>
+    <line x1="80" y1="120" x2="88" y2="120" stroke="#14161a" stroke-width="3.5"/>
+    <text x="148" y="108" font-family="monospace, sans-serif" font-weight="900" font-size="20" fill="#14161a">+0.05s</text>
+    <text x="148" y="136" font-family="monospace, sans-serif" font-weight="700" font-size="15" fill="#14161a">CACHE OVERFLOW</text>
+    <text x="148" y="160" font-family="monospace, sans-serif" font-weight="700" font-size="14" fill="#ff2a4b">78.5°C TEA LOG</text>
+    <circle cx="145" cy="-4" r="9" fill="#ff2a4b" stroke="#14161a" stroke-width="2.5"/>
+  </g>
+
+  <!-- Evidence Card 3: Bottom-Left (STASIS POD) -->
+  <g transform="translate(125, 505) rotate(2)" filter="url(#ink-wobble)">
+    <rect x="8" y="8" width="305" height="195" fill="#14161a" opacity="0.22"/>
+    <rect x="0" y="0" width="305" height="195" fill="#faf7ef" stroke="#14161a" stroke-width="4.5"/>
+    <rect x="0" y="0" width="305" height="42" fill="#14161a"/>
+    <text x="16" y="28" font-family="monospace, sans-serif" font-weight="900" font-size="18" fill="#00e5ff">CLUE 03 // OVERWRITE</text>
+    <!-- Cryo pod with lock & glass -->
+    <rect x="28" y="70" width="68" height="100" rx="18" fill="#181a1f" stroke="#14161a" stroke-width="4"/>
+    <rect x="38" y="82" width="48" height="62" rx="10" fill="url(#hatch-45)" stroke="#00e5ff" stroke-width="2"/>
+    <circle cx="62" cy="108" r="10" fill="#faf7ef"/>
+    <path d="M 46,142 Q 62,122 78,142" fill="#faf7ef"/>
+    <text x="114" y="106" font-family="monospace, sans-serif" font-weight="900" font-size="19" fill="#14161a">STASIS POD</text>
+    <text x="114" y="134" font-family="monospace, sans-serif" font-weight="700" font-size="15" fill="#14161a">AUGUST LOCKED</text>
+    <text x="114" y="158" font-family="monospace, sans-serif" font-weight="700" font-size="14" fill="#ff2a4b">FALSE ALIBI</text>
+    <circle cx="152" cy="-4" r="9" fill="#ff2a4b" stroke="#14161a" stroke-width="2.5"/>
+  </g>
+
+  <!-- Central Target Dossier Card: SUSPECT SEC-001 -->
+  <g transform="translate(505, 478)" filter="url(#ink-wobble)">
+    <rect x="10" y="10" width="390" height="232" fill="#14161a" opacity="0.28"/>
+    <rect x="0" y="0" width="390" height="232" fill="#181a1f" stroke="#00e5ff" stroke-width="5"/>
+    <!-- Detailed Victor manga silhouette bust -->
+    <path d="M 28,228 L 42,158 L 90,145 L 138,158 L 152,228 Z" fill="#f5f1e6" stroke="#14161a" stroke-width="3.5"/>
+    <polygon points="75,152 90,164 105,152 105,168 90,160 75,168" fill="#14161a"/>
+    <path d="M 60,72 Q 56,125 90,144 Q 124,125 120,72 Z" fill="#f5f1e6" stroke="#14161a" stroke-width="3.5"/>
+    <path d="M 52,88 Q 48,42 90,34 Q 130,36 128,84 Q 116,58 96,64 Q 72,58 58,88 Z" fill="#d8d3c5" stroke="#14161a" stroke-width="3.5"/>
+    <!-- Cyan glasses glint -->
+    <circle cx="76" cy="94" r="11" fill="#181a1f" stroke="#00e5ff" stroke-width="2.5"/>
+    <circle cx="104" cy="94" r="11" fill="#181a1f" stroke="#00e5ff" stroke-width="2.5"/>
+    <line x1="87" y1="94" x2="93" y2="94" stroke="#00e5ff" stroke-width="2.5"/>
+
+    <text x="166" y="66" font-family="monospace, sans-serif" font-weight="900" font-size="16" fill="#00e5ff" letter-spacing="2">H.E.R.U. TARGET</text>
+    <text x="166" y="114" font-family="monospace, sans-serif" font-weight="900" font-size="38" fill="#f5f1e6" letter-spacing="2">SEC-001</text>
+    <rect x="166" y="140" width="194" height="44" fill="none" stroke="#ff2a4b" stroke-width="3.5" transform="rotate(-4 263 162)"/>
+    <text x="180" y="169" font-family="monospace, sans-serif" font-weight="900" font-size="20" fill="#ff2a4b" letter-spacing="1.8" transform="rotate(-4 263 162)">PRIME SUSPECT</text>
+  </g>
+
+  <!-- Outer manga frame -->
+  <rect x="20" y="20" width="1336" height="728" fill="none" stroke="#14161a" stroke-width="8"/>
+  <!-- CRT Scanlines, subtle signal jitter & curved CRT vignette -->
+  <rect width="1376" height="768" fill="url(#crt-scanlines)" pointer-events="none"/>
+  <rect width="1376" height="768" fill="url(#crt-aperture)" pointer-events="none"/>
+  <rect x="0" y="164" width="1376" height="3" fill="#ff2a4b" opacity="0.11" pointer-events="none"/>
+  <rect x="0" y="458" width="1376" height="4" fill="#00e5ff" opacity="0.10" pointer-events="none"/>
+  <rect width="1376" height="768" fill="url(#vignette)" pointer-events="none"/>
+  <rect x="6" y="6" width="1364" height="756" rx="18" fill="none" stroke="#0b0f14" stroke-width="12" opacity="0.75" pointer-events="none"/>
+</svg>
