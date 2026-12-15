@@ -70,12 +70,14 @@ export function StemAudioPlayer({
   const vocalTargetRef = useRef<number>(line?.stemVocalGain ?? 0);
   const volumeRef = useRef<number>(volume);
   const resolveSrcRef = useRef(resolveSrc);
+  const pausedRef = useRef(paused);
   const vocalActive = (line?.stemVocalGain ?? 0) > 0;
   const vocalActiveRef = useRef<boolean>(vocalActive);
 
   vocalTargetRef.current = line?.stemVocalGain ?? 0;
   volumeRef.current = volume;
   resolveSrcRef.current = resolveSrc;
+  pausedRef.current = paused;
   vocalActiveRef.current = vocalActive;
 
   // Start / stop dual-stem sample-accurate Web Audio playback
@@ -137,9 +139,14 @@ export function StemAudioPlayer({
           vocalResp.arrayBuffer().then((b) => ctx.decodeAudioData(b)),
         ]);
         if (cancelled) return;
-        if (ctx.state === "suspended") {
+        if (pausedRef.current) {
+          if (ctx.state === "running") {
+            await ctx.suspend().catch(() => {});
+          }
+        } else if (ctx.state === "suspended") {
           await ctx.resume().catch(() => {});
         }
+        if (cancelled) return;
         const offset = Math.max(
           0,
           Math.min(

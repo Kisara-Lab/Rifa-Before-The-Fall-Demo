@@ -29,7 +29,7 @@ export function PlayerFlowchart({
   const chapters = useMemo(() => {
     const map = new Map<string, typeof project.nodes>();
     for (const n of project.nodes) {
-      if (n.presentation === "dedication") continue;
+      if (n.presentation === "dedication" || n.playable === false) continue;
       const ch = n.chapter?.trim() || t(locale, "flowchart.defaultChapter");
       const list = map.get(ch) ?? [];
       list.push(n);
@@ -39,10 +39,13 @@ export function PlayerFlowchart({
   }, [project.nodes, locale]);
 
   const exploredCount = project.nodes.filter(
-    (n) => n.presentation !== "dedication" && visited.has(n.id),
+    (n) =>
+      n.presentation !== "dedication" &&
+      n.playable !== false &&
+      visited.has(n.id),
   ).length;
   const totalCount = project.nodes.filter(
-    (n) => n.presentation !== "dedication",
+    (n) => n.presentation !== "dedication" && n.playable !== false,
   ).length;
   const totalEndings = project.nodes.filter((n) => n.ending).length;
 
@@ -69,9 +72,11 @@ export function PlayerFlowchart({
                 <button
                   key={n.id}
                   type="button"
-                  disabled={!isVisited}
+                  disabled={!isVisited || n.playable === false}
                   className={`player-flow-node ${isVisited ? "is-visited" : "is-locked"} ${isCurrent ? "is-current" : ""} ${n.ending ? "is-ending" : ""}`}
-                  onClick={() => onJump(n.id)}
+                  onClick={() => {
+                    if (n.playable !== false) onJump(n.id);
+                  }}
                 >
                   <div className="player-flow-node-head">
                     <strong>

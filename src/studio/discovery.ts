@@ -231,10 +231,65 @@ export function usages(p: AuthorProject): Usage[] {
       ...pos,
       field: "下一场景",
     });
+    add("script", n.timeoutTarget, n.title, "超时场景", {
+      ...pos,
+      field: "超时场景",
+    });
     asset(n.background, n.title, "场景背景", {
       ...pos,
       field: "场景背景",
     });
+    n.parallax?.forEach((layer, i) =>
+      asset(layer.src, n.title, `视差图层 ${i + 1}`, {
+        ...pos,
+        field: "视差背景图层",
+      }),
+    );
+    if (n.stemAudio) {
+      asset(n.stemAudio.inst, n.title, "分轨伴奏", {
+        ...pos,
+        field: "分轨音乐",
+      });
+      asset(n.stemAudio.vocal, n.title, "分轨人声", {
+        ...pos,
+        field: "分轨音乐",
+      });
+    }
+    if (n.insertPerformance) {
+      asset(n.insertPerformance.audio.inst, n.title, "插入演出伴奏", {
+        ...pos,
+        field: "插入演出音频",
+      });
+      asset(n.insertPerformance.audio.vocal, n.title, "插入演出人声", {
+        ...pos,
+        field: "插入演出音频",
+      });
+      n.insertPerformance.stageCues.forEach((cue, i) =>
+        asset(cue.background, n.title, `插入演出镜头 ${i + 1}`, {
+          ...pos,
+          field: "插入演出舞台提示",
+        }),
+      );
+    }
+    if (n.minigame) {
+      add("script", n.minigame.winTarget, n.title, "小游戏胜利出口", {
+        ...pos,
+        field: "场景小游戏",
+      });
+      add("script", n.minigame.loseTarget, n.title, "小游戏失败出口", {
+        ...pos,
+        field: "场景小游戏",
+      });
+    }
+    for (const hotspot of n.hotspots ?? []) {
+      const hPos: EditorPosition = {
+        ...pos,
+        field: `热点:${hotspot.id}`,
+      };
+      add("script", hotspot.target, `${n.title} · ${hotspot.label}`, "热点跳转目标", hPos);
+      condition(hotspot.condition, n.title, `热点条件 · ${hotspot.label}`, hPos);
+      effects(hotspot.effects, n.title, `热点效果 · ${hotspot.label}`, hPos);
+    }
     if (!n.background)
       asset(
         resolveScene(modern, n.title),
@@ -318,6 +373,46 @@ export function usages(p: AuthorProject): Usage[] {
         ...line,
         field: "本句条件与玩家输入",
       });
+      if (l.minigame) {
+        add("script", l.minigame.winTarget, `${n.title} · ${l.id}`, "小游戏胜利出口", {
+          ...line,
+          field: "台词小游戏",
+        });
+        add("script", l.minigame.loseTarget, `${n.title} · ${l.id}`, "小游戏失败出口", {
+          ...line,
+          field: "台词小游戏",
+        });
+      }
+      if (l.heru?.error) {
+        add("script", l.heru.error.breakTarget, `${n.title} · ${l.id}`, "H.E.R.U. 击破目标", {
+          ...line,
+          field: "H.E.R.U. 报错配置",
+        });
+        add("script", l.heru.error.wrongTarget, `${n.title} · ${l.id}`, "H.E.R.U. 误判目标", {
+          ...line,
+          field: "H.E.R.U. 报错配置",
+        });
+        add("script", l.heru.error.timeoutTarget, `${n.title} · ${l.id}`, "H.E.R.U. 超时目标", {
+          ...line,
+          field: "H.E.R.U. 报错配置",
+        });
+        add("materials", l.heru.error.evidenceId, `${n.title} · ${l.id}`, "H.E.R.U. 证据资料", {
+          ...line,
+          field: "H.E.R.U. 报错配置",
+        });
+        effects(l.heru.error.onBreak, `${n.title} · ${l.id}`, "H.E.R.U. 击破效果", {
+          ...line,
+          field: "H.E.R.U. 报错配置",
+        });
+        effects(l.heru.error.onWrong, `${n.title} · ${l.id}`, "H.E.R.U. 误判效果", {
+          ...line,
+          field: "H.E.R.U. 报错配置",
+        });
+        effects(l.heru.error.onTimeout, `${n.title} · ${l.id}`, "H.E.R.U. 超时效果", {
+          ...line,
+          field: "H.E.R.U. 报错配置",
+        });
+      }
     }
     n.choices?.forEach((c) => {
       const choice = {
@@ -484,6 +579,42 @@ export function usages(p: AuthorProject): Usage[] {
     mode: "ending",
     items: {},
     field: "ED 背景图片",
+  });
+  (p.media.ending?.images ?? []).forEach((image, i) => {
+    asset(image, "ED", "片尾分镜", {
+      section: "presentations",
+      mode: "ending",
+      items: {},
+      field: `ED 镜头 ${i + 1}`,
+    });
+  });
+  p.i18n?.locales.forEach((loc) =>
+    asset(loc.src, loc.label || loc.code, "外置语言包", {
+      ...project,
+      field: `语言包 ${loc.code}`,
+    }),
+  );
+  Object.entries(p.i18n?.packs ?? {}).forEach(([localeCode, pack]) => {
+    Object.entries(pack.nodes ?? {}).forEach(([nodeId, overlay]) => {
+      Object.entries(overlay.lines ?? {}).forEach(([lineId, lineOverlay]) => {
+        asset(lineOverlay.voice, `${localeCode} · ${nodeId}/${lineId}`, "本地化配音", {
+          ...project,
+          field: `语言包 ${localeCode} 配音`,
+        });
+      });
+    });
+  });
+  p.syntheses?.forEach((syn) => {
+    const sPos: EditorPosition = {
+      section: "materials",
+      items: {},
+      field: `合成:${syn.id}`,
+    };
+    syn.ingredients.forEach((matId) =>
+      add("materials", matId, syn.title, "合成材料", sPos),
+    );
+    add("materials", syn.resultMaterialId, syn.title, "合成产物", sPos);
+    effects(syn.effects, syn.title, "合成效果", sPos);
   });
   p.evaluations?.forEach((ev) => {
     ev.tiers.forEach((tier) => {

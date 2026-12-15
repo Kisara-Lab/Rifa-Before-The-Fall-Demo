@@ -100,6 +100,9 @@ export function ProjectManager({
     [name, setName] = useState("");
   const [directory, setDirectory] = useState("");
   const [newName, setNewName] = useState("");
+  const [pollWarning, setPollWarning] = useState("");
+  const [pollExhausted, setPollExhausted] = useState(false);
+  const [pollRetryToken, setPollRetryToken] = useState(0);
 
   const fileInput = useRef<HTMLInputElement>(null);
   const snapshot = useRef<{
@@ -124,36 +127,66 @@ export function ProjectManager({
         .catch((e) => setError(describeError(e)));
   }, [open, profile]);
   useEffect(() => {
-    if (!task || task.status !== "running") return;
+    if (!task || task.status !== "running") {
+      setPollWarning("");
+      setPollExhausted(false);
+      return;
+    }
     let disposed = false;
-    const timer = setInterval(() => {
-      void studioRequest(profile, `packages/${task.id}`)
-        .then((next) => {
-          if (disposed) return;
-          setTask(next);
-          if (next.status === "ready" && next.kind === "import")
-            setName(next.name);
-          if (next.error) setError(next.error);
-        })
-        .catch((e) => {
-          if (!disposed) {
-            setError(describeError(e));
-            setTask((t) =>
-              t
-                ? {
-                    ...t,
-                    status: "failed",
-                  }
-                : t,
-            );
-          }
-        });
-    }, 500);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let failCount = 0;
+    setPollWarning("");
+    setPollExhausted(false);
+    const schedule = (delay: number) => {
+      timer = setTimeout(() => {
+        void studioRequest(profile, `packages/${task.id}`)
+          .then((next) => {
+            if (disposed) return;
+            failCount = 0;
+            setPollWarning("");
+            setPollExhausted(false);
+            setTask(next);
+            if (next.status === "ready" && next.kind === "import")
+              setName(next.name);
+            if (next.error) setError(next.error);
+            if (next.status === "running") schedule(500);
+          })
+          .catch((e) => {
+            if (disposed) return;
+            const status = (e as { status?: number }).status;
+            if (status === 404 || status === 410) {
+              setError(describeError(e));
+              setPollWarning("");
+              setPollExhausted(false);
+              setTask((t) =>
+                t
+                  ? {
+                      ...t,
+                      status: "failed",
+                    }
+                  : t,
+              );
+              return;
+            }
+            failCount += 1;
+            if (failCount <= 5) {
+              setPollWarning(
+                `进度查询暂时失败（第 ${failCount}/5 次重试）：${describeError(e)}`,
+              );
+              schedule(Math.min(4000, 500 * 2 ** (failCount - 1)));
+            } else {
+              setPollWarning(`连续查询任务进度失败：${describeError(e)}`);
+              setPollExhausted(true);
+            }
+          });
+      }, delay);
+    };
+    schedule(500);
     return () => {
       disposed = true;
-      clearInterval(timer);
+      if (timer) clearTimeout(timer);
     };
-  }, [task?.id, task?.status, profile]);
+  }, [task?.id, task?.status, profile, pollRetryToken]);
   async function perform(fn: () => Promise<void>) {
     setError("");
     setPending(true);
@@ -182,6 +215,8 @@ export function ProjectManager({
           throw e;
       }
     }
+    setPollWarning("");
+    setPollExhausted(false);
     setTask(null);
     setSummary(null);
   }
@@ -374,6 +409,15 @@ export function ProjectManager({
               value={task.completed}
               max={task.total || Math.max(task.completed, 1)}
             />
+          )}
+          {pollWarning && <p role="status">{pollWarning}</p>}
+          {pollExhausted && task.status === "running" && (
+            <button
+              disabled={pending}
+              onClick={() => setPollRetryToken((n) => n + 1)}
+            >
+              重新查询进度
+            </button>
           )}
           {task.summary && <PackageSummary value={task.summary} />}
           {task.status === "ready" && task.kind === "export" && (

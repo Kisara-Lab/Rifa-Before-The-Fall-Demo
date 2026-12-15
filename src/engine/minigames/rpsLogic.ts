@@ -78,8 +78,12 @@ export function parseRpsConfig(
     raw.cards && typeof raw.cards === "object" && !Array.isArray(raw.cards)
       ? (raw.cards as Record<string, unknown>)
       : {};
-  const cardCount = (k: RpsHand) =>
-    Math.max(0, Math.floor(Number(cardsObj[k] ?? 3) || 3));
+  const cardCount = (k: RpsHand) => {
+    const rawCount = cardsObj[k];
+    if (rawCount === undefined || rawCount === null) return 3;
+    const n = Number(rawCount);
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 3;
+  };
   const patternRaw = Array.isArray(raw.pattern)
     ? raw.pattern.map((x) => asHand(x))
     : (["rock", "scissors", "paper"] as RpsHand[]);

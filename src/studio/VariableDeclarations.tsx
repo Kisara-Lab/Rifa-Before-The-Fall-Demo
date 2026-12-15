@@ -1,5 +1,5 @@
 import { describeError } from "../engine/errors";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { StoryProject, Value } from "../engine/types";
 import { validateProject } from "../engine/schema";
 import { Field } from "./fields";
@@ -19,8 +19,13 @@ function DefinitionForm({
   value: Definition;
   onChange: (value: Definition) => void;
 }) {
-  const [raw, setRaw] = useState(JSON.stringify(value.initial, null, 2)),
+  const formattedInitial = JSON.stringify(value.initial, null, 2);
+  const [raw, setRaw] = useState(formattedInitial),
     [error, setError] = useState("");
+  useEffect(() => {
+    setRaw(formattedInitial);
+    setError("");
+  }, [formattedInitial]);
   return (
     <div className="st-fields">
       <Field

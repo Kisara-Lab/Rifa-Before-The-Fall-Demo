@@ -10,6 +10,7 @@ import { fileHash } from "./authoring/storage";
 import { receiveAssetStream, assetName } from "./asset-stream";
 import { assetKind } from "../src/authoring/assetKind";
 import { usages } from "../src/studio/discovery";
+import { resourceReferences } from "./content";
 
 function assetFile(ctx: ProjectContext, url: string) {
   if (
@@ -36,6 +37,22 @@ export function inspectAsset(ctx: ProjectContext, url: string) {
     after = fs.statSync(file);
   if (stat.mtimeMs !== after.mtimeMs || stat.size !== after.size)
     throw conflict();
+  const references = usages(snapshot.project).filter(
+    (r) => r.kind === "assets" && r.target === url,
+  );
+  if (
+    !references.length &&
+    resourceReferences(snapshot.project).includes(url)
+  ) {
+    references.push({
+      kind: "assets",
+      target: url,
+      label: "工程资源引用",
+      field: "资源校验引用",
+      position: { section: "project", items: {}, field: "资源引用" },
+      derived: true,
+    });
+  }
   return {
     workspaceId: ctx.id,
     url,
@@ -43,9 +60,7 @@ export function inspectAsset(ctx: ProjectContext, url: string) {
     sha256,
     revision: snapshot.revision,
     kind: assetKind(url),
-    references: usages(snapshot.project).filter(
-      (r) => r.kind === "assets" && r.target === url,
-    ),
+    references,
   };
 }
 async function backupAsset(ctx: ProjectContext, url: string, expected: string) {

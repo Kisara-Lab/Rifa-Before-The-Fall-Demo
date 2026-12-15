@@ -111,19 +111,34 @@ export class CollectionStore {
         ...new Set([...this.progress.endings, ...save.completedEndings]),
       ],
     };
-    const next = JSON.stringify(this.progress);
-    if (
-      persist &&
-      this.storage &&
-      !this.unreadable &&
-      next !== this.persisted
-    ) {
+    if (persist && this.storage && !this.unreadable) {
+      let merged = this.progress;
       try {
-        this.storage.setItem(this.key, next);
-        this.persisted = next;
-        this.error = "";
+        const raw = this.storage.getItem(this.key);
+        if (raw) {
+          const disk = schema.parse(JSON.parse(raw));
+          merged = {
+            formatVersion: 2,
+            gallery: [...new Set([...disk.gallery, ...this.progress.gallery])],
+            endings: [...new Set([...disk.endings, ...this.progress.endings])],
+            music: [...new Set([...disk.music, ...this.progress.music])],
+          };
+          this.progress = merged;
+        }
       } catch (error) {
-        this.error = `收藏尚未保存：${errorSentence(error)}可导出本次收藏后重试。`;
+        this.unreadable = true;
+        this.error = `收藏记录无法读取，已保留原数据：${describeError(error)}`;
+        return;
+      }
+      const next = JSON.stringify(merged);
+      if (next !== this.persisted) {
+        try {
+          this.storage.setItem(this.key, next);
+          this.persisted = next;
+          this.error = "";
+        } catch (error) {
+          this.error = `收藏尚未保存：${errorSentence(error)}可导出本次收藏后重试。`;
+        }
       }
     }
   }

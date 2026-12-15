@@ -83,6 +83,7 @@ export const rifaLocaleEn: LocalePack = {
     "gal-ed-tea": { title: "ED · 78.5°C Earl Grey & Morning Light" },
     "gal-ed-clouds": { title: "ED · Dawn Cloudsea Over Sky City" },
     "gal-ed-hand": { title: "ED · Open Hands" },
+    "gal-ed-group": { title: "ED · Dawn Group Photo by the Control Tower" },
     "gal-op-arcade": { title: "OP · Star Guardian & RPD Routine" },
     "gal-op-alert": { title: "OP · Seven-Day Fall Red Alert" },
     "gal-op-heru": { title: "OP · H.E.R.U. Signal Decryption" },

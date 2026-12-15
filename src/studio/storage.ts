@@ -1,4 +1,5 @@
 import type { AuthorProject, Profile, Section } from "./model";
+import type { StudioData } from "./investigationModel";
 import { randomId } from "../engine/id";
 export interface Draft {
   key: string;
@@ -9,6 +10,8 @@ export interface Draft {
   revision: string;
   raw: string;
   rawBase: string;
+  authoringData?: StudioData;
+  authoringRevision?: string;
   updatedAt: number;
   tab: string;
 }
@@ -69,16 +72,32 @@ export function readLayout(profile: Profile): Layout {
 let database: Promise<IDBDatabase> | undefined;
 function db() {
   return (database ||= new Promise<IDBDatabase>((resolve, reject) => {
+    let settled = false;
     const r = indexedDB.open("magickisa-studio", 1);
     r.onupgradeneeded = () =>
       r.result.createObjectStore("drafts", { keyPath: "key" });
-    r.onsuccess = () => resolve(r.result);
+    r.onsuccess = () => {
+      if (settled) {
+        try {
+          r.result.close();
+        } catch {}
+        return;
+      }
+      settled = true;
+      resolve(r.result);
+    };
     r.onerror = () => {
+      if (settled) return;
+      settled = true;
       database = undefined;
       reject(r.error);
     };
-    r.onblocked = () =>
+    r.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      database = undefined;
       reject(new Error("草稿数据库被其他页面阻塞，请关闭旧工作台后重试。"));
+    };
   }));
 }
 async function transact<T>(

@@ -100,8 +100,13 @@ import { GraphEditor } from "./GraphCanvas";
 import { useStudioData } from "./useStudioData";
 import { InvestigationPanel } from "./InvestigationPanel";
 import { TargetPicker } from "./TargetPicker";
-import { presetSave, type TestPreset } from "./investigationModel";
+import {
+  presetSave,
+  studioDataSchema,
+  type TestPreset,
+} from "./investigationModel";
 import type { EngineSave } from "../engine/types";
+import { defaultPresentationDuration } from "../engine/media";
 import { PresentationEditor } from "./PresentationEditor";
 import { ProjectDetails } from "./ProjectDetails";
 import { ProductionPanel } from "./ProductionPanel";
@@ -151,6 +156,9 @@ export function Studio() {
   const [managerOpen, setManagerOpen] = useState(() => !workspaceId());
   const [pendingWorkspace, setPendingWorkspace] =
     useState<WorkspaceItem | null>(null);
+  const [switchingWorkspace, setSwitchingWorkspace] = useState(false);
+  const switchSeqRef = useRef(0);
+  const [recording, setRecording] = useState(false);
   const profile: Profile = "modern";
   const [project, setProject] = useState<AuthorProject | null>(null),
     [saved, setSaved] = useState(""),
@@ -222,9 +230,13 @@ export function Studio() {
     ready = useRef(false),
     previewRef = useRef(preview),
     projectRef = useRef(project),
+    rawRef = useRef(raw),
+    jsonValidateSeq = useRef(0),
     saveRef = useRef<() => Promise<string | undefined>>(async () => undefined);
   previewRef.current = preview;
   projectRef.current = project;
+  rawRef.current = raw;
+  const [validatingJson, setValidatingJson] = useState(false);
   const rawDirty = raw !== rawBase;
   const savedProject = useMemo(
     () => (saved ? (JSON.parse(saved) as AuthorProject) : null),
@@ -433,6 +445,11 @@ export function Studio() {
     setRevision(d.revision);
     setRaw(d.raw);
     setRawBase(d.rawBase);
+    if (d.authoringData) {
+      const parsedAuthoring = studioDataSchema.safeParse(d.authoringData);
+      if (parsedAuthoring.success)
+        authoring.restoreDraftData(parsedAuthoring.data);
+    }
     setRecovery([]);
     setNotice("草稿已恢复；保存时会检查文件冲突。");
   }
@@ -565,10 +582,11 @@ export function Studio() {
   useEffect(() => {
     if (!project || loadedProfile.current !== profile || recovery.length)
       return;
-    if (dirty) setDraftState("草稿保留中…");
+    const anyDirty = dirty || authoring.dirty;
+    if (anyDirty) setDraftState("草稿保留中…");
     const key = draftKey.current;
     const timer = setTimeout(() => {
-      const op = dirty
+      const op = anyDirty
         ? putDraft({
             key,
             sourceId: sourceId.current,
@@ -578,16 +596,30 @@ export function Studio() {
             revision,
             raw,
             rawBase,
+            authoringData: authoring.data,
+            authoringRevision: authoring.revision,
             updatedAt: Date.now(),
             tab: tabId,
           })
         : removeDraft(key);
       void op
-        .then(() => setDraftState(dirty ? "✓ 草稿已保留" : "草稿无需保留"))
+        .then(() => setDraftState(anyDirty ? "✓ 草稿已保留" : "草稿无需保留"))
         .catch((e) => setDraftState(`草稿保留失败：${describeError(e)}`));
     }, 500);
     return () => clearTimeout(timer);
-  }, [project, saved, revision, raw, rawBase, profile, dirty, recovery]);
+  }, [
+    project,
+    saved,
+    revision,
+    raw,
+    rawBase,
+    profile,
+    dirty,
+    authoring.data,
+    authoring.dirty,
+    authoring.revision,
+    recovery,
+  ]);
   useEffect(() => {
     if (loadedProfile.current !== profile) return;
     try {
@@ -646,6 +678,7 @@ export function Studio() {
       if (data.type === "studio:error") setError(`预览：${data.error}`);
       if (data.type === "studio:notice") setNotice(data.error);
       if (data.type === "studio:time") setTimeState(data.time);
+      if (data.type === "studio:playing") setPlaying(Boolean(data.playing));
       if (data.type === "studio:skip") {
         setPlaying(false);
         setNotice("演出预览已结束。");
@@ -823,10 +856,27 @@ export function Studio() {
       setSaved(JSON.stringify(project));
       setRevision(data.revision);
       setValidated(JSON.stringify(project));
+      if (Array.isArray(data.issues)) {
+        setIssues(
+          data.issues.filter(
+            (i: { severity: string }) => i.severity === "error",
+          ),
+        );
+        setWarnings(
+          data.issues
+            .filter((i: { severity: string }) => i.severity === "warning")
+            .map((i: { message: string }) => i.message),
+        );
+      }
       setNotice(`已保存到工程。备份：${data.backup}`);
       setError("");
       return data.revision as string;
     } catch (e) {
+      const errIssues = (e as { issues?: typeof issues }).issues;
+      if (Array.isArray(errIssues)) {
+        setIssues(errIssues);
+        setValidated("");
+      }
       setError(describeError(e));
       return undefined;
     } finally {
@@ -838,6 +888,7 @@ export function Studio() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.isComposing) return;
+      if (document.querySelector('[aria-modal="true"], .st-modal')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCommandsOpen((v) => !v);
@@ -858,7 +909,8 @@ export function Studio() {
       }
       if (
         (e.ctrlKey || e.metaKey) &&
-        !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)
+        !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName) &&
+        !(e.target as HTMLElement)?.isContentEditable
       ) {
         if (e.key.toLowerCase() === "z") {
           e.preventDefault();
@@ -919,6 +971,7 @@ export function Studio() {
   useEffect(() => {
     const targetMode = section === "presentations" ? mode : "scene";
     if (
+      recording ||
       !autoPreview ||
       !previewVisible ||
       !preview ||
@@ -959,6 +1012,7 @@ export function Studio() {
     section,
     mode,
     rawDirty,
+    recording,
     profile,
     sectionLevels,
   ]);
@@ -1076,8 +1130,11 @@ export function Studio() {
   }
   function requestWorkspace(item: WorkspaceItem) {
     if (busy || job.status === "running") return;
-    if (dirty || authoring.dirty) setPendingWorkspace(item);
-    else openWorkspace(item);
+    if (dirty || authoring.dirty) {
+      switchSeqRef.current += 1;
+      setSwitchingWorkspace(false);
+      setPendingWorkspace(item);
+    } else void openWorkspace(item);
   }
   function setTime(value: number) {
     setTimeState(value);
@@ -1157,11 +1214,38 @@ export function Studio() {
       Object.values(obj).forEach(remap);
     };
     if (clone.next === node.id) clone.next = id;
+    if (clone.timeoutTarget === node.id) clone.timeoutTarget = id;
+    clone.routes?.forEach((r) => {
+      if (r.target === node.id) r.target = id;
+      remap(r.condition);
+    });
+    clone.hotspots?.forEach((h) => {
+      if (h.target === node.id) h.target = id;
+      remap(h.condition);
+    });
+    if (clone.minigame) {
+      if (clone.minigame.winTarget === node.id) clone.minigame.winTarget = id;
+      if (clone.minigame.loseTarget === node.id) clone.minigame.loseTarget = id;
+    }
     clone.choices?.forEach((c) => {
       if (c.target === node.id) c.target = id;
     });
     remap(clone.condition);
-    clone.lines.forEach((l) => remap(l.condition));
+    clone.lines.forEach((l) => {
+      remap(l.condition);
+      if (l.minigame) {
+        if (l.minigame.winTarget === node.id) l.minigame.winTarget = id;
+        if (l.minigame.loseTarget === node.id) l.minigame.loseTarget = id;
+      }
+      if (l.heru?.error) {
+        if (l.heru.error.breakTarget === node.id)
+          l.heru.error.breakTarget = id;
+        if (l.heru.error.wrongTarget === node.id)
+          l.heru.error.wrongTarget = id;
+        if (l.heru.error.timeoutTarget === node.id)
+          l.heru.error.timeoutTarget = id;
+      }
+    });
     clone.choices?.forEach((c) => remap(c.condition));
     mutate((p) => p.nodes.push(clone));
     select(id);
@@ -2065,14 +2149,22 @@ export function Studio() {
                         </div>
                         <button
                           className="primary"
+                          disabled={validatingJson}
                           onClick={async () => {
+                            const seq = ++jsonValidateSeq.current;
+                            const submittedRaw = raw;
+                            setValidatingJson(true);
                             try {
-                              const p = JSON.parse(raw);
+                              const p = JSON.parse(submittedRaw);
                               requireModernProject(p);
                               if (await validate(p)) {
+                                if (seq !== jsonValidateSeq.current) return;
                                 edit(p);
-                                setRaw(JSON.stringify(p, null, 2));
-                                setRawBase(JSON.stringify(p, null, 2));
+                                const formatted = JSON.stringify(p, null, 2);
+                                setRawBase(formatted);
+                                if (rawRef.current === submittedRaw) {
+                                  setRaw(formatted);
+                                }
                                 setLine(0);
                                 setSelected(
                                   p.nodes.some(
@@ -2094,16 +2186,20 @@ export function Studio() {
                               }
                             } catch (e) {
                               setError(describeError(e));
+                            } finally {
+                              if (seq === jsonValidateSeq.current)
+                                setValidatingJson(false);
                             }
                           }}
                         >
-                          应用 JSON 并重新开始
+                          {validatingJson ? "校验中…" : "应用 JSON 并重新开始"}
                         </button>
                       </div>
                       <textarea
                         className="st-raw-json"
                         aria-label="剧本 JSON"
                         spellCheck={false}
+                        disabled={validatingJson}
                         value={raw}
                         onChange={(e) => setRaw(e.target.value)}
                       />
@@ -2239,6 +2335,7 @@ export function Studio() {
               iframe={iframe}
               authoring={authoring}
               loaded={!!preview && preview.mode === "scene"}
+              onActiveChange={setRecording}
             />
             <ResizeHandle
               label="调整预览栏宽度"
@@ -2341,11 +2438,10 @@ export function Studio() {
                   aria-label="演出预览进度"
                   type="range"
                   min={0}
-                  max={
-                    (preview?.mode === "ending"
-                      ? project?.media.ending?.duration
-                      : project?.media.opening?.duration) || 89
-                  }
+                  max={defaultPresentationDuration(
+                    project?.media,
+                    preview?.mode === "ending" ? "ending" : "opening",
+                  )}
                   step={0.01}
                   value={time}
                   onChange={(e) => setTime(Number(e.target.value))}
@@ -2431,29 +2527,52 @@ export function Studio() {
           {pendingWorkspace && (
             <Modal
               title="切换独立项目"
-              onClose={() => setPendingWorkspace(null)}
+              onClose={() => {
+                switchSeqRef.current += 1;
+                setSwitchingWorkspace(false);
+                setPendingWorkspace(null);
+              }}
             >
               <h2>当前工程有未保存修改</h2>
               <p>请选择保存后切换，或放弃修改。未应用 JSON 需要先处理。</p>
               <button
                 className="primary"
+                disabled={switchingWorkspace}
                 onClick={async () => {
-                  if (dirty) {
-                    if (!(await save(authoring.dirty))) return;
-                  } else if (authoring.dirty && !(await authoring.save()))
-                    return;
-                  openWorkspace(pendingWorkspace);
+                  const target = pendingWorkspace;
+                  const seq = ++switchSeqRef.current;
+                  setSwitchingWorkspace(true);
+                  try {
+                    if (dirty) {
+                      if (!(await save(authoring.dirty))) return;
+                    } else if (authoring.dirty && !(await authoring.save()))
+                      return;
+                    if (seq !== switchSeqRef.current) return;
+                    await openWorkspace(target);
+                  } finally {
+                    if (seq === switchSeqRef.current)
+                      setSwitchingWorkspace(false);
+                  }
                 }}
               >
                 保存并打开项目
               </button>
               <button
                 className="danger"
-                onClick={() => openWorkspace(pendingWorkspace)}
+                disabled={switchingWorkspace}
+                onClick={() => void openWorkspace(pendingWorkspace)}
               >
                 放弃修改并打开项目
               </button>
-              <button onClick={() => setPendingWorkspace(null)}>取消</button>
+              <button
+                onClick={() => {
+                  switchSeqRef.current += 1;
+                  setSwitchingWorkspace(false);
+                  setPendingWorkspace(null);
+                }}
+              >
+                取消
+              </button>
             </Modal>
           )}
 

@@ -146,6 +146,12 @@ export function runStoryTest(
   };
   for (const node of project.nodes) {
     register(node.condition, `scene:${node.id}/condition`);
+    (node.routes ?? []).forEach((route, i) =>
+      register(
+        route.condition,
+        `scene:${node.id}/route:${i}:${route.target}/condition`,
+      ),
+    );
     for (const line of node.lines)
       register(line.condition, `line:${line.id}/condition`);
     for (const choice of node.choices ?? [])

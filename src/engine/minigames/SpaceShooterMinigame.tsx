@@ -830,7 +830,7 @@ export function SpaceShooterMinigame({
         return;
       }
       if (elapsed >= duration) {
-        finish("win");
+        finish(score >= targetScore || bossDefeated ? "win" : "lose");
         return;
       }
       rafId = requestAnimationFrame(step);

@@ -67,9 +67,19 @@ export class PlayerSlots {
   write(id: string, input: unknown) {
     if (!["auto", ...manualSlots].includes(id)) throw new Error("无效存档槽位");
     const save = importSave(input, this.project, id);
+    const recKey = recoveryKey(this.project.id, id);
+    const prevRecovery = this.storage.getItem(recKey);
     this.backup(id);
     save.savedAt = new Date().toISOString();
-    writeSave(save, this.storage);
+    try {
+      writeSave(save, this.storage);
+    } catch (error) {
+      try {
+        if (prevRecovery === null) this.storage.removeItem(recKey);
+        else this.storage.setItem(recKey, prevRecovery);
+      } catch {}
+      throw error;
+    }
     return save;
   }
   backup(id = "auto") {

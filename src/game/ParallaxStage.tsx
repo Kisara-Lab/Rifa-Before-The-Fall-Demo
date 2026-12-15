@@ -4,17 +4,22 @@ import type { ParallaxLayer } from "../engine/types";
 export interface ParallaxStageProps {
   layers: ParallaxLayer[] | undefined;
   resolveSrc: (src: string) => string;
+  reduceMotion?: boolean;
 }
 
-export function ParallaxStage({ layers, resolveSrc }: ParallaxStageProps) {
+export function ParallaxStage({
+  layers,
+  resolveSrc,
+  reduceMotion = false,
+}: ParallaxStageProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    if (!layers?.length) return;
-    if (
+    const mediaReduced =
       typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    if (!layers?.length || reduceMotion || mediaReduced) {
+      setOffset({ x: 0, y: 0 });
       return;
     }
     const onMove = (e: PointerEvent) => {
@@ -24,7 +29,7 @@ export function ParallaxStage({ layers, resolveSrc }: ParallaxStageProps) {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, [layers?.length]);
+  }, [layers?.length, reduceMotion]);
 
   if (!layers?.length) return null;
 

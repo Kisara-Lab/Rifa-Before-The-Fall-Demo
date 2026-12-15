@@ -508,6 +508,13 @@ export interface SaveState {
   completedEndings: string[];
   seenPresentations: string[];
   presentation: PresentationState | null;
+  pendingFeedback?: {
+    choiceId: string;
+    correct?: boolean;
+    message: string;
+    retryOnWrong: boolean;
+    target?: string;
+  } | null;
   audio: { volume: number; muted: boolean; currentTrackId?: string };
 }
 export interface Checkpoint extends SaveState {

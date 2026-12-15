@@ -119,8 +119,11 @@ export function flatten(value: unknown, origin: Origin, prefix = ""): Entry[] {
     if (
       Array.isArray(value) &&
       keyed.has(field) &&
-      (/^\/(nodes|characters|materials|backdrops|audio)$/.test(pointer) ||
-        /^\/nodes\/[^/]+\/(lines|choices)$/.test(pointer))
+      (/^\/(nodes|characters|materials|backdrops|audio|assets|gallery|sequences)$/.test(
+        pointer,
+      ) ||
+        /^\/nodes\/[^/]+\/(lines|choices)$/.test(pointer) ||
+        /^\/sequences\/[^/]+\/tracks$/.test(pointer))
     ) {
       const seen = new Set<string>();
       for (const item of value) {

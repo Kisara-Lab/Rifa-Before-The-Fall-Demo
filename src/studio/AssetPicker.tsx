@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { AssetFile } from "./LibraryEditors";
 import type { Profile, AuthorProject } from "./model";
@@ -46,6 +46,12 @@ export function AssetPickerProvider({
     [query, setQuery] = useState(""),
     [selected, setSelected] = useState(""),
     [uploading, setUploading] = useState(false);
+  const sessionRef = useRef(0);
+  useEffect(() => {
+    return () => {
+      sessionRef.current++;
+    };
+  }, []);
   const matches = (f: AssetFile) =>
     assetKind(f.url) === pick?.kind &&
     f.url.toLowerCase().includes(query.toLowerCase());
@@ -58,6 +64,7 @@ export function AssetPickerProvider({
   return (
     <PickerContext.Provider
       value={(p) => {
+        sessionRef.current++;
         setQuery("");
         setSelected("");
         setPick(p);
@@ -67,7 +74,10 @@ export function AssetPickerProvider({
       {pick && (
         <Modal
           title={`选择${{ image: "图片", audio: "音频", lyrics: "字幕", video: "视频" }[pick.kind]}`}
-          onClose={() => setPick(null)}
+          onClose={() => {
+            sessionRef.current++;
+            setPick(null);
+          }}
         >
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <input
@@ -89,12 +99,19 @@ export function AssetPickerProvider({
                     const file = e.target.files?.[0];
                     e.target.value = "";
                     if (!file) return;
+                    const session = sessionRef.current;
+                    const expectedKind = pick.kind;
                     setUploading(true);
                     try {
                       const url = await onUpload(file);
-                      setSelected(url);
+                      if (
+                        sessionRef.current === session &&
+                        assetKind(url) === expectedKind
+                      ) {
+                        setSelected(url);
+                      }
                     } finally {
-                      setUploading(false);
+                      if (sessionRef.current === session) setUploading(false);
                     }
                   }}
                 />
@@ -152,8 +169,10 @@ export function AssetPickerProvider({
           )}
           <button
             className="primary"
-            disabled={!selected}
+            disabled={!selected || assetKind(selected) !== pick.kind}
             onClick={() => {
+              if (!selected || assetKind(selected) !== pick.kind) return;
+              sessionRef.current++;
               pick.choose(selected);
               setPick(null);
             }}

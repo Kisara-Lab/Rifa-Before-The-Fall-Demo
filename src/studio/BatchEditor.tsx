@@ -1,5 +1,5 @@
 import { describeError } from "../engine/errors";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StoryProject } from "../engine/types";
 import {
   applyReplacements,
@@ -30,6 +30,13 @@ export function BatchEditor({
     [raw, setRaw] = useState(""),
     [importing, setImporting] = useState<string[] | null>(null);
   const [page, setPage] = useState(0);
+  const rawSeqRef = useRef(0);
+  useEffect(
+    () => () => {
+      rawSeqRef.current += 1;
+    },
+    [],
+  );
   const invalidate = () => {
     setRows([]);
     setSelected(new Set());
@@ -182,6 +189,7 @@ export function BatchEditor({
         aria-label="待导入多行台词"
         value={raw}
         onChange={(e) => {
+          rawSeqRef.current += 1;
           setRaw(e.target.value);
           setImporting(null);
         }}
@@ -194,17 +202,21 @@ export function BatchEditor({
           onChange={async (e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (file)
+            if (file) {
+              const seq = ++rawSeqRef.current;
               try {
-                setRaw(
-                  new TextDecoder("utf-8", { fatal: true }).decode(
-                    await file.arrayBuffer(),
-                  ),
-                );
+                const decoded = new TextDecoder("utf-8", {
+                  fatal: true,
+                }).decode(await file.arrayBuffer());
+                if (seq !== rawSeqRef.current) return;
+                setRaw(decoded);
                 setImporting(null);
+                setError("");
               } catch {
+                if (seq !== rawSeqRef.current) return;
                 setError("无法按 UTF-8 读取文件。");
               }
+            }
           }}
         />
       </label>

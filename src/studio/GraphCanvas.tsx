@@ -152,9 +152,14 @@ function GraphWorkspace({
   const node = index.byId.get(selected) ?? project.nodes[0],
     edge = index.edges.find((e) => e.key === edgeKey),
     owner = edge ? index.byId.get(edge.from) : node,
-    choice = edge?.id
-      ? owner?.choices?.find((c) => c.id === edge.id)
-      : undefined;
+    choice =
+      edge?.kind === "choice" && edge.id
+        ? owner?.choices?.find((c) => c.id === edge.id)
+        : undefined,
+    route =
+      edge?.kind === "route" && edge.id
+        ? owner?.routes?.find((r) => r.id === edge.id)
+        : undefined;
   const positions = useMemo(
     () => graphLayout(project.nodes, index.edges),
     [project.nodes.map((n) => n.id).join("\0")],
@@ -614,7 +619,8 @@ function GraphWorkspace({
                   e.kind === "route" ? false : ("target" as const),
                 label:
                   e.label +
-                  (index.byId.get(e.from)?.choices?.find((c) => c.id === e.id)
+                  (e.kind === "choice" &&
+                  index.byId.get(e.from)?.choices?.find((c) => c.id === e.id)
                     ?.once
                     ? " · 仅一次"
                     : "") +
@@ -871,6 +877,39 @@ function GraphWorkspace({
                   >
                     删除分支及其条件和效果
                   </button>
+                </>
+              ) : edge?.kind === "route" ? (
+                <>
+                  <p>
+                    条件路由 · {edge.label} → {edge.to}
+                  </p>
+                  <button
+                    onClick={() => {
+                      const nextId = edge.to;
+                      setEdgeKey("");
+                      onSelect(nextId);
+                    }}
+                  >
+                    查看目标场景
+                  </button>
+                  {route ? (
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        patch({
+                          ...owner,
+                          routes: owner.routes?.filter(
+                            (r) => r.id !== route.id,
+                          ),
+                        });
+                        setEdgeKey("");
+                      }}
+                    >
+                      删除这条条件路由
+                    </button>
+                  ) : (
+                    <p>该自动连线由小游戏 / H.E.R.U. / 评估配置生成，请在完整剧本中修改。</p>
+                  )}
                 </>
               ) : (
                 <>

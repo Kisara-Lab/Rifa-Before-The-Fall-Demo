@@ -60,9 +60,9 @@ export class StoryRuntime {
     private observeCondition?: Parameters<typeof evaluateCondition>[4],
     private onSkipLine?: (nodeId: string, lineId: string) => void,
   ) {
+    this.pendingFeedback = this.save.pendingFeedback ?? null;
     this.enter();
     this.skipHidden();
-    this.scheduleMinigame();
     this.syncPosition();
   }
   get node() {
@@ -181,6 +181,7 @@ export class StoryRuntime {
     this.save.lineId = this.line?.id ?? null;
     this.save.phase = this.line ? "line" : "exits";
     this.scheduleSequence();
+    this.scheduleMinigame();
     return this.save;
   }
   private scheduleSequence() {
@@ -235,6 +236,7 @@ export class StoryRuntime {
     ];
     this.save.sequence = null;
     this.scheduleSequence();
+    this.scheduleMinigame();
   }
   private complete(checkpoint = false) {
     if (this.save.completed) return;
@@ -400,7 +402,13 @@ export class StoryRuntime {
     }
     if (
       hotspot.condition &&
-      !evaluateCondition(hotspot.condition, this.save.variables)
+      !evaluateCondition(
+        hotspot.condition,
+        this.save.variables,
+        this.save.visitedNodes,
+        this.save,
+        this.observeCondition,
+      )
     ) {
       return this.syncPosition();
     }
@@ -477,13 +485,26 @@ export class StoryRuntime {
     };
   }
   timeoutChoice() {
-    if (this.node.timeoutTarget) {
-      this.checkpoint({
-        speaker: "限时抉择",
-        text: "超时未作答",
-      });
-      this.move(this.node.timeoutTarget);
-      return this.syncPosition();
+    if (this.node?.timeoutTarget) {
+      const target = this.findNode(this.node.timeoutTarget);
+      if (
+        target &&
+        evaluateCondition(
+          target.condition,
+          this.save.variables,
+          this.save.visitedNodes,
+          this.save,
+          this.observeCondition,
+        )
+      ) {
+        this.checkpoint({
+          speaker: "限时抉择",
+          text: "超时未作答",
+        });
+        this.complete();
+        this.move(this.node.timeoutTarget);
+        return this.syncPosition();
+      }
     }
     const first = this.choices[0];
     if (first) {
@@ -493,6 +514,7 @@ export class StoryRuntime {
   }
   private move(id: string, same = false) {
     this.pendingFeedback = null;
+    this.save.pendingFeedback = null;
     this.pendingMinigame = null;
     if (!same) this.completedMinigameTokens.clear();
     this.save.sequence = null;
@@ -505,7 +527,6 @@ export class StoryRuntime {
     this.save.visitedNodes = [...new Set([...this.save.visitedNodes, id])];
     if (!same) this.enter();
     this.skipHidden();
-    this.scheduleMinigame();
   }
   advance() {
     if (this.pendingMinigame) return this.syncPosition();
@@ -612,6 +633,7 @@ export class StoryRuntime {
           message: formatStoryText(c.feedback.message, this.save.variables),
           retryOnWrong: true,
         };
+        this.save.pendingFeedback = this.pendingFeedback;
         return this.syncPosition();
       }
       this.checkpoint({ speaker: "选择", text: c.label });
@@ -625,6 +647,7 @@ export class StoryRuntime {
         retryOnWrong: false,
         target: c.target,
       };
+      this.save.pendingFeedback = this.pendingFeedback;
       return this.syncPosition();
     }
     this.checkpoint({ speaker: "选择", text: c.label });
@@ -638,6 +661,7 @@ export class StoryRuntime {
     const fb = this.pendingFeedback;
     if (!fb) return this.syncPosition();
     this.pendingFeedback = null;
+    this.save.pendingFeedback = null;
     if (!fb.retryOnWrong && fb.target) {
       this.move(fb.target, fb.target === this.save.nodeId);
     }
@@ -725,6 +749,8 @@ export class StoryRuntime {
   }
   rollback(index = this.save.history.length - 1) {
     this.pendingFeedback = null;
+    this.pendingMinigame = null;
+    this.completedMinigameTokens.clear();
     const point = this.save.history[index];
     if (!point) return this.syncPosition();
     const { id, createdAt, speaker, text, section, ...state } = point;
@@ -752,6 +778,7 @@ export class StoryRuntime {
       ],
       history: this.save.history.slice(0, index),
     };
+    this.pendingFeedback = this.save.pendingFeedback ?? null;
     return this.syncPosition();
   }
   jump(nodeId: string, lineIndex = 0) {
@@ -810,7 +837,10 @@ export class StoryRuntime {
   }
   restore(input: unknown) {
     this.pendingFeedback = null;
+    this.pendingMinigame = null;
+    this.completedMinigameTokens.clear();
     this.save = importSave(input, this.project, this.save.slotId);
+    this.pendingFeedback = this.save.pendingFeedback ?? null;
     this.enter();
     this.skipHidden();
     return this.syncPosition();

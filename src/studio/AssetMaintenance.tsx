@@ -35,26 +35,36 @@ export function AssetMaintenance({
   const [history, setHistory] = useState<
     { id: string; url: string; createdAt: string }[]
   >([]);
-  const abort = useRef<AbortController>();
+  const abort = useRef<AbortController>(),
+    inspectSeq = useRef(0),
+    urlRef = useRef(url);
+  urlRef.current = url;
+  const activeInfo = info && info.url === url ? info : undefined;
   useEffect(() => {
+    const seq = ++inspectSeq.current;
     setInfo(undefined);
     setFile(undefined);
     setConfirm(undefined);
     if (!url || dirty) return;
-    let active = true;
     void studioRequest("modern", `assets/inspect?url=${encodeURIComponent(url)}`)
       .then((next) => {
-        if (active) {
+        if (
+          seq === inspectSeq.current &&
+          urlRef.current === url &&
+          next?.url === url
+        ) {
           setInfo(next);
           setError("");
         }
       })
       .catch(() => {});
-    return () => {
-      active = false;
-    };
   }, [url, dirty]);
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    return () => {
+      inspectSeq.current++;
+      abort.current?.abort();
+    };
+  }, []);
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setError("");
@@ -83,27 +93,34 @@ export function AssetMaintenance({
         disabled={!url || busy}
         onClick={() =>
           void run(async () => {
-            setInfo(
-              await studioRequest(
-                "modern",
-                `assets/inspect?url=${encodeURIComponent(url)}`,
-              ),
+            const seq = ++inspectSeq.current;
+            const targetUrl = url;
+            const next = await studioRequest(
+              "modern",
+              `assets/inspect?url=${encodeURIComponent(targetUrl)}`,
             );
+            if (
+              seq !== inspectSeq.current ||
+              urlRef.current !== targetUrl ||
+              next?.url !== targetUrl
+            )
+              return;
+            setInfo(next);
             setMessage("");
           })
         }
       >
         检查选中素材
       </button>
-      {info && (
+      {activeInfo && (
         <>
           <p>
-            {info.bytes} 字节 · SHA256{" "}
-            <code style={{ overflowWrap: "anywhere" }}>{info.sha256}</code>
+            {activeInfo.bytes} 字节 · SHA256{" "}
+            <code style={{ overflowWrap: "anywhere" }}>{activeInfo.sha256}</code>
           </p>
-          <p>{info.references.length} 处已保存引用</p>
+          <p>{activeInfo.references.length} 处已保存引用</p>
           <ul>
-            {info.references.map((ref, i) => (
+            {activeInfo.references.map((ref, i) => (
               <li key={i}>
                 {ref.label} · {ref.field}
               </li>
@@ -127,7 +144,7 @@ export function AssetMaintenance({
             检查替换确认
           </button>
           <button
-            disabled={busy || dirty || !!info.references.length}
+            disabled={busy || dirty || !!activeInfo.references.length}
             onClick={() => setConfirm("remove")}
           >
             删除无引用素材
@@ -170,7 +187,7 @@ export function AssetMaintenance({
       </div>
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      {confirm && info && (
+      {confirm && activeInfo && (
         <Modal
           title={confirm === "replace" ? "确认原位替换素材" : "确认删除素材"}
           onClose={() => {
@@ -178,9 +195,9 @@ export function AssetMaintenance({
           }}
         >
           <p>
-            {info.url} ·{" "}
+            {activeInfo.url} ·{" "}
             {confirm === "replace"
-              ? `将使用 ${file?.name} 替换，影响 ${info.references.length} 处引用。`
+              ? `将使用 ${file?.name} 替换，影响 ${activeInfo.references.length} 处引用。`
               : "文件将从素材目录移除。"}
             旧文件先保存到素材历史。
           </p>
@@ -191,9 +208,9 @@ export function AssetMaintenance({
                 if (confirm === "replace" && file) {
                   abort.current = new AbortController();
                   const query = new URLSearchParams({
-                    url: info.url,
-                    revision: info.revision,
-                    sha256: info.sha256,
+                    url: activeInfo.url,
+                    revision: activeInfo.revision,
+                    sha256: activeInfo.sha256,
                     name: file.name,
                   });
                   const response = await fetch(
@@ -207,7 +224,7 @@ export function AssetMaintenance({
                   const result = await response.json();
                   if (!response.ok)
                     throw new Error(result.error || "素材替换失败");
-                } else await studioRequest("modern", "assets/remove", info);
+                } else await studioRequest("modern", "assets/remove", activeInfo);
                 setConfirm(undefined);
                 setInfo(undefined);
                 setFile(undefined);

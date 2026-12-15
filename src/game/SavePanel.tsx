@@ -1,6 +1,6 @@
 import { describeError, errorSentence } from "../engine/errors";
 import { t } from "../engine/i18n";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { EngineSave, StoryProject } from "../engine/types";
 import { importSave } from "../engine/save";
 import { PlayerSlots, manualSlots, saveSummary } from "./persistence";
@@ -35,6 +35,12 @@ export function SavePanel({
   const [version, refresh] = useState(0),
     [error, setError] = useState(""),
     [incoming, setIncoming] = useState<EngineSave>();
+  const importSeqRef = useRef(0);
+  useEffect(() => {
+    return () => {
+      importSeqRef.current++;
+    };
+  }, []);
   const run = (action: () => void) => {
     try {
       action();
@@ -68,19 +74,24 @@ export function SavePanel({
             onChange={async (e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
-              if (file)
-                try {
-                  setIncoming(
-                    importSave(JSON.parse(await file.text()), project),
-                  );
-                  setError("");
-                } catch (err) {
-                  setError(
-                    t(locale, "saves.importError", {
-                      err: describeError(err),
-                    }),
-                  );
-                }
+              if (!file) return;
+              const seq = ++importSeqRef.current;
+              try {
+                const parsed = importSave(
+                  JSON.parse(await file.text()),
+                  project,
+                );
+                if (seq !== importSeqRef.current) return;
+                setIncoming(parsed);
+                setError("");
+              } catch (err) {
+                if (seq !== importSeqRef.current) return;
+                setError(
+                  t(locale, "saves.importError", {
+                    err: describeError(err),
+                  }),
+                );
+              }
             }}
           />
         </label>
@@ -118,7 +129,12 @@ export function SavePanel({
             })}
           </strong>
           <p>{t(locale, "saves.pendingImportHint")}</p>
-          <button onClick={() => setIncoming(undefined)}>
+          <button
+            onClick={() => {
+              importSeqRef.current++;
+              setIncoming(undefined);
+            }}
+          >
             {t(locale, "saves.cancelImport")}
           </button>
         </div>

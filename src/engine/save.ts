@@ -45,6 +45,16 @@ export const stateSchema = z.object({
       position: z.number().nonnegative().optional(),
     })
     .nullable(),
+  pendingFeedback: z
+    .object({
+      choiceId: z.string(),
+      correct: z.boolean().optional(),
+      message: z.string(),
+      retryOnWrong: z.boolean(),
+      target: z.string().optional(),
+    })
+    .nullable()
+    .default(null),
   audio: z.object({
     volume: z.number().min(0).max(1),
     muted: z.boolean(),
@@ -108,6 +118,7 @@ export function createSave(project: StoryProject, slotId = "auto"): EngineSave {
     completedEndings: [],
     seenPresentations: [],
     presentation: null,
+    pendingFeedback: null,
     sequence: null,
     sequenceTokens: [],
     audio: { volume: 1, muted: false },
@@ -184,6 +195,11 @@ function validPosition(
     throw new Error("存档包含已删除的节点。");
   if (state.presentation && !lookups.nodes.has(state.presentation.nodeId))
     throw new Error("演出节点不存在。");
+  if (
+    state.pendingFeedback?.target &&
+    !lookups.nodes.has(state.pendingFeedback.target)
+  )
+    throw new Error("存档待跳转节点不存在。");
 }
 export function importSave(
   input: unknown,

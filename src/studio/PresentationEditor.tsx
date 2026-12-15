@@ -4,6 +4,7 @@ import { assetUrl } from "./model";
 import { Card, Field } from "./fields";
 import { useRef, useState } from "react";
 import { PickAsset, registerBackdrop } from "./AssetPicker";
+import { defaultPresentationDuration } from "../engine/media";
 export type PresentationMode = "dedication" | "opening" | "ending";
 export function PresentationEditor({
   project,
@@ -33,9 +34,14 @@ export function PresentationEditor({
   const opening = media.opening || {},
     ending = media.ending || {},
     dedication = media.dedication || {};
+  const rawDuration = mode === "opening" ? opening.duration : ending.duration;
   const configuredDuration =
-    (mode === "opening" ? opening.duration : ending.duration) ??
-    (mode === "opening" ? 89 : 198);
+    rawDuration === undefined
+      ? defaultPresentationDuration(
+          media,
+          mode === "opening" ? "opening" : "ending",
+        )
+      : rawDuration;
   const duration =
     Number.isFinite(configuredDuration) && configuredDuration > 0
       ? configuredDuration
@@ -291,7 +297,9 @@ export function PresentationEditor({
                       }}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (!dragMoved.current) setTime(cue.at);
+                        const wasDrag = dragMoved.current && e.detail > 0;
+                        dragMoved.current = false;
+                        if (!wasDrag) setTime(cue.at);
                         setCueIndex(i);
                       }}
                       onPointerDown={(e) => {
@@ -329,11 +337,15 @@ export function PresentationEditor({
                         };
                         const cancel = () => {
                           cleanup();
+                          dragMoved.current = false;
                           element.style.left = `${(cue.at / duration) * 100}%`;
                         };
                         const end = () => {
                           cleanup();
                           if (!dragMoved.current) return;
+                          window.setTimeout(() => {
+                            dragMoved.current = false;
+                          }, 0);
                           setCueIndex(i);
                           setTime(next);
                           if (mode === "opening")

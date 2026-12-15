@@ -1,4 +1,5 @@
 import { describeError } from "../engine/errors";
+import { defaultPresentationDuration, resolveAsset } from "../engine/media";
 import {
   mapProjectResources,
   deploymentResource,
@@ -43,8 +44,14 @@ function previewProject(input) {
 }
 function Director({ Component, data }) {
   const [time, setTime] = useState(data.time || 0),
+    [playing, setPlaying] = useState(false),
     audio = useRef(null),
     requestedTime = useRef(data.time || 0);
+  const mediaConfig =
+    data.mode === "ending" ? project.media?.ending : project.media?.opening;
+  const hasAudio =
+    (data.mode === "opening" || data.mode === "ending") &&
+    Boolean(mediaConfig?.audio);
   useEffect(() => {
     const listener = (e) => {
       if (e.origin !== location.origin || e.source !== parent) return;
@@ -55,23 +62,48 @@ function Director({ Component, data }) {
           audio.current.currentTime = e.data.time;
       }
       if (e.data.type === "studio:play") {
-        if (e.data.play)
-          audio.current?.play().catch((e) =>
-            send({
-              type:
-                e.name === "NotAllowedError" ? "studio:notice" : "studio:error",
-              error:
-                e.name === "NotAllowedError"
-                  ? "预览音频被浏览器阻止，请在预览画面中点击后重试播放。"
-                  : `音频无法播放：${describeError(e)}`,
-            }),
-          );
-        else audio.current?.pause();
+        if (e.data.play) {
+          if (hasAudio) {
+            const p = audio.current?.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                setPlaying(true);
+                send({ type: "studio:playing", playing: true });
+              }).catch((err) => {
+                setPlaying(false);
+                send({ type: "studio:playing", playing: false });
+                send({
+                  type:
+                    err.name === "NotAllowedError"
+                      ? "studio:notice"
+                      : "studio:error",
+                  error:
+                    err.name === "NotAllowedError"
+                      ? "预览音频被浏览器阻止，请在预览画面中点击后重试播放。"
+                      : `音频无法播放：${describeError(err)}`,
+                });
+              });
+            } else {
+              setPlaying(false);
+              send({ type: "studio:playing", playing: false });
+            }
+          } else if (data.mode === "opening" || data.mode === "ending") {
+            setPlaying(true);
+            send({ type: "studio:playing", playing: true });
+          } else {
+            setPlaying(false);
+            send({ type: "studio:playing", playing: false });
+          }
+        } else {
+          audio.current?.pause();
+          setPlaying(false);
+          send({ type: "studio:playing", playing: false });
+        }
       }
     };
     window.addEventListener("message", listener);
     return () => window.removeEventListener("message", listener);
-  }, []);
+  }, [hasAudio, data.mode]);
   useEffect(() => {
     const a = audio.current;
     if (!a) return;
@@ -83,17 +115,58 @@ function Director({ Component, data }) {
         time: a.currentTime,
       });
     };
+    const onPlay = () => {
+      setPlaying(true);
+      send({ type: "studio:playing", playing: true });
+    };
+    const onPause = () => {
+      setPlaying(false);
+      send({ type: "studio:playing", playing: false });
+    };
     a.addEventListener("timeupdate", update);
-    const ended = () =>
+    a.addEventListener("play", onPlay);
+    a.addEventListener("pause", onPause);
+    const ended = () => {
+      setPlaying(false);
+      send({ type: "studio:playing", playing: false });
       send({
         type: "studio:skip",
       });
+    };
     a.addEventListener("ended", ended);
     return () => {
       a.removeEventListener("timeupdate", update);
+      a.removeEventListener("play", onPlay);
+      a.removeEventListener("pause", onPause);
       a.removeEventListener("ended", ended);
     };
-  }, []);
+  }, [hasAudio]);
+  useEffect(() => {
+    if (
+      !playing ||
+      hasAudio ||
+      (data.mode !== "opening" && data.mode !== "ending")
+    )
+      return;
+    const duration = defaultPresentationDuration(project.media, data.mode);
+    let last = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = Math.max(0, (now - last) / 1000);
+      last = now;
+      const next = Math.min(duration, requestedTime.current + dt);
+      requestedTime.current = next;
+      setTime(next);
+      send({ type: "studio:time", time: next });
+      if (next >= duration) {
+        window.clearInterval(timer);
+        setPlaying(false);
+        send({ type: "studio:playing", playing: false });
+        send({ type: "studio:skip" });
+      }
+    }, 33);
+    return () => window.clearInterval(timer);
+  }, [playing, hasAudio, data.mode]);
   useEffect(() => {
     const a = audio.current;
     if (!a) return;
@@ -110,16 +183,11 @@ function Director({ Component, data }) {
       time={time}
       pageIndex={data.pageIndex || 0}
       audioRef={audio}
-      resolveAsset={(s) =>
-        s.startsWith("/")
-          ? s
-          : project.backdrops.find((b) => b.id === s)?.src ||
-            fileUrl(
-              `${project.resources.assetsBase || "/assets/generated"}/${s}.png`,
-            )
-      }
+      resolveAsset={(s) => fileUrl(resolveAsset(project, s))}
       onSkip={() => {
         audio.current?.pause();
+        setPlaying(false);
+        send({ type: "studio:playing", playing: false });
         send({
           type: "studio:skip",
         });
@@ -176,7 +244,7 @@ window.addEventListener("message", async (e) => {
             save: store.getSnapshot(),
           }),
         );
-        root.render(<GameSession store={store} embedded />);
+        root.render(<GameSession store={store} embedded mapResource={fileUrl} />);
         send({
           type: "studio:state",
           save: store.getSnapshot(),

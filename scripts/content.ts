@@ -87,6 +87,9 @@ export function resourceReferences(p: StoryProject): string[] {
         p.media.ending?.lyrics,
         ...Object.values(p.media.chapterMusic || {}),
         ...(p.media.musicGallery || []).map((m) => m.src),
+        ...(p.minigames ?? [])
+          .filter((m) => m.mode === "iframe" && m.src)
+          .map((m) => m.src!),
       ]
         .filter((s): s is string => !!s)
         .map(resourcePath),

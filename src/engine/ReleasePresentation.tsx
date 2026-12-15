@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject, CSSProperties } from "react";
 import type { StoryProject } from "./types";
 import { validPublicLink } from "./links";
+import { defaultPresentationDuration } from "./media";
 import { t } from "./i18n";
 export function ReleasePresentation({
   project,
@@ -72,7 +73,7 @@ export function ReleasePresentation({
           ],
       L = w.images || [],
       h = x.reduce((k, C) => (time >= C.at ? C : k), x[0]),
-      dur = w.duration || Math.max(1, L.length * 12),
+      dur = defaultPresentationDuration(media, "opening"),
       slotDur = L.length ? dur / L.length : 14,
       d = L.length ? Math.min(L.length - 1, Math.floor(time / slotDur)) : -1,
       p = w.credits;
@@ -154,7 +155,7 @@ export function ReleasePresentation({
     v = c.lines || [],
     y = v.length ? v.reduce((w, x) => (time >= x.at ? x : w), v[0]) : void 0,
     edImages = c.images?.length ? c.images : c.image ? [c.image] : [],
-    edDur = c.duration || 42,
+    edDur = defaultPresentationDuration(media, "ending"),
     edSlot = edImages.length ? edDur / edImages.length : 14,
     edIdx = edImages.length
       ? Math.min(edImages.length - 1, Math.floor(time / edSlot))

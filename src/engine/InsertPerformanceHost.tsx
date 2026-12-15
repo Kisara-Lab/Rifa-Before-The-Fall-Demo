@@ -544,14 +544,14 @@ export function InsertPerformanceHost({
 
       // Fire any crossed SE cues
       if (!pausedRef.current && perf.seCues?.length) {
-        for (const se of perf.seCues) {
+        for (const [idx, se] of perf.seCues.entries()) {
           if (
-            !firedSeRef.current.has(se.at) &&
+            !firedSeRef.current.has(idx) &&
             prevTime < se.at &&
             nextTime >= se.at &&
             nextTime - prevTime < 1.5
           ) {
-            firedSeRef.current.add(se.at);
+            firedSeRef.current.add(idx);
             onPlaySeRef.current?.(se.trackId);
           }
         }
@@ -734,13 +734,13 @@ export function InsertPerformanceHost({
     setTrackTime(clamped);
 
     if (clamped < prev) {
-      for (const se of performance.seCues ?? []) {
-        if (se.at > clamped) firedSeRef.current.delete(se.at);
+      for (const [idx, se] of (performance.seCues ?? []).entries()) {
+        if (se.at > clamped) firedSeRef.current.delete(idx);
       }
     } else {
-      for (const se of performance.seCues ?? []) {
-        if (Math.abs(clamped - se.at) < 0.25 && !firedSeRef.current.has(se.at)) {
-          firedSeRef.current.add(se.at);
+      for (const [idx, se] of (performance.seCues ?? []).entries()) {
+        if (Math.abs(clamped - se.at) < 0.25 && !firedSeRef.current.has(idx)) {
+          firedSeRef.current.add(idx);
           onPlaySe?.(se.trackId);
         }
       }

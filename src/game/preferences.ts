@@ -64,15 +64,22 @@ export function readPreferences(
   return p;
 }
 export function graphemes(text: string, locale = "zh-CN") {
+  if (typeof Intl === "undefined" || typeof Intl.Segmenter !== "function") {
+    return Array.from(text);
+  }
   try {
     return Array.from(
       new Intl.Segmenter(locale, { granularity: "grapheme" }).segment(text),
       (entry) => entry.segment,
     );
   } catch {
-    return Array.from(
-      new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text),
-      (entry) => entry.segment,
-    );
+    try {
+      return Array.from(
+        new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text),
+        (entry) => entry.segment,
+      );
+    } catch {
+      return Array.from(text);
+    }
   }
 }

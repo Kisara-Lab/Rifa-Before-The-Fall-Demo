@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { StoryProject, PresentationState } from "./types";
 import { ReleasePresentation } from "./ReleasePresentation";
-import { resolveAsset } from "./media";
+import { defaultPresentationDuration, resolveAsset } from "./media";
 import { SequenceClock, sequenceSchema } from "./sequence";
 import { t } from "./i18n";
 
@@ -27,8 +27,10 @@ export function PresentationHost({
     presentation.id === "opening"
       ? project.media.opening
       : project.media.ending;
-  const duration =
-    media?.duration ?? (presentation.id === "opening" ? 89 : 198);
+  const duration = defaultPresentationDuration(
+    project.media,
+    presentation.id,
+  );
   const [time, setTime] = useState(
     Math.min(presentation.position || 0, duration),
   );

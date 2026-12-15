@@ -1,5 +1,20 @@
 import type { StoryProject } from "./types";
 import { resolveImage, keywordMatches } from "./resource.js";
+export function defaultPresentationDuration(
+  media: StoryProject["media"] | undefined,
+  mode: "opening" | "ending",
+): number {
+  const configured =
+    mode === "opening" ? media?.opening?.duration : media?.ending?.duration;
+  if (
+    typeof configured === "number" &&
+    Number.isFinite(configured) &&
+    configured > 0
+  ) {
+    return configured;
+  }
+  return mode === "opening" ? 89 : 198;
+}
 export function resolveAsset(p: StoryProject, s: string) {
   return resolveImage(p, s);
 }

@@ -72,6 +72,16 @@ export function renameVariable(
             ? `{{${key(name.trim(), `${field}.text`)}}}`
             : match,
       );
+      if (line.heru?.error) {
+        effects(line.heru.error.onBreak, `${field}.heru.error.onBreak`);
+        effects(line.heru.error.onWrong, `${field}.heru.error.onWrong`);
+        effects(line.heru.error.onTimeout, `${field}.heru.error.onTimeout`);
+      }
+    }
+    for (const hotspot of node.hotspots ?? []) {
+      const hPath = `${path}.hotspots.${hotspot.id}`;
+      condition(hotspot.condition, `${hPath}.condition`);
+      effects(hotspot.effects, `${hPath}.effects`);
     }
     for (const route of node.routes ?? []) {
       condition(route.condition, `${path}.routes.${route.id}.condition`);
@@ -118,6 +128,9 @@ export function renameVariable(
   });
   p.materials.forEach((item) =>
     condition(item.unlock, `materials.${item.id}.unlock`),
+  );
+  p.syntheses?.forEach((syn, i) =>
+    effects(syn.effects, `syntheses.${i}.effects`),
   );
   p.gallery?.forEach((item) =>
     condition(item.unlock, `gallery.${item.id}.unlock`),

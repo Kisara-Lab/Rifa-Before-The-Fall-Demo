@@ -6,10 +6,12 @@ export function PreviewRecorder({
   iframe,
   authoring,
   loaded,
+  onActiveChange,
 }: {
   iframe: RefObject<HTMLIFrameElement>;
   authoring: StudioDataController;
   loaded: boolean;
+  onActiveChange?: (active: boolean) => void;
 }) {
   const [active, setActive] = useState(false),
     [name, setName] = useState("预览录制路线"),
@@ -18,6 +20,9 @@ export function PreviewRecorder({
   useEffect(() => {
     if (!loaded) setActive(false);
   }, [loaded]);
+  useEffect(() => {
+    onActiveChange?.(active);
+  }, [active, onActiveChange]);
   useEffect(() => {
     const receive = (e: MessageEvent) => {
       if (

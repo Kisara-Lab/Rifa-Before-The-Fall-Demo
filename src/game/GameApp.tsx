@@ -218,12 +218,14 @@ export function GameSession({
   storage,
   onRelease,
   baseProject,
+  mapResource,
 }: {
   store: EngineStore;
   embedded?: boolean;
   storage?: PlayerStorage;
   onRelease?: () => void;
   baseProject?: StoryProject;
+  mapResource?: (value: string) => string;
 }) {
   const save = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const baseRef = useRef({ store, raw: baseProject ?? store.project });
@@ -250,8 +252,11 @@ export function GameSession({
     Record<string, LocalePack>
   >({});
   const resolveDeploymentSrc = useCallback(
-    (s: string) => deploymentResource(s, import.meta.env.BASE_URL) || s,
-    [],
+    (s: string) =>
+      (mapResource
+        ? mapResource(s)
+        : deploymentResource(s, import.meta.env.BASE_URL)) || s,
+    [mapResource],
   );
   const [splash, setSplash] = useState(false);
   const ready = useCallback(() => setSplash(false), []);
@@ -318,11 +323,7 @@ export function GameSession({
   );
   useEffect(() => {
     const option = availableLocales.find((l) => l.code === activeLocale);
-    if (
-      !option?.src ||
-      rawProject.i18n?.packs?.[activeLocale] ||
-      externalPacks[activeLocale]
-    ) {
+    if (!option?.src || externalPacks[activeLocale]) {
       return;
     }
     const controller = new AbortController();
@@ -338,11 +339,7 @@ export function GameSession({
             if (!nodeOverlay.lines) continue;
             for (const lineOverlay of Object.values(nodeOverlay.lines)) {
               if (lineOverlay.voice) {
-                lineOverlay.voice =
-                  deploymentResource(
-                    lineOverlay.voice,
-                    import.meta.env.BASE_URL,
-                  ) || lineOverlay.voice;
+                lineOverlay.voice = resolveDeploymentSrc(lineOverlay.voice);
               }
             }
           }
@@ -351,7 +348,7 @@ export function GameSession({
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [activeLocale, availableLocales, rawProject, externalPacks]);
+  }, [activeLocale, availableLocales, externalPacks, resolveDeploymentSrc]);
   const project = useMemo(
     () =>
       applyLocalePack(rawProject, activeLocale, externalPacks[activeLocale]),
@@ -468,21 +465,28 @@ export function GameSession({
   );
   useEffect(() => {
     const limit = node?.choiceTimeLimit;
-    if (
-      !started ||
-      !limit ||
-      !choices.length ||
-      store.runtime.pendingMinigame ||
-      activeMenuMinigame ||
-      panel ||
-      confirmation
-    ) {
+    if (!started || !limit || !choices.length) {
       setChoiceTimeLeft(0);
       return;
     }
     setChoiceTimeLeft(limit);
+  }, [started, node?.id, node?.choiceTimeLimit, choices.length > 0]);
+  const choiceTimerPaused = Boolean(
+    store.runtime.pendingMinigame ||
+      activeMenuMinigame ||
+      panel ||
+      confirmation ||
+      save.presentation ||
+      save.sequence,
+  );
+  useEffect(() => {
+    const limit = node?.choiceTimeLimit;
+    if (!started || !limit || !choices.length || choiceTimerPaused) {
+      return;
+    }
     const id = window.setInterval(() => {
       setChoiceTimeLeft((prev) => {
+        if (prev <= 0) return 0;
         const next = Math.max(0, +(prev - 0.1).toFixed(1));
         if (next === 0) {
           queueMicrotask(() => store.timeoutChoice());
@@ -495,11 +499,8 @@ export function GameSession({
     started,
     node?.id,
     node?.choiceTimeLimit,
-    choices.length,
-    store.runtime.pendingMinigame,
-    activeMenuMinigame,
-    panel,
-    confirmation,
+    choices.length > 0,
+    choiceTimerPaused,
     store,
   ]);
   const invoke = (action: () => unknown) => {
@@ -567,6 +568,8 @@ export function GameSession({
       document.removeEventListener("visibilitychange", pause);
     };
   }, []);
+  const effectiveFast =
+    fast && (!line || save.readLineIds.includes(line.id));
   const voice = useVoice(
     line?.voice ? resolveAsset(project, line.voice) : undefined,
     `${save.nodeId}:${line?.id}`,
@@ -578,11 +581,11 @@ export function GameSession({
       !!save.presentation ||
       !!save.sequence ||
       !pageActive,
-    fast,
+    effectiveFast,
     activeLocale,
   );
   const [reveal, setReveal] = useState({ key: "", count: 0 });
-  const typed = !reduced && preferences.characterDelay > 0 && !fast;
+  const typed = !reduced && preferences.characterDelay > 0 && !effectiveFast;
   const count = typed
     ? reveal.key === revealKey
       ? reveal.count
@@ -737,6 +740,7 @@ export function GameSession({
       )
         return;
       if (e.code === "Escape") {
+        if (confirmation) return;
         setPanel(null);
         return;
       }
@@ -844,7 +848,7 @@ export function GameSession({
   useEffect(() => {
     const audio = musicRef.current;
     if (!audio) return;
-    if (panel === "music") {
+    if (panel === "music" || !pageActive) {
       audio.pause();
       setBlocked(false);
       return;
@@ -866,7 +870,7 @@ export function GameSession({
       active = false;
       window.removeEventListener("pointerdown", enable);
     };
-  }, [bgm, panel === "music"]);
+  }, [bgm, panel === "music", pageActive]);
   useEffect(() => {
     if (musicRef.current)
       musicRef.current.volume = playbackVolume(
@@ -923,10 +927,12 @@ export function GameSession({
     },
     [project.audio, save.audio.muted, save.audio.volume, preferences.soundVolume],
   );
+  const playSeRef = useRef(playSe);
+  playSeRef.current = playSe;
   useEffect(() => {
     if (!started || splash || save.presentation || !line?.se) return;
-    playSe(line.se);
-  }, [started, splash, save.presentation, save.nodeId, line?.id, line?.se, playSe]);
+    playSeRef.current(line.se);
+  }, [started, splash, save.presentation, save.nodeId, line?.id, line?.se]);
   // Keep gesture state across dialogue updates; re-rendering must not reset it.
   const wheelGesture = useRef({
     lastEvent: -Infinity,
@@ -1559,7 +1565,8 @@ export function GameSession({
           )}
         </PlayerDialog>
       )}
-      {(store.runtime.pendingMinigame || activeMenuMinigame) && (
+      {((store.runtime.pendingMinigame && !save.sequence) ||
+        activeMenuMinigame) && (
         <MinigameHost
           definition={
             store.runtime.pendingMinigame?.definition ?? activeMenuMinigame!
@@ -1763,7 +1770,9 @@ export function GameSession({
           presentation={save.presentation}
           paused={!!panel || !!confirmation || !pageActive}
           onProgress={(time) => store.setPresentationPosition(time)}
-          volume={save.audio.muted ? 0 : save.audio.volume}
+          volume={
+            save.audio.muted ? 0 : save.audio.volume * preferences.bgmVolume
+          }
           locale={activeLocale}
           onFinish={() =>
             invoke(() => {
@@ -1914,7 +1923,9 @@ export function GameSession({
           <SequencePlayer
             store={store}
             paused={splash || !!panel || !!confirmation || !pageActive}
-            volume={save.audio.muted ? 0 : save.audio.volume}
+            volume={
+            save.audio.muted ? 0 : save.audio.volume * preferences.bgmVolume
+          }
             bgm={preferences.bgmVolume}
             sound={preferences.soundVolume}
             voice={preferences.voiceVolume}
@@ -1963,6 +1974,7 @@ export function GameSession({
                   <ParallaxStage
                     layers={node.parallax}
                     resolveSrc={resolveDeploymentSrc}
+                    reduceMotion={preferences.reduceMotion}
                   />
                 ) : undefined
               }

@@ -83,6 +83,7 @@ export const rifaLocaleJa: LocalePack = {
     "gal-ed-tea": { title: "ED · 78.5°C の紅茶と朝光" },
     "gal-ed-clouds": { title: "ED · 夜明けの雲海と天空都市" },
     "gal-ed-hand": { title: "ED · 開かれた手のひら" },
+    "gal-ed-group": { title: "ED · 管理塔前の夜明けの集合写真" },
     "gal-op-arcade": { title: "OP · スターガーディアンとRPDの日常" },
     "gal-op-alert": { title: "OP · 七日墜落のレッドアラート" },
     "gal-op-heru": { title: "OP · H.E.R.U. 信号復号スキャン" },

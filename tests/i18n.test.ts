@@ -289,6 +289,10 @@ test("Rifa demo EN-US localization has 100% ID coverage, layout parity, and EN-o
     assert.ok(!CJK_RE.test(s.title), `Unexpected CJK in synthesis ${s.id}`);
   }
   for (const g of en.gallery ?? []) {
+    assert.ok(
+      Object.hasOwn(base.i18n?.packs?.["en-US"]?.gallery ?? {}, g.id),
+      `Missing EN-US gallery translation for ${g.id}`,
+    );
     assert.ok(!CJK_RE.test(g.title), `Unexpected CJK in gallery ${g.id}`);
   }
   for (const mg of en.minigames ?? []) {
@@ -622,7 +626,16 @@ test("Rifa demo JA-JP localization has 100% ID coverage, layout parity, Japanese
     assertNoZhLeak(s.title, `synthesis.${s.id}`);
   }
   for (const g of ja.gallery ?? []) {
+    assert.ok(
+      Object.hasOwn(base.i18n?.packs?.["ja-JP"]?.gallery ?? {}, g.id),
+      `Missing JA-JP gallery translation for ${g.id}`,
+    );
     assertNoZhLeak(g.title, `gallery.${g.id}`);
+    assert.notEqual(
+      g.title,
+      base.gallery?.find((bg) => bg.id === g.id)?.title,
+      `Expected translated JA-JP title for gallery ${g.id}`,
+    );
   }
   for (const mg of ja.minigames ?? []) {
     assertNoZhLeak(mg.title, `minigame.title.${mg.id}`);

@@ -83,6 +83,11 @@ export function useStudioData(scope: string) {
       setRevision(nextRevision);
       setError("");
     },
+    restoreDraftData: (next: StudioData) => {
+      setData(next);
+      setPast([]);
+      setFuture([]);
+    },
     data,
     change,
     save,
