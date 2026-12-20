@@ -319,6 +319,42 @@
         "type": "visited",
         "nodeId": "act1-tower-siege"
       }
+    },
+    {
+      "id": "gal-debate-paradox",
+      "title": "第二幕 · 击破逻辑悖论",
+      "asset": "/assets/images/cg_debate_paradox.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act2-debate-crit"
+      }
+    },
+    {
+      "id": "gal-rps-nan",
+      "title": "第三幕 · Output: NaN",
+      "asset": "/assets/images/cg_rps_output_nan.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act3-rps-r3"
+      }
+    },
+    {
+      "id": "gal-civic7-arcade",
+      "title": "中层第七区 · 二手街机巷",
+      "asset": "/assets/images/bg_civic7_arcade.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "prologue-office"
+      }
+    },
+    {
+      "id": "gal-surface-pier3",
+      "title": "统合大陆 · 三号码头与云鸥号",
+      "asset": "/assets/images/bg_surface_pier3.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "prologue-briefing"
+      }
     }
   ],
   "minigames": [
@@ -1976,7 +2012,8 @@
               "position": "right",
               "expression": "unmasked"
             }
-          ]
+          ],
+          "cg": "/assets/images/cg_debate_paradox.jpg"
         },
         {
           "id": "dc-2",
@@ -2251,7 +2288,8 @@
             "targetFreq": 50,
             "tolerance": 10,
             "subtext": "Output: NaN // NO_OPTIMAL_SOLUTION // FREE_WILL_DETECTED"
-          }
+          },
+          "cg": "/assets/images/cg_rps_output_nan.jpg"
         },
         {
           "id": "r3-2",
@@ -2640,7 +2678,8 @@
         "历史"
       ],
       "body": "旧历 2019 年「长阴潮」酸雾灾难催生了瑞法的升空计划，但地表的统合大陆从未真正沉寂。在万米云海之下，自动化货运轨道、老式港口与充满烟火气的工业市镇依然维系着数亿居民的生活。\n\n地表人仰望瑞法时常称其为「天上的钟表」——那里永远晴朗无错，却也冷清得像玻璃橱窗。每周二由地表升空的重型货运飞艇，不仅为瑞法送来稀有晶片矿物，也顺便带上了奥古斯特理事长指定的正宗红茶叶片。",
-      "category": "encyclopedia"
+      "category": "encyclopedia",
+      "image": "/assets/images/bg_surface_pier3.jpg"
     },
     {
       "id": "enc_timeline",
@@ -2949,7 +2988,8 @@
         "文化"
       ],
       "body": "「云鸥号」是连接地表统合大陆与万米天空城的唯一大型周航货运飞艇。公开货运清单永远写得一本正经：高纯晶片矿、精密密封件、以及议会特供伯爵红茶。\n\n但海关扣押室里真正堆满的违禁夹带品却画风清奇：\n1. 带有明显印刷错字与咖啡渍的旧世纪纸质侦探小说；\n2. 未经数码校色的 35mm 过期电影胶片；\n3. 手工铁锅炒制、每次味道都不一样的粗制红茶——据线人透露，连顶层官邸的某位先生都曾匿名出高价收过两罐。",
-      "category": "encyclopedia"
+      "category": "encyclopedia",
+      "image": "/assets/images/bg_surface_pier3.jpg"
     },
     {
       "id": "enc_rpd_chief",
@@ -3016,7 +3056,8 @@
         "文化"
       ],
       "body": "藏在中层商业回廊背面的一条狭长旧巷，挤满了老式 3.5 寸软盘摊、二手机械键盘铺与挂着「修理老收音机」幌子的街机黑屋。\n\n这里的人类发烧友坚称：现代全息屏虽然零延迟，但缺少 CRT 扫描线、按键清脆的咔嗒声和「老板快来了」的紧张心跳。《星际卫士99》的 16-bit 移植 ROM 正是从这条巷子的 3 号卷帘门里悄悄流进 RPD 署内的。",
-      "category": "encyclopedia"
+      "category": "encyclopedia",
+      "image": "/assets/images/bg_civic7_arcade.jpg"
     },
     {
       "id": "enc_currency_ration",
@@ -3056,7 +3097,8 @@
         "传闻"
       ],
       "body": "与瑞法坚持「纯血人类 + 独立仿生人」的二元格局不同，近期多份来自统合大陆港口的零散报告显示：地表部分老工业区与自由港正在悄悄兴起**人类义体改装潮**，甚至衍生出游走于监管之外的**非法黑市义体诊所**。\n\n常见改装件多半拼装自退役工业机械臂、过时军用光学义眼与未经校准的神经反射超频芯片。海关检疫署已在「云鸥号」退役零件拍卖记录中发现异常流向——一些本该报废的旧世代仿生人驱动件，似乎正被批量运往地表。\n\n※ 内部批注：若这股风潮蔓延至高空航线，现有针对纯仿生人的 H.E.R.U. 波形判据可能需要彻底重写。",
-      "category": "encyclopedia"
+      "category": "encyclopedia",
+      "image": "/assets/images/bg_surface_pier3.jpg"
     },
     {
       "id": "news_pre_clockwork",
@@ -3082,7 +3124,8 @@
         "旧闻"
       ],
       "body": "【本报讯】搭载稀有晶片矿物与新季伯爵红茶的「云鸥号」货运飞艇昨日准点停靠底层停机坪。\n\n据商业平台统计，高海拔特供红茶上架后 0.003 秒即告售罄。市民纷纷吐槽仿生人抢购手速不讲武德，官方回应称「订单队列完全符合《绝对理性宪章》公平原则」。",
-      "category": "newspaper"
+      "category": "newspaper",
+      "image": "/assets/images/bg_surface_pier3.jpg"
     },
     {
       "id": "news_warning_letter",
@@ -3238,7 +3281,8 @@
         "RPD"
       ],
       "body": "【本报讯】中层第七区某「老收音机维修店」近日被查获三套改装 16-bit 街机主板。店主在笔录中哭诉，如今连家用电饭煲都在追求 0.000% 误差，「打两局固定编队打飞机，人才能松口气。」\n\n有趣的是，负责将证物带回 RPD 的某位探员当晚加班测试了整整六个小时，最终提交的结案报告只有一行字：「主板完好，建议署内保留作心理减压参考。」",
-      "category": "newspaper"
+      "category": "newspaper",
+      "image": "/assets/images/bg_civic7_arcade.jpg"
     },
     {
       "id": "news_vacuum_standoff",
@@ -3300,7 +3344,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "act1-mansion"
-      }
+      },
+      "image": "/assets/images/bg_civic7_arcade.jpg"
     },
     {
       "id": "news_sec000_rumor",
@@ -3332,7 +3377,8 @@
         "地理"
       ],
       "body": "【编辑部摘录·随「云鸥号」抵达】\n「致天上的朋友：我在统合大陆三号码头修了四十年吊车，每周二都抬头看飞艇升进云里。听说你们连云什么时候飘过都要排队，那肯定很整齐吧。\n\n不过老头子多嘴一句：地面上昨天突然下了场大暴雨，把我的午饭打湿了，害我躲在修车棚里和一只流浪猫分了半块面包。很狼狈，但挺痛快的。有机会下来看看吧。」",
-      "category": "newspaper"
+      "category": "newspaper",
+      "image": "/assets/images/bg_surface_pier3.jpg"
     },
     {
       "id": "news_aag_drill",
@@ -3368,7 +3414,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "act1-mansion"
-      }
+      },
+      "image": "/assets/images/bg_surface_pier3.jpg"
     },
     {
       "id": "note_roy_memo",
@@ -3509,6 +3556,22 @@
     {
       "id": "rpd_tower_siege",
       "src": "/assets/images/bg_rpd_tower_siege.jpg"
+    },
+    {
+      "id": "debate_paradox",
+      "src": "/assets/images/cg_debate_paradox.jpg"
+    },
+    {
+      "id": "rps_output_nan",
+      "src": "/assets/images/cg_rps_output_nan.jpg"
+    },
+    {
+      "id": "civic7_arcade",
+      "src": "/assets/images/bg_civic7_arcade.jpg"
+    },
+    {
+      "id": "surface_pier3",
+      "src": "/assets/images/bg_surface_pier3.jpg"
     }
   ],
   "audio": [
@@ -3629,7 +3692,7 @@
         "/assets/images/cg_prologue_slacker_caught.jpg",
         "/assets/images/op_frame_4_alert.jpg",
         "/assets/images/op_frame_2_heru.jpg",
-        "/assets/images/bg_mansion.jpg",
+        "/assets/images/cg_debate_paradox.jpg",
         "/assets/images/bg_elevator_glass.jpg",
         "/assets/images/bg_rpd_tower_siege.jpg",
         "/assets/images/op_frame_3_rps.jpg",
@@ -3826,7 +3889,7 @@
         "/assets/images/bg_rpd_office.jpg",
         "/assets/images/bg_skycity_map.jpg",
         "/assets/images/bg_elevator_glass.jpg",
-        "/assets/images/ed_frame_3_open_hand.jpg",
+        "/assets/images/cg_rps_output_nan.jpg",
         "/assets/images/cg_true_end.jpg",
         "/assets/images/ed_frame_4_group.svg"
       ],
@@ -4952,6 +5015,18 @@
           },
           "gal-rpd-siege": {
             "title": "Act I · RPD Storm Siege of the Control Tower"
+          },
+          "gal-debate-paradox": {
+            "title": "Act II · Breaking the Logic Paradox"
+          },
+          "gal-rps-nan": {
+            "title": "Act III · Output: NaN"
+          },
+          "gal-civic7-arcade": {
+            "title": "Civic-7 · Underground Arcade Alley"
+          },
+          "gal-surface-pier3": {
+            "title": "Unified Continent · Pier 03 & Cloudgull"
           }
         },
         "minigames": {
@@ -6908,6 +6983,18 @@
           },
           "gal-rpd-siege": {
             "title": "第一幕 · RPD 暴雨の中央制御塔包囲"
+          },
+          "gal-debate-paradox": {
+            "title": "第二幕 · 論理の矛盾を撃破"
+          },
+          "gal-rps-nan": {
+            "title": "第三幕 · Output: NaN"
+          },
+          "gal-civic7-arcade": {
+            "title": "中層第7区 · 中古アーケード横丁"
+          },
+          "gal-surface-pier3": {
+            "title": "統合大陸 · 3番埠頭とクラウドガル号"
           }
         },
         "minigames": {

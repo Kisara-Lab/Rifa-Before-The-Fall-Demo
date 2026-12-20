@@ -18,3 +18,4 @@ backups/
 *.zip
 *.log
 game/project.schema.json
+docs/*.docx
