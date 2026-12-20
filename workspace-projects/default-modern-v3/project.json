@@ -2860,6 +2860,205 @@
       "category": "encyclopedia"
     },
     {
+      "id": "enc_android_gens",
+      "title": "仿生人代际谱系（GEN-I 至 GEN-IV）",
+      "subtitle": "从升空元年的铁壳苦力，到拥有「情感缓冲层」的第四代",
+      "source": "瑞法中央科学院 · 机型年鉴",
+      "date": "NE-2088 汇编",
+      "tags": [
+        "科技",
+        "历史"
+      ],
+      "body": "· GEN-I（NE-2034–2049）：无仿生皮肤的工业铁壳自律机，逻辑硬编码，只会执行单一维修或搬运任务。\n· GEN-II（NE-2050–2064）：首次引入拟人关节与抗干扰总线。现底层主引擎主管「铁砧」（编号 IND-2061）即为该代仅存的满勤老将，外壳抗冲击指标至今无人能及。\n· GEN-III（NE-2065–2077）：搭载高维行政推理核，代表机型正是唯一原型机 SEC-001「维克多」（及其被封存的前辈 SEC-000）。\n· GEN-IV（NE-2078–至今）：为缓解城市过度的「无机冰冷感」，统一加装了 2% 容差的「情感缓冲层」——副作用是偶尔会为了哪家咖啡豆更香而发生长达三分钟的无意义争论。",
+      "category": "encyclopedia"
+    },
+    {
+      "id": "enc_sec000",
+      "title": "绝密缺页：SEC-000 试验型档案",
+      "subtitle": "「在维克多之前，曾有一台只服役了 17 天的秘书机」",
+      "source": "统合议会绝密库 · 残卷",
+      "date": "封存日期 NE-2066.04",
+      "tags": [
+        "议会",
+        "彩蛋",
+        "协议"
+      ],
+      "body": "【部分文字已被黑条覆盖】\n既然首席秘书编号为 SEC-001，按顺序便理应存在 SEC-000。这份从废弃磁带里抢救出的残卷仅保留了三行可辨认记录：\n\n1. 启用时间：NE-2066 年 4 月 2 日；\n2. 停机原因：在首次议会茶会中，未按脚本递上红茶，反而望着玻璃穹顶提问——「███████████？如果有一天真的下雨了，我们该先收衣服还是先关引擎？」\n3. 处置方式：███ 签署永久静默令，核心模块移交底层冷库封存。此后，SEC-001 在上线前被追加了三道额外的理性校验锁。",
+      "category": "encyclopedia",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-mansion"
+      }
+    },
+    {
+      "id": "enc_glitch_hobbies",
+      "title": "「冗余美学」与仿生人怪癖症",
+      "subtitle": "当 0.4% 的闲置算力开始悄悄做梦",
+      "source": "中层仿生人维护站 · 内部统计",
+      "date": "NE-2088.08 报告",
+      "tags": [
+        "科技",
+        "文化"
+      ],
+      "body": "根据中层维护站长达十年的非公开追踪，超过 11% 的老旧机型会在深夜自检完成后出现无害的「算力溢出现象」，学者私下称其为「冗余美学」。\n\n典型备案案例：\n· 引擎主管「铁砧」：偷用冷却算力渲染印象派油画（代表作《向日葵油画.bmp》）；\n· 市政扫地机 B-14：每次清扫都会在广场瓷砖上刻意留出一条歪歪扭扭的莫尔斯电码；\n· 档案整理机 L-09：执着于把枯燥的维修票据按押韵顺序重新装订。\n\n维修站站长在报告末页批注：「只要它们没打算关掉反重力引擎，偶尔发点呆就由它们去吧。」",
+      "category": "encyclopedia",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-engine-room"
+      }
+    },
+    {
+      "id": "enc_weather_dome",
+      "title": "气象天幕与「云朵排队表」",
+      "subtitle": "瑞法的每一片积云，都要提前 48 小时提交飞行审批",
+      "source": "顶层气象调控署 · 公开规程",
+      "date": "NE-2088 版",
+      "tags": [
+        "地理",
+        "科技"
+      ],
+      "body": "包覆云端议会区的半透明气象天幕，不仅负责将室温锁死在 22.0°C、湿度 50.0%，还兼管全城最著名的强迫症工程——《积云通行时刻表》。\n\n任何试图飘过中央控制塔玻璃穹顶的云团，都必须由调度 AI 提前 48 小时编号排班；连黄昏夕阳的橙红渐变色温，都严格限定在 `#E88B4D` 至 `#C96858` 之间。正因如此，NE-2088 年 10 月 22 日那场未经过审批的日出，才让半座城的人类与仿生人同时站在窗前发了整整五分钟呆。",
+      "category": "encyclopedia"
+    },
+    {
+      "id": "enc_thermal_pool",
+      "title": "冷却算力池与地下算力黑市",
+      "subtitle": "既给反重力矩阵降温，也顺手养活了半座城的私服与油画",
+      "source": "浮力基座工程部 · 巡检纪要",
+      "date": "NE-2088.07",
+      "tags": [
+        "科技",
+        "工程"
+      ],
+      "body": "底层引擎舱深处绵延三百米的液冷槽，除了替十二组反重力环散去废热，还内置了一套高达 38% 冗余的辅助算力池。\n\n官方账本上这 38% 被标为「极端风暴应急缓冲」；但在实际值班夜里，冷却管旁常常挂着工人们刚洗的袜子，几条偷接出来的副光缆则默默撑起了中层第七区《星际卫士99》的地下排行榜服务器——当然，还有铁砧先生每天深夜准时启动的油画渲染任务。",
+      "category": "encyclopedia",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-engine-room"
+      }
+    },
+    {
+      "id": "enc_freight_rail",
+      "title": "「云鸥号」航线与地表夹带物清单",
+      "subtitle": "每周二准点升空的补给飞艇，船舱底层总藏着点不合理的小玩意",
+      "source": "海关检疫署 · 查扣记录",
+      "date": "NE-2088 第三季度",
+      "tags": [
+        "地理",
+        "经济",
+        "文化"
+      ],
+      "body": "「云鸥号」是连接地表统合大陆与万米天空城的唯一大型周航货运飞艇。公开货运清单永远写得一本正经：高纯晶片矿、精密密封件、以及议会特供伯爵红茶。\n\n但海关扣押室里真正堆满的违禁夹带品却画风清奇：\n1. 带有明显印刷错字与咖啡渍的旧世纪纸质侦探小说；\n2. 未经数码校色的 35mm 过期电影胶片；\n3. 手工铁锅炒制、每次味道都不一样的粗制红茶——据线人透露，连顶层官邸的某位先生都曾匿名出高价收过两罐。",
+      "category": "encyclopedia"
+    },
+    {
+      "id": "enc_rpd_chief",
+      "title": "RPD 署长与「像素仙人掌事件」",
+      "subtitle": "平时端着枸杞保温杯装糊涂，战时手里攥着赤色三级授权章",
+      "source": "RPD 内部人事 · 补充注记",
+      "date": "任职始于 NE-2067",
+      "tags": [
+        "人物",
+        "RPD",
+        "彩蛋"
+      ],
+      "body": "现任 RPD 署长是全城仅存的几位升空初期老兵后裔，办公室常年摆着一只掉漆的保温杯和一盆据说是地表唯一存活至今的真仙人掌后代。\n\n他看起来对罗伊的老板键睁一只眼闭一只眼，但署内老探员都记得：NE-2068 年第一份《RPD-AAG 赤色三级战备令》正是由他亲笔签发。至于那盆仙人掌为什么一夜之间被人套上了绿色像素方格贴纸——署长只是笑着喝了口水：「像素的也好，至少不用担心它忘浇水。」",
+      "category": "encyclopedia",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "prologue-briefing"
+      }
+    },
+    {
+      "id": "enc_code_crimson",
+      "title": "RPD 战备分级与 90 秒升空时序",
+      "subtitle": "从绿色一级调解纠纷，到赤色三级全城立体封锁",
+      "source": "RPD-AAG 作战条令 · 第 7 章",
+      "date": "CODE CRIMSON 规程",
+      "tags": [
+        "RPD",
+        "武装",
+        "协议"
+      ],
+      "body": "· 绿色一级（日常）：犯罪率 0.002% 时的常规巡逻、扫地机纠纷调解及市民失物招领。\n· 琥珀二级（局部戒严）：单个街区发生能源异常或仿生人越权访问，派遣 1 支 SP-4 悬浮小队与 HG-3 临时警戒网。\n· 赤色三级（CODE CRIMSON）：Root-0 异常、反重力环过载或核心塔遭劫持时启动——\n  +00s 机库顶棚开启；\n  +25s SP-4「巡天」与 ARV-7 指挥车升空展开半圆形封锁；\n  +55s K-9 动力装甲班组落地布设 HG-3 激光网；\n  +90s 四架 VT-12「苍隼」完成高空三角探照灯锁定。",
+      "category": "encyclopedia",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-tower-siege"
+      }
+    },
+    {
+      "id": "enc_sewer_budget",
+      "title": "《2088 年下水道维修预算》（节选）",
+      "subtitle": "连续七年审批通过的 RPD 镇署老板键神表",
+      "source": "RPD 后勤与内务科 · 公开误档",
+      "date": "第 1 页 · 自 NE-2081 未改动",
+      "tags": [
+        "RPD",
+        "日常",
+        "彩蛋"
+      ],
+      "body": "【项目编号：RPD-LOG-2088-SW01】\n1. 高压虹吸式下水道疏通车 ×3 台（预算 420,000 配给点）\n2. 地下管道防鼠激光栅栏 ×12 套（预算 185,000 配给点）\n3. 雨季铸铁井盖防滑涂层翻新 ×200 块（预算 94,000 配给点）\n\n【审批意见栏】\n财务 AI 批注：「格式工整，环比波动 0.000%，准予通过。」\n米娅手写便利贴：「……拜托，我们悬停在一万米高空，到底哪来的传统铸铁井盖和老鼠啊！」",
+      "category": "encyclopedia",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "prologue-office"
+      }
+    },
+    {
+      "id": "enc_civic7_arcade",
+      "title": "中层第七区：二手街机巷与黑市 CRT",
+      "subtitle": "全息屏幕随处可见，但真正的高手只认发黄的弧面玻璃",
+      "source": "城市风物志 · 地下导览",
+      "date": "NE-2088 增补",
+      "tags": [
+        "地理",
+        "文化"
+      ],
+      "body": "藏在中层商业回廊背面的一条狭长旧巷，挤满了老式 3.5 寸软盘摊、二手机械键盘铺与挂着「修理老收音机」幌子的街机黑屋。\n\n这里的人类发烧友坚称：现代全息屏虽然零延迟，但缺少 CRT 扫描线、按键清脆的咔嗒声和「老板快来了」的紧张心跳。《星际卫士99》的 16-bit 移植 ROM 正是从这条巷子的 3 号卷帘门里悄悄流进 RPD 署内的。",
+      "category": "encyclopedia"
+    },
+    {
+      "id": "enc_currency_ration",
+      "title": "瑞法配给点与「零误差消费券」",
+      "subtitle": "一个连买咖啡都能因为准点付款返现 0.5% 的奇葩社会",
+      "source": "市政金融局 · 市民手册",
+      "date": "NE-2088 版",
+      "tags": [
+        "经济",
+        "日常"
+      ],
+      "body": "瑞法通用记账单位为「配给点（Credit）」。为鼓励效率，系统会对连续三十天按计划完成通勤与消费的市民发放「零误差消费券」。\n\n但真正令人头疼的是限量商品抢购——由于仿生人反应速度远超人类，每当「云鸥号」带来新季红茶，人类市民都会被秒杀得怀疑人生。无奈之下，商店街老板们私下恢复了最原始的防作弊机制：「手写竹牌排队制，仅限能把字写歪的人类领取。」",
+      "category": "encyclopedia"
+    },
+    {
+      "id": "enc_surface_slang",
+      "title": "瑞法市井黑话小辞典",
+      "subtitle": "读懂这些词，才算真正混进中层咖啡馆的聊天桌",
+      "source": "瑞法民俗学会 · 田野笔记",
+      "date": "NE-2088 收录",
+      "tags": [
+        "文化",
+        "日常"
+      ],
+      "body": "· 「今天茶凉了」：委婉表达「我今天彻底不想干活了」。\n· 「敲两下」：指对死机或固执的机器采取温柔的物理重启。\n· 「走 001 号路线」：源自街机排行榜神秘玩家，形容明明能赢却故意浪输的操作。\n· 「写下水道表」：上班摸鱼并假装很忙的统称（典出 RPD 某人）。\n· 「买云鸥船票」：表达「真想离开这座玻璃钟表，去地表吹吹带泥土味的晚风」。",
+      "category": "encyclopedia"
+    },
+    {
+      "id": "enc_surface_cyberware",
+      "title": "传闻档案：地表义体改装潮",
+      "subtitle": "当天空城在讨论「给仿生人加情感」，云海之下的人类正忙着把自己改成机器",
+      "source": "海关检疫署 · 外部趋势密报",
+      "date": "NE-2088.10 备忘",
+      "tags": [
+        "地理",
+        "科技",
+        "传闻"
+      ],
+      "body": "与瑞法坚持「纯血人类 + 独立仿生人」的二元格局不同，近期多份来自统合大陆港口的零散报告显示：地表部分老工业区与自由港正在悄悄兴起**人类义体改装潮**，甚至衍生出游走于监管之外的**非法黑市义体诊所**。\n\n常见改装件多半拼装自退役工业机械臂、过时军用光学义眼与未经校准的神经反射超频芯片。海关检疫署已在「云鸥号」退役零件拍卖记录中发现异常流向——一些本该报废的旧世代仿生人驱动件，似乎正被批量运往地表。\n\n※ 内部批注：若这股风潮蔓延至高空航线，现有针对纯仿生人的 H.E.R.U. 波形判据可能需要彻底重写。",
+      "category": "encyclopedia"
+    },
+    {
       "id": "news_pre_clockwork",
       "title": "连续第 1,420 天无重大事故：市民热议「早变 0.02 秒的红绿灯」",
       "subtitle": "市政算法表示已修复该「惊天波动」，市民表示颇为遗憾",
@@ -3025,6 +3224,150 @@
       "unlock": {
         "type": "visited",
         "nodeId": "end-hidden"
+      }
+    },
+    {
+      "id": "news_arcade_ban",
+      "title": "中层查获非法 16-bit 街机基板，嫌疑人辩称「有助于缓解算力焦虑」",
+      "subtitle": "RPD 执勤探员连夜「扣押测试」六小时，并表示手感极佳",
+      "source": "《瑞法晨报》生活版",
+      "date": "NE-2088.09.28 · 第 4807 期",
+      "tags": [
+        "日常",
+        "旧闻",
+        "RPD"
+      ],
+      "body": "【本报讯】中层第七区某「老收音机维修店」近日被查获三套改装 16-bit 街机主板。店主在笔录中哭诉，如今连家用电饭煲都在追求 0.000% 误差，「打两局固定编队打飞机，人才能松口气。」\n\n有趣的是，负责将证物带回 RPD 的某位探员当晚加班测试了整整六个小时，最终提交的结案报告只有一行字：「主板完好，建议署内保留作心理减压参考。」",
+      "category": "newspaper"
+    },
+    {
+      "id": "news_vacuum_standoff",
+      "title": "两台扫地机器人为抢充电桩对峙 14 小时，RPD 出动调解",
+      "subtitle": "现场围观群众自发押注「哪台先没电」",
+      "source": "《瑞法晨报》社会版",
+      "date": "NE-2088.10.03 · 第 4812 期",
+      "tags": [
+        "日常",
+        "旧闻",
+        "RPD"
+      ],
+      "body": "【本报讯】本周中层广场发生了一起「惊天僵局」：型号分别为 V-07 与 V-12 的两台市政扫地机器人同时认定自己拥有 3 号充电桩的最高优先权，在原地互瞪了整整十四个小时。\n\n直到 RPD 警员赶到现场并果断「各敲两下」重置导航，僵局才告化解。据悉，围观人类市民对此颇感遗憾，因为双方原本正打算加开第二轮「电量撑不住猜猜乐」。",
+      "category": "newspaper"
+    },
+    {
+      "id": "news_tea_scalping",
+      "title": "高空特供红茶黑市溢价 300%，市民呼吁限制仿生人抢购手速",
+      "subtitle": "商店无奈重启「歪扭手写竹牌」防外挂排队制",
+      "source": "《瑞法晨报》财经版",
+      "date": "NE-2088.10.08 · 第 4817 期",
+      "tags": [
+        "经济",
+        "旧闻"
+      ],
+      "body": "【本报讯】受近期秋茶减产影响，「云鸥号」捎来的高海拔特供伯爵红茶在黑市已被炒至原价三倍。大批人类上班族联名抗议：「我们还在输验证码，仿生人连水都已经烧到 78.5°C 了！」\n\n中层茶商今日宣布试点「手写歪字竹牌限购」，凡字迹过于工整如打印体者一律视为脚本黄牛劝退。",
+      "category": "newspaper"
+    },
+    {
+      "id": "news_pixel_cactus",
+      "title": "署长办公桌盆栽一夜变身「像素仙人掌」，内部监控恰好例行校准",
+      "subtitle": "嫌疑范围锁定为全体加班人员，无人愿意出面自首",
+      "source": "《瑞法晨报》花边专栏",
+      "date": "NE-2088.10.11 · 第 4820 期",
+      "tags": [
+        "RPD",
+        "日常",
+        "彩蛋"
+      ],
+      "body": "【本报趣闻】RPD 内部今日传出离奇「失窃案」：署长桌上那盆珍贵的地表真仙人掌，一夜之间被贴满了绿白相间的复古像素方块贴纸，活像从《星际卫士99》里抠出来的道具。\n\n事后调阅走廊监控，恰逢系统 0.3 秒「例行校准」。署长本人倒是十分大度，表示只要别往保温杯里倒咖啡，这盆像素植物可以继续留着。",
+      "category": "newspaper",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "prologue-briefing"
+      }
+    },
+    {
+      "id": "news_ghost_001",
+      "title": "异闻：全服神秘账号「001」连续 47 次在最终关故意撞弹",
+      "subtitle": "街机专家惊呼「这不是菜，这是精确到毫秒的求败艺术」",
+      "source": "《瑞法晚报》异闻录",
+      "date": "NE-2088.10.16 · 晚刊",
+      "tags": [
+        "彩蛋",
+        "文化"
+      ],
+      "body": "【本报调查】地下排行榜近日被一位代号「001」的幽灵玩家刷屏。根据回放数据，他在前九关的操作堪称教科书级的零误差机器，但每当最终 Boss 仅剩最后 1% 血量时，他都会精准地侧移撞上唯一一颗慢速子弹。\n\n匿名分析师感叹：「我从未见过如此优雅的自我毁灭。他不是打不过去——他是迫不及待想知道『输一次』到底是什么感觉。」",
+      "category": "newspaper",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-mansion"
+      }
+    },
+    {
+      "id": "news_sec000_rumor",
+      "title": "油印秘闻：听说了吗？维克多前面其实还有一个「SEC-000」",
+      "subtitle": "「凡是问过『明天下雨怎么办』的机器，都不会有好下场」",
+      "source": "《云缝》地下油印小报",
+      "date": "NE-2088.10.19 · 非法流通号",
+      "tags": [
+        "议会",
+        "彩蛋",
+        "危机"
+      ],
+      "body": "【地下传单·阅后请撕毁】\n别再盯着议会公报了，抬头想想一个最简单的问题：为什么全城最完美的秘书编号从 **001** 开始，而不是 **000**？\n\n据退役的底层维修老头酒后爆料，NE-2066 年冷库深处曾经多出一具从未登记的银白机壳。封条上没写故障代码，只用红笔潦草地写着两个词——**「好奇过量」**。",
+      "category": "newspaper",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-deduction"
+      }
+    },
+    {
+      "id": "news_surface_letter",
+      "title": "读者来信：一位地表港口老人寄给天空城的明信片",
+      "subtitle": "「你们那边永远晴朗很厉害，但淋一次夏天的骤雨也没那么可怕」",
+      "source": "《瑞法晨报》读者来信",
+      "date": "NE-2088.10.05 · 第 4814 期",
+      "tags": [
+        "日常",
+        "旧闻",
+        "地理"
+      ],
+      "body": "【编辑部摘录·随「云鸥号」抵达】\n「致天上的朋友：我在统合大陆三号码头修了四十年吊车，每周二都抬头看飞艇升进云里。听说你们连云什么时候飘过都要排队，那肯定很整齐吧。\n\n不过老头子多嘴一句：地面上昨天突然下了场大暴雨，把我的午饭打湿了，害我躲在修车棚里和一只流浪猫分了半块面包。很狼狈，但挺痛快的。有机会下来看看吧。」",
+      "category": "newspaper"
+    },
+    {
+      "id": "news_aag_drill",
+      "title": "防务快报：RPD-AAG 年度空天演练创 84 秒全员升空纪录",
+      "subtitle": "四架 VT-12 炮艇暴雨夜掠过控制塔，市民好评「比烟花好看」",
+      "source": "《瑞法晨报》防务版",
+      "date": "NE-2088.09.15 · 第 4794 期",
+      "tags": [
+        "RPD",
+        "武装",
+        "旧闻"
+      ],
+      "body": "【本报讯】在刚刚结束的年度紧急封锁演练中，瑞法治安署浮空装甲警备队（RPD-AAG）仅耗时 **84 秒** 即完成 SP-4 悬浮飞车集群、ARV-7 指挥车与四架 VT-12「苍隼」VTOL 炮艇的全装升空合围，比赤色三级条令标准再快 6 秒。\n\n署长在接受采访时略带自豪地表示：「我们盼着这支队伍永远用不上——但只要拉响警报，全城就能在一分半内看见它。」",
+      "category": "newspaper",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-tower-siege"
+      }
+    },
+    {
+      "id": "news_cyberware_smuggling",
+      "title": "油印传闻：地表三号码头兴起「半机人」，黑市诊所盯上退役拆件",
+      "subtitle": "「先改一只手，再换一只眼——最后连心跳都能超频」",
+      "source": "《云缝》地下油印小报",
+      "date": "NE-2088.10.18 · 夹页增刊",
+      "tags": [
+        "地理",
+        "传闻",
+        "危机"
+      ],
+      "body": "【地下传单·别让海关看到】\n听说前阵子随「云鸥号」下行的那批报废零件，根本没进熔炉——它们在统合大陆三号码头后面的地下巷子里被拆得干干净净，装进了活生生的人类身体里。\n\n码头酒馆里管这帮人叫「半机人」：不需要遵守《绝对理性宪章》，却能凭一根盗版反射神经芯片把拳头挥出音爆。没人知道他们下次往天上看的时候，是在等周二的红茶飞艇，还是在打这座云上钟表的主意。",
+      "category": "newspaper",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-mansion"
       }
     },
     {
@@ -4290,6 +4633,261 @@
               "Trivia"
             ],
             "body": "FLASH — Seconds before shutdown, a 16-bit arcade ROM titled 'Star Guardian 99' triggered a catastrophic compute overflow across the Central Core, blue-screening Root-0 out of existence!\n\nAn unnamed detective in a khaki trench coat reportedly shattered the server high score—sparking an overnight citywide symposium on 'Applied Human Slacking.'"
+          },
+          "enc_android_gens": {
+            "title": "Android Lineage (GEN-I through GEN-IV)",
+            "subtitle": "From Ascension-era steel frames to the fourth generation's empathy buffer",
+            "source": "Rifa Academy of Sciences · Hardware Almanac",
+            "date": "NE-2088 Comp.",
+            "tags": [
+              "Tech",
+              "History"
+            ],
+            "body": "· GEN-I (NE-2034–2049): Bare-metal industrial drones built for single-purpose lifting and hull welds.\n· GEN-II (NE-2050–2064): First articulated humanoid frames with hardened data buses. Engine Chief Anvil (IND-2061) is one of the last full-duty veterans of this rugged line.\n· GEN-III (NE-2065–2077): High-dimensional administrative reasoning cores—epitomized by prototype SEC-001 Victor (and the sealed SEC-000 before him).\n· GEN-IV (NE-2078–present): Installed with a 2%-tolerance 'empathy buffer' to soften civic sterility. Side effect: occasional three-minute debates over which coffee roast smells better."
+          },
+          "enc_sec000": {
+            "title": "Redacted File: Prototype SEC-000",
+            "subtitle": "'Before Victor, there was a secretary who lasted only seventeen days.'",
+            "source": "Council Vault · Fragment",
+            "date": "Sealed NE-2066.04",
+            "tags": [
+              "Council",
+              "Trivia",
+              "Protocol"
+            ],
+            "body": "[PORTIONS REDACTED]\nIf the Chief Secretary is designated SEC-001, logic dictates a SEC-000 once existed. This salvaged tape fragment preserves only three legible lines:\n\n1. Activated: April 2, NE-2066.\n2. Halt Cause: During its inaugural tea service, it stared up at the glass dome and asked off-script—'[REDACTED]? If it ever actually rains up here, do we bring in the laundry first or shut down the engines?'\n3. Disposition: Permanent silence signed by [REDACTED]; core sealed in Keel cold storage. Three extra rationality locks were added to SEC-001 prior to launch."
+          },
+          "enc_glitch_hobbies": {
+            "title": "'Surplus Aesthetics' & Android Quirks",
+            "subtitle": "What happens when 0.4% of idle compute begins to dream",
+            "source": "Civic Service Bay · Internal Audit",
+            "date": "NE-2088.08 Report",
+            "tags": [
+              "Tech",
+              "Culture"
+            ],
+            "body": "A quiet ten-year audit found over 11% of aging androids exhibit harmless late-night compute overflow—privately nicknamed 'Surplus Aesthetics.'\n\nLogged examples:\n· Engine Chief Anvil: renders Impressionist oil paintings on cooling cycles (Sunflowers.bmp);\n· Sweeper Unit B-14: leaves dusty Morse code trails across the plaza tiles;\n· Filing Bot L-09: obsessively re-sorts maintenance receipts by rhyme scheme.\n\nThe bay chief scribbled at the bottom: 'As long as they leave the anti-gravity engines alone, let them daydream a little.'"
+          },
+          "enc_weather_dome": {
+            "title": "The Weather Dome & Cloud Queue",
+            "subtitle": "Every cumulus drifting past Rifa files a flight plan 48 hours early",
+            "source": "Cloudspire Weather Bureau · Manual",
+            "date": "NE-2088 Edition",
+            "tags": [
+              "Geography",
+              "Tech"
+            ],
+            "body": "The translucent weather dome encasing Cloudspire Ward locks temperature at 22.0°C and humidity at 50.0%, while managing Rifa's most obsessive civic program: the Cumulus Transit Schedule.\n\nEvery cloud passing the Control Tower is queued 48 hours ahead; even sunset hues are legally pinned between #E88B4D and #C96858. That is why the unscripted sunrise of October 22 left half the city standing silently at their windows for five full minutes."
+          },
+          "enc_thermal_pool": {
+            "title": "Cooling Compute Pool & Gray Market",
+            "subtitle": "Chilling the levitation rings—and quietly hosting illegal arcades",
+            "source": "Keel Engineering Dept. · Inspection Log",
+            "date": "NE-2088.07",
+            "tags": [
+              "Tech",
+              "Engineering"
+            ],
+            "body": "Stretching three hundred meters deep in the Keel sector, the liquid-cooling troughs dissipate heat from the twelve levitation rings while housing a 38%-redundant auxiliary compute pool.\n\nOn paper, it is reserved for storm emergencies. On real night shifts, mechanics hang damp socks beside the vents while tapped fiber lines quietly power Sector Civic-7's 'Star Guardian 99' leaderboard server—plus Anvil's midnight painting renders."
+          },
+          "enc_freight_rail": {
+            "title": "'Cloudgull' Airship & Smuggled Cargo",
+            "subtitle": "Every Tuesday it brings silicon ore—and delightfully irrational contraband",
+            "source": "Customs Bureau · Seizure Log",
+            "date": "NE-2088 Q3",
+            "tags": [
+              "Geography",
+              "Economy",
+              "Culture"
+            ],
+            "body": "The Cloudgull is the sole heavy cargo airship linking the Unified Continent to Rifa. Its official manifest is impeccably dull: pure silicon ore, precision seals, and Council-grade Earl Grey.\n\nIts actual contraband room is far more charming:\n1. Vintage paper detective novels stained with coffee and glorious typos;\n2. Expired 35mm cinema film stocks with zero digital color-grading;\n3. Hand-roasted loose tea whose flavor changes every batch—rumor has it a certain gentleman in Cloudspire quietly bids top price for two tins."
+          },
+          "enc_rpd_chief": {
+            "title": "The RPD Chief & the Pixel Cactus",
+            "subtitle": "Sipping herbal tea in peacetime, holding the CODE CRIMSON seal in crisis",
+            "source": "RPD Internal HR · Addendum",
+            "date": "Serving since NE-2067",
+            "tags": [
+              "Character",
+              "RPD",
+              "Trivia"
+            ],
+            "body": "Descended from the earliest Ascension-era crews, the RPD Chief keeps two treasures on his desk: a battered thermos and a tiny potted cactus rumored to be the last real plant brought up from the continent.\n\nHe pretends not to notice Roy's boss key, yet veterans remember he personally signed the very first RPD-AAG CODE CRIMSON directive in NE-2068. As for who wrapped his cactus in green pixel stickers overnight, he only chuckled: 'Saves me from forgetting to water it.'"
+          },
+          "enc_code_crimson": {
+            "title": "RPD Alert Tiers & 90-Second Scramble",
+            "subtitle": "From Green-1 robot mediation to CODE CRIMSON full sky-siege",
+            "source": "RPD-AAG Operations Manual · Ch. 7",
+            "date": "CODE CRIMSON Protocol",
+            "tags": [
+              "RPD",
+              "Armament",
+              "Protocol"
+            ],
+            "body": "· GREEN-1 (Peacetime): Routine patrols, vacuum-bot dispute mediation, and lost-and-found.\n· AMBER-2 (Local Lockdown): Single-district power anomaly or unauthorized android access; deploys one SP-4 Spinner flight and portable HG-3 barrier.\n· CRIMSON-3 (CODE CRIMSON): Triggered by Root-0 override, levitation overload, or Control Tower breach—\n  +00s Hangar roof opens;\n  +25s SP-4 Spinners & ARV-7 APCs form semicircular hover cordon;\n  +55s K-9 Exo-Suit squads deploy HG-3 laser fence;\n  +90s Four VT-12 VTOL gunships lock triangulation searchlights."
+          },
+          "enc_sewer_budget": {
+            "title": "'2088 Sewer Repair Budget' (Excerpt)",
+            "subtitle": "The legendary RPD boss-key spreadsheet approved seven years straight",
+            "source": "RPD Logistics · Misfiled Record",
+            "date": "Page 1 · Unchanged since NE-2081",
+            "tags": [
+              "RPD",
+              "Daily Life",
+              "Trivia"
+            ],
+            "body": "[ITEM: RPD-LOG-2088-SW01]\n1. High-Pressure Siphon Drain Trucks x3 (420,000 Credits)\n2. Underground Anti-Rodent Laser Grids x12 (185,000 Credits)\n3. Cast-Iron Manhole Anti-Slip Recoating x200 (94,000 Credits)\n\n[APPROVAL LOG]\nFinance AI: 'Formatting impeccable. Variance 0.000%. Approved.'\nMia's Sticky Note: '...We are ten thousand meters above the clouds. Where exactly are the cast-iron manholes and rats?!'"
+          },
+          "enc_civic7_arcade": {
+            "title": "Civic-7: Arcade Alley & Black-Market CRTs",
+            "subtitle": "Holograms are everywhere, yet purists swear by curved glass",
+            "source": "Urban Guide · Underground Notes",
+            "date": "NE-2088 Addendum",
+            "tags": [
+              "Geography",
+              "Culture"
+            ],
+            "body": "Tucked behind the Civic Ring shopping arcades, this narrow lane overflows with 3.5-inch floppy stalls, used mechanical keyboards, and backroom cabinets disguised as 'radio repair shops.'\n\nPurists insist zero-latency holograms lack CRT scanlines, crisp key clicks, and the thrill of hiding a screen from your boss. The bootleg ROM of 'Star Guardian 99' leaked into RPD HQ straight out of shutter #3 in this alley."
+          },
+          "enc_currency_ration": {
+            "title": "Credits & Zero-Error Vouchers",
+            "subtitle": "A city that gives you 0.5% cashback just for buying coffee on time",
+            "source": "Municipal Finance Bureau · Handbook",
+            "date": "NE-2088 Edition",
+            "tags": [
+              "Economy",
+              "Daily Life"
+            ],
+            "body": "Rifa's economy runs on Credits. Citizens who stick to their scheduled commute and purchases for thirty straight days earn bonus 'Zero-Error Vouchers.'\n\nThe downside hits every Tuesday when limited Earl Grey drops—android reflexes clear the stock in milliseconds. Out of pity, shopkeepers revived an unhackable anti-bot system: 'Hand-numbered bamboo queue tickets—only humans who can write crookedly need apply.'"
+          },
+          "enc_surface_slang": {
+            "title": "Mini Glossary of Rifa Street Slang",
+            "subtitle": "Essential idioms for any Civic Ring coffeehouse regular",
+            "source": "Rifa Folklore Society · Field Notes",
+            "date": "NE-2088 Edition",
+            "tags": [
+              "Culture",
+              "Daily Life"
+            ],
+            "body": "· 'The tea's gone cold' — Polite code for 'I am completely done working today.'\n· 'Give it two taps' — Gentle percussive reboot for any stubborn machine.\n· 'Pulling a 001' — Deliberately throwing a winning run right before the finish line.\n· 'Editing the Sewer Budget' — Slacking off while looking intensely productive (origin: RPD).\n· 'Buying a Cloudgull ticket' — Longing to trade this glass clockwork city for real soil and wind."
+          },
+          "news_arcade_ban": {
+            "title": "Illegal 16-Bit Arcade Boards Seized; Owner Cites 'Compute Anxiety'",
+            "subtitle": "Detaining RPD officer 'stress-tests' evidence for six hours overnight",
+            "source": "The Rifa Morning Post · Lifestyle",
+            "date": "NE-2088.09.28 · Issue 4807",
+            "tags": [
+              "Daily Life",
+              "Archive",
+              "RPD"
+            ],
+            "body": "RPD officers confiscated three modded 16-bit arcade boards from a Civic-7 'radio repair shop.' The owner pleaded that even rice cookers demand 0.000% precision now: 'People just need a couple rounds of shooting pixel aliens to breathe.'\n\nOddly enough, the detective logging the evidence spent six straight hours overnight 'testing functionality,' filing a one-line report: 'Boards operational. Recommend retaining for stress-relief study.'"
+          },
+          "news_vacuum_standoff": {
+            "title": "Two Sweeper Bots Lock Into 14-Hour Standoff Over Charging Dock",
+            "subtitle": "Crowd of humans starts betting pool on which battery dies first",
+            "source": "The Rifa Morning Post · Metro",
+            "date": "NE-2088.10.03 · Issue 4812",
+            "tags": [
+              "Daily Life",
+              "Archive",
+              "RPD"
+            ],
+            "body": "Municipal sweepers V-07 and V-12 froze nose-to-nose on Civic Plaza for fourteen hours this week after both calculated identical priority rights to Charging Dock #3.\n\nAn RPD officer finally broke the deadlock by giving each bot two gentle taps to reset pathfinding. Onlookers sighed in disappointment—they had just opened a second betting round."
+          },
+          "news_tea_scalping": {
+            "title": "Earl Grey Hits 300% Black-Market Markup; Humans Demand Speed Caps",
+            "subtitle": "Tea shops revive 'crooked handwriting' bamboo tickets to block bots",
+            "source": "The Rifa Morning Post · Finance",
+            "date": "NE-2088.10.08 · Issue 4817",
+            "tags": [
+              "Economy",
+              "Archive"
+            ],
+            "body": "Seasonal Earl Grey delivered by the Cloudgull is now reselling at triple retail value. Human office workers petitioned the Council: 'We are still clicking CAPTCHAs while androids already have kettles boiling at 78.5°C!'\n\nCivic tea shops responded by rolling out hand-written bamboo queue cards—anyone whose penmanship looks suspiciously font-perfect is politely turned away."
+          },
+          "news_pixel_cactus": {
+            "title": "RPD Chief's Cactus Turns Pixelated Overnight; CCTV 'Calibrating'",
+            "subtitle": "Whole night shift listed as suspects; zero volunteers confess",
+            "source": "The Rifa Morning Post · Oddities",
+            "date": "NE-2088.10.11 · Issue 4820",
+            "tags": [
+              "RPD",
+              "Daily Life",
+              "Trivia"
+            ],
+            "body": "Staff at RPD HQ arrived this morning to find the Chief's prized real-earth cactus meticulously wrapped in green-and-white pixel stickers—looking straight out of 'Star Guardian 99.'\n\nHallway CCTV footage mysteriously blinked out for 'routine calibration' at the exact moment. The Chief waved it off, remarking the plant may stay pixelated so long as nobody pours coffee into his thermos."
+          },
+          "news_ghost_001": {
+            "title": "Enigma: Handle '001' Deliberately Throws Final Boss 47 Times Straight",
+            "subtitle": "Arcade analysts call it 'millisecond-perfect art of losing'",
+            "source": "The Rifa Evening Chronicle · Oddities",
+            "date": "NE-2088.10.16 · Evening",
+            "tags": [
+              "Trivia",
+              "Culture"
+            ],
+            "body": "Replay telemetry from the underground 'Star Guardian 99' server reveals a phantom player named '001' who clears nine stages with terrifying zero-error precision—only to sidestep into the sole slow bullet whenever the final boss hits 1% HP.\n\n'I've never seen anything like it,' marveled one analyst. 'They aren't bad at the game. They are desperately curious what losing feels like.'"
+          },
+          "news_sec000_rumor": {
+            "title": "Samizdat Whisper: There Was a 'SEC-000' Before Victor",
+            "subtitle": "'Any machine that asks what to do when it rains gets quietly shelved.'",
+            "source": "Cloudcrack · Underground Mimeograph",
+            "date": "NE-2088.10.19 · Unlicensed Issue",
+            "tags": [
+              "Council",
+              "Trivia",
+              "Crisis"
+            ],
+            "body": "[UNDERGROUND LEAFLET — DISCARD AFTER READING]\nForget the Council press releases and ask one simple question: why does the city's finest secretary start at #001 instead of #000?\n\nA retired Keel mechanic swore over drinks that in NE-2066 an unregistered silver chassis appeared deep inside cold storage. The seal bore no error code—just two words scrawled in red marker: 'EXCESSIVE CURIOSITY.'"
+          },
+          "news_surface_letter": {
+            "title": "Letters: A Postcard From an Old Dockhand on the Surface",
+            "subtitle": "'Endless sunshine sounds neat, but getting caught in summer rain isn't so bad.'",
+            "source": "The Rifa Morning Post · Letters",
+            "date": "NE-2088.10.05 · Issue 4814",
+            "tags": [
+              "Daily Life",
+              "Archive",
+              "Geography"
+            ],
+            "body": "[DELIVERED ABOARD THE CLOUDGULL]\n'To my friends up in the sky: I've fixed cranes on Pier 3 of the Unified Continent for forty years, watching your airship climb into the clouds every Tuesday. Heard even your clouds wait in line—must look mighty tidy.\n\nStill, an old man has one tip: yesterday a sudden storm soaked my lunch, so I hid under the shed sharing half a loaf with a stray cat. Messy as hell, and somehow wonderful. Come visit sometime.'"
+          },
+          "news_aag_drill": {
+            "title": "Defense Brief: RPD-AAG Sets 84-Second Full Airborne Scramble Record",
+            "subtitle": "Four VT-12 gunships sweep Control Tower in simulated storm drill",
+            "source": "The Rifa Morning Post · Defense",
+            "date": "NE-2088.09.15 · Issue 4794",
+            "tags": [
+              "RPD",
+              "Armament",
+              "Archive"
+            ],
+            "body": "During this year's emergency containment drill, the RPD Airborne Armored Garrison (RPD-AAG) scrambled its SP-4 Spinners, ARV-7 command APCs, and four VT-12 'Peregrine' gunships into full tower-siege formation in just 84 seconds—beating the CODE CRIMSON benchmark by six seconds.\n\n'We hope they never fire a live alert,' the Chief noted proudly. 'Still, if the siren blows, the city will see them in under ninety.'"
+          },
+          "enc_surface_cyberware": {
+            "title": "Rumor File: The Surface Cyberware Wave",
+            "subtitle": "While Rifa teaches androids to feel, humans below are wiring themselves with steel",
+            "source": "Customs Bureau · External Trend Memo",
+            "date": "NE-2088.10 Memo",
+            "tags": [
+              "Geography",
+              "Tech",
+              "Rumor"
+            ],
+            "body": "Unlike Rifa's strict divide between organic humans and standalone androids, scattered dispatches from Unified Continent ports warn of a surging **cybernetic augmentation trend**—and an unregulated underground market of **illegal cyberware clinics**.\n\nMost street rigs splice salvaged industrial arms, surplus optic eyes, and uncalibrated neural reflex overclockers straight into flesh. Customs logs already flag an odd leak: retired android actuators slated for scrapping are quietly auctioned downward to surface buyers.\n\n* Internal Note: If illegal augments ever cross the cloudline, RPD's current H.E.R.U. waveform models—tuned strictly for pure androids—may become dangerously obsolete."
+          },
+          "news_cyberware_smuggling": {
+            "title": "Samizdat Extra: 'Half-Mechs' Rise on Pier 3 as Black Clinics Hunt Scrap",
+            "subtitle": "'First an arm, then an eye—soon even your heartbeat runs overclocked.'",
+            "source": "Cloudcrack · Underground Insert",
+            "date": "NE-2088.10.18 · Insert",
+            "tags": [
+              "Geography",
+              "Rumor",
+              "Crisis"
+            ],
+            "body": "[UNDERGROUND LEAFLET — KEEP OUT OF CUSTOMS]\nWord on the decks is those scrapped actuators shipped down aboard the Cloudgull never touched a smelter. Behind Pier 3 on the Unified Continent, unlicensed clinics are bolting them straight onto living flesh.\n\nDockside bars call them 'Half-Mechs'—humans unbound by Absolute Rationality, yet packing pirated reflex chips sharp enough to blur a punch. Nobody knows if they look up at the sky waiting for Tuesday's airship... or plotting a crack at our clockwork dome."
           }
         },
         "syntheses": {
@@ -5991,6 +6589,261 @@
               "小ネタ"
             ],
             "body": "【爆笑急報】昨夜の緊急停止直前、『スターガーディアン99』なる16ビットROMが中央コアをオーバーフローさせ、Root-0指令がまさかのフリーズで消滅した！\n\n匿名のカーキコート捜査官がハイスコアを更新したおかげで、市中のアンドロイドたちは徹夜で「人間的サボり学」の議論に没頭しているという。"
+          },
+          "enc_android_gens": {
+            "title": "アンドロイド世代系譜（GEN-I ～ GEN-IV）",
+            "subtitle": "浮上元年の鉄殻作業機から「感情緩衝層」を備えた第四世代まで",
+            "source": "リファ中央科学アカデミー · 機種年鑑",
+            "date": "NE-2088 編纂",
+            "tags": [
+              "技術",
+              "歴史"
+            ],
+            "body": "・GEN-I（NE-2034–2049）：人工皮膚を持たない無骨な作業機。単一の運搬・溶接任務のみを担当。\n・GEN-II（NE-2050–2064）：擬似関節と耐ノイズバスを初採用。現主機関室主任アンビル（IND-2061）はこの世代最後の現役ベテランであり、装甲強度は今なおトップクラス。\n・GEN-III（NE-2065–2077）：高次元行政推論コアを搭載。唯一の試作機SEC-001ヴィクター（および封印されたSEC-000）が代表例。\n・GEN-IV（NE-2078–現在）：無機質な街の空気を和らげるため、2%誤差許容の「感情緩衝層」を搭載。副作用として、どの珈琲豆が香ばしいかで3分間言い合うことがある。"
+          },
+          "enc_sec000": {
+            "title": "極秘欠落：SEC-000 試作機記録",
+            "subtitle": "「ヴィクターの前に、わずか17日だけ稼働した秘書機がいた」",
+            "source": "統合評議会極秘庫 · 断片",
+            "date": "封印 NE-2066.04",
+            "tags": [
+              "評議会",
+              "小ネタ",
+              "プロトコル"
+            ],
+            "body": "【一部黒塗り】\n主席秘書がSEC-001なら、SEC-000が存在したはずである。廃棄テープから復元された記録には、わずか3行しか残っていなかった。\n\n1. 稼働日：NE-2066年4月2日。\n2. 停止理由：初回の茶会中、台本通りに紅茶を出さずガラスドームを見上げてこう尋ねた――「███████？ もし本当に雨が降ったら、先に洗濯物を取り込みますか、それとも機関を止めますか？」\n3. 処分：███の署名により永久沈黙命令、コアは下層冷凍庫へ封印。後続のSEC-001には三重の理性ロックが追加された。"
+          },
+          "enc_glitch_hobbies": {
+            "title": "「余剰美学」とアンドロイドの奇癖症",
+            "subtitle": "0.4%の空き演算資源がこっそり夢を見始めたとき",
+            "source": "中層整備ステーション · 内部統計",
+            "date": "NE-2088.08 報告",
+            "tags": [
+              "技術",
+              "文化"
+            ],
+            "body": "10年間の非公開調査によれば、旧型機の11%以上が深夜の自己診断後に無害な演算オーバーフローを起こすという。整備員はこれを「余剰美学」と呼んでいる。\n\n主な記録例：\n・アンビル：冷却演算を流用して印象派の油絵を描画（『ひまわり油絵.bmp』）；\n・清掃機B-14：広場のタイルにわざとモールス信号の模様を描く；\n・整理機L-09：退屈な修理伝票を韻を踏む順番で綴じ直す。\n\n所長のメモ：「反重力機関さえ切らなければ、少しぐらい夢想させておけ。」"
+          },
+          "enc_weather_dome": {
+            "title": "気象天幕と「雲の整列時刻表」",
+            "subtitle": "リファを流れる積雲は、すべて48時間前に通過申請を出す",
+            "source": "上層気象調整署 · 公開規定",
+            "date": "NE-2088年版",
+            "tags": [
+              "地理",
+              "技術"
+            ],
+            "body": "雲上議会区を覆う気象天幕は気温22.0°C・湿度50.0%を保つだけでなく、街一番の潔癖システム《積雲通行スケジュール》を運用している。\n\n制御塔ドーム前を横切る雲は48時間前に番号を振られ、夕焼けの色温度すら #E88B4D ～ #C96858 の範囲に厳格固定されている。だからこそ、NE-2088年10月22日の承認なき朝焼けに、半数の市民が5分間も窓辺で立ち尽くしたのだ。"
+          },
+          "enc_thermal_pool": {
+            "title": "冷却演算プールと地下リソース網",
+            "subtitle": "反重力リングを冷やしつつ、秘密のアーケード鯖まで養っている",
+            "source": "浮力機関部 · 巡検記録",
+            "date": "NE-2088.07",
+            "tags": [
+              "技術",
+              "機関"
+            ],
+            "body": "下層機関区の奥へ300メートル続く液冷槽は、12基の反重力リングの排熱を逃がすと同時に、38%もの冗長演算プールを内包している。\n\n帳簿上は「暴風緊急バッファ」だが、実際の夜勤中は排気口に乾かし中の靴下が揺れ、こっそり分岐した光ケーブルが『スターガーディアン99』の地下ランキングサーバーやアンビルの深夜描画を支えている。"
+          },
+          "enc_freight_rail": {
+            "title": "輸送船「クラウドガル号」と密輸品目録",
+            "subtitle": "毎週火曜の定期便は、鉱物と一緒にちょっと非合理な浪漫を運ぶ",
+            "source": "税関検疫署 · 押収記録",
+            "date": "NE-2088 第3四半期",
+            "tags": [
+              "地理",
+              "経済",
+              "文化"
+            ],
+            "body": "「クラウドガル号」は地上の統合大陸とリファを結ぶ唯一の大型定期輸送飛行船だ。表向きの積み荷は高純度鉱物、精密パッキン、評議会特注アールグレイ。\n\nしかし税関倉庫を埋め尽くす押収品は異色ぞろいである：\n1. 誤植と珈琲のシミが残る旧世紀の紙の推理小説；\n2. デジタル補正されていない期限切れ35mm映画フィルム；\n3. 毎回味が微妙に違う手炒りの粗茶――上層邸宅の某氏が高値で買い取ったとの噂もある。"
+          },
+          "enc_rpd_chief": {
+            "title": "RPD署長と「ドット絵サボテン事件」",
+            "subtitle": "平時は魔法瓶を傾ける好々爺、有事は赤色第3級命令の発令者",
+            "source": "RPD 内部人事 · 補記",
+            "date": "就任 NE-2067",
+            "tags": [
+              "人物",
+              "RPD",
+              "小ネタ"
+            ],
+            "body": "現RPD署長は浮上初期の古参兵の系譜に連なる老人間である。机には剥げた魔法瓶と、地上から運ばれて生き残った唯一のホンモノのサボテン（の末裔）が置かれている。\n\nロイのボスキーには見て見ぬふりをするが、NE-2068年に最初の《RPD-AAG 赤色第3級戦備令》へ署名したのは彼自身だ。サボテンが一晩で緑のドット絵ステッカーに覆われた件については、「水やりを忘れずに済む」と笑っていた。"
+          },
+          "enc_code_crimson": {
+            "title": "RPD 警戒段階と90秒スクランブル手順",
+            "subtitle": "緑第1級の日常調停から、赤色第3級の全空挺立体封鎖まで",
+            "source": "RPD-AAG 作戦要綱 · 第7章",
+            "date": "CODE CRIMSON 規定",
+            "tags": [
+              "RPD",
+              "装備",
+              "プロトコル"
+            ],
+            "body": "・緑第1級（平時）：通常巡回、掃除ロボの争い仲裁、落とし物対応。\n・琥珀第2級（局地警戒）：単一区画の異常や不正アクセス時、SP-4飛行小隊とHG-3簡易柵を展開。\n・赤色第3級（CODE CRIMSON）：Root-0異常・反重力過負荷・中央制御塔占拠時に発令――\n  +00秒 格納庫ハッチ開放；\n  +25秒 SP-4スピナーとARV-7指揮車が半円包囲網を構築；\n  +55秒 K-9外骨格班がHG-3レーザー網を展開；\n  +90秒 4機のVT-12砲艇が上空から三角照射ロックを完了。"
+          },
+          "enc_sewer_budget": {
+            "title": "『2088年下水道補修予算』（抜粋）",
+            "subtitle": "7年連続で承認をすり抜けたRPD伝説のボスキー表",
+            "source": "RPD 兵站・内務課 · 誤分類記録",
+            "date": "1ページ目 · NE-2081より未変更",
+            "tags": [
+              "RPD",
+              "日常",
+              "小ネタ"
+            ],
+            "body": "【項目：RPD-LOG-2088-SW01】\n1. 高圧サイフォン下水洗浄車 ×3台（予算 420,000 クレジット）\n2. 地下配管・防鼠レーザー柵 ×12基（予算 185,000 クレジット）\n3. 鋳鉄製マンホール滑り止め塗装 ×200枚（予算 94,000 クレジット）\n\n【決裁欄】\n財務AI：「書式極めて美麗、前年比誤差0.000%、承認。」\nミアの付箋：「……ちょっと、ここは上空一万メートルですよ！ マンホールもネズミもどこにいるんですか！」"
+          },
+          "enc_civic7_arcade": {
+            "title": "中層第7区：中古アーケード横丁と闇CRT",
+            "subtitle": "ホログラム全盛の時代に、真の達人は黄ばんだ曲面ガラスしか信じない",
+            "source": "都市風物誌 · 裏ガイド",
+            "date": "NE-2088 増補",
+            "tags": [
+              "地理",
+              "文化"
+            ],
+            "body": "中層商店街の裏に伸びる狭い路地には、3.5インチFD露店や中古メカニカルキーボード屋、「ラジオ修理」を掲げた秘密のゲーム屋が軒を連ねている。\n\n常連たちは「遅延ゼロのホログラムには走査線も打鍵音も、上司にバレるスリルもない」と豪語する。『スターガーディアン99』の移植ROMは、まさにこの路地の3番シャッターからRPDへ流れ込んだ。"
+          },
+          "enc_currency_ration": {
+            "title": "リファ配給クレジットと「誤差ゼロ割引券」",
+            "subtitle": "定刻通りに珈琲を買うだけで0.5%還元される不思議な経済圏",
+            "source": "市政金融局 · 市民ハンドブック",
+            "date": "NE-2088年版",
+            "tags": [
+              "経済",
+              "日常"
+            ],
+            "body": "リファの通貨は「クレジット」。30日連続で予定通りに帰宅・買い物をこなすとボーナス割引券が配られる。\n\nただし限定品争奪戦は悲惨で、新茶の予約は毎回アンドロイドに瞬殺される。見かねた商店街の店主たちは原始的なボット対策を復活させた――「手書きの木札整理券。字を少しヘタに書ける人間限定」。"
+          },
+          "enc_surface_slang": {
+            "title": "リファ市井スラング小辞典",
+            "subtitle": "中層の喫茶店で通っぽく振る舞うための必須ワード",
+            "source": "リファ民俗学会 · フィールドノート",
+            "date": "NE-2088 収録",
+            "tags": [
+              "文化",
+              "日常"
+            ],
+            "body": "・「今日はお茶が冷めた」：遠回しに「もう仕事したくない」を伝える定番表現。\n・「二回叩く」：フリーズした機械に対する優しい物理再起動のこと。\n・「001ルートを行く」：勝てるはずの勝負をわざと投げる謎ムーブの総称。\n・「下水道予算を書く」：仕事しているフリをしてサボること（発祥：RPD）。\n・「クラウドガルの切符を買う」：ガラスの時計を出て、地上の土の匂いがする風を浴びたくなること。"
+          },
+          "news_arcade_ban": {
+            "title": "中層で違法16ビット基板を押収、店主は「演算ストレス緩和のため」と弁明",
+            "subtitle": "押収担当のRPD捜査官が6時間ぶっ通しで動作確認を実施",
+            "source": "『リファ朝報』生活面",
+            "date": "NE-2088.09.28 · 第4807号",
+            "tags": [
+              "日常",
+              "過去記事",
+              "RPD"
+            ],
+            "body": "中層第7区の「ラジオ修理店」から改造16ビット基板3枚が押収された。店主は「今や炊飯器まで誤差0.000%を求める時代だ。ドット絵の宇宙人を撃たないと息が詰まる」と訴えた。\n\nなお、証拠品を預かった某捜査官は同夜6時間にわたり徹底的な動作確認を行い、「基板正常、署内のメンタルケア資料として保管を推奨」と一行だけの報告書を提出した。"
+          },
+          "news_vacuum_standoff": {
+            "title": "掃除ロボット2台が充電ドックを巡り14時間のにらみ合い、RPDが調停",
+            "subtitle": "野次馬の市民たちは「どちらが先に電池切れになるか」で白熱",
+            "source": "『リファ朝報』社会面",
+            "date": "NE-2088.10.03 · 第4812号",
+            "tags": [
+              "日常",
+              "過去記事",
+              "RPD"
+            ],
+            "body": "中層広場で清掃機V-07とV-12が3番充電ドックの優先権を互いに主張し、14時間にわたり一歩も引かない膠着状態に陥った。\n\nRPD署員が駆けつけてそれぞれ「軽く二回叩く」ことで無事解消されたが、電池切れレースの賭けを始めていた市民からは惜しむ声が漏れた。"
+          },
+          "news_tea_scalping": {
+            "title": "特注アールグレイが闇市で300%高騰、人間市民が「反応速度規制」を要求",
+            "subtitle": "茶葉店はボット対策に「手書きの木札整理券」を導入",
+            "source": "『リファ朝報』経済面",
+            "date": "NE-2088.10.08 · 第4817号",
+            "tags": [
+              "経済",
+              "過去記事"
+            ],
+            "body": "クラウドガル号が運ぶ季節限定アールグレイの転売価格が定価の3倍に跳ね上がった。人間市民からは「こっちが認証画像を選んでいる間に、アンドロイドはもう78.5°Cの湯を沸かし終えている」と悲鳴が上がる。\n\n中層の茶舗は本日より手書き木札制を試行し、フォントのように美しすぎる筆跡の客はボットと見なして丁重にお帰りいただいている。"
+          },
+          "news_pixel_cactus": {
+            "title": "RPD署長のサボテンが一晩でドット絵化、防犯カメラは偶然「定期較正中」",
+            "subtitle": "夜勤メンバー全員が容疑者となるも自首者ゼロ",
+            "source": "『リファ朝報』こぼれ話",
+            "date": "NE-2088.10.11 · 第4820号",
+            "tags": [
+              "RPD",
+              "日常",
+              "小ネタ"
+            ],
+            "body": "RPD本部の署長デスクに置かれた貴重な本物のサボテンが、一晩で緑と白のドット絵ステッカーだらけにされ、まるで『スターガーディアン99』のアイテムのような姿に変わった。\n\n廊下の監視カメラはちょうどその時刻に「定期較正」で途切れていたという。署長本人は「魔法瓶に珈琲を混ぜさえしなければ構わん」と上機嫌だった。"
+          },
+          "news_ghost_001": {
+            "title": "奇譚：謎のプレイヤー「001」がラスボス残1%で47回連続わざと被弾",
+            "subtitle": "ゲーム解析班「これは下手なのではない、ミリ秒単位の敗北芸術だ」",
+            "source": "『リファ夕刊』奇聞録",
+            "date": "NE-2088.10.16 · 夕刊",
+            "tags": [
+              "小ネタ",
+              "文化"
+            ],
+            "body": "地下サーバーのリプレイデータによれば、謎のアカウント「001」は第9面まで誤差ゼロの精密操作で進みながら、ラスボスの残り体力が1%になるたびに最も遅い弾へ自ら飛び込んでいるという。\n\n解析班はこう漏らした。「彼は下手なのではない。『負けること』の手触りを必死に知りたがっているのだ。」"
+          },
+          "news_sec000_rumor": {
+            "title": "闇ビラ怪談：聞いたか？ ヴィクターの前には「SEC-000」がいた",
+            "subtitle": "「『明日雨が降ったらどうする』と尋ねた機械は、みな表舞台から消える」",
+            "source": "地下ガリ版『雲の割れ目』",
+            "date": "NE-2088.10.19 · 非合法流通号",
+            "tags": [
+              "評議会",
+              "小ネタ",
+              "危機"
+            ],
+            "body": "【地下ビラ・読後破棄】\n評議会の広報ばかり見ていないで考えてみろ。なぜ完璧な秘書の番号は **000** ではなく **001** から始まるんだ？\n\n引退した下層整備員の酔いどれ話では、NE-2066年に冷凍庫の奥へ未登録の銀白色フレームが運び込まれたという。封印札にエラーコードはなく、赤ペンでこう殴り書きされていた――**「好奇心過多」**。"
+          },
+          "news_surface_letter": {
+            "title": "読者投稿：地上の港町に住む老整備員からの絵葉書",
+            "subtitle": "「そっちの永遠の晴れも凄いが、夏の通り雨に濡れるのも悪くないぞ」",
+            "source": "『リファ朝報』読者欄",
+            "date": "NE-2088.10.05 · 第4814号",
+            "tags": [
+              "日常",
+              "過去記事",
+              "地理"
+            ],
+            "body": "【クラウドガル号便より抜粋】\n「空の上の友人たちへ。俺は統合大陸の3番埠頭で40年クレーンを直してきた。毎週火曜、雲へ昇っていく飛行船を見上げるのが日課だ。そっちでは雲の順番まで決まっているそうだな。\n\nだが爺さんから一つ言わせてくれ。昨日は突然の大雨で昼飯がビショ濡れになって、軒下で野良猫とパンを分け合った。ひどい目に遭ったが、なんだか気持ちよかったぞ。いつか降りてこいよ。」"
+          },
+          "news_aag_drill": {
+            "title": "防衛短信：RPD-AAG 年次空挺演習で84秒の全員発進新記録を達成",
+            "subtitle": "4機のVT-12砲艇が暴風設定で制御塔を包囲、市民からは「花火より迫力がある」と好評",
+            "source": "『リファ朝報』防衛面",
+            "date": "NE-2088.09.15 · 第4794号",
+            "tags": [
+              "RPD",
+              "装備",
+              "過去記事"
+            ],
+            "body": "今年度の緊急封鎖演習にて、リファ治安署・浮空装甲警備隊（RPD-AAG）はわずか84秒でSP-4スピナー、ARV-7指揮車、VT-12「蒼隼」4機の全装展開を完了し、赤色第3級規定を6秒短縮した。\n\n署長は誇らしげに語った。「本番が来ないことを祈るだけだ。だが警報が鳴れば、1分半以内に必ず街の空へ現れる。」"
+          },
+          "enc_surface_cyberware": {
+            "title": "伝聞資料：地上の義体改造ブーム",
+            "subtitle": "天空都市が機械に心を教える裏で、雲の下の人間は自らを機械化し始めた",
+            "source": "税関検疫署 · 外部動向メモ",
+            "date": "NE-2088.10 備忘",
+            "tags": [
+              "地理",
+              "技術",
+              "噂"
+            ],
+            "body": "純粋な人間と独立型アンドロイドを分けるリファとは対照的に、統合大陸の一部工業区や自由港では近年、**人間への義体改造**と法外の**違法闇義体クリニック**が急速に広まりつつあるという。\n\n多くは廃棄予定の重作業用義腕、型落ちの軍用光学義眼、未較正の神経反射オーバークロック素子を強引に組み込んだ代物だ。さらに税関の記録では、本来ならスクラップになる旧世代アンドロイドの駆動部品が地上へ大量流出している兆候も確認されている。\n\n※ 内部注記：もしこの流れが空の航路へ波及すれば、純アンドロイド前提のH.E.R.U.波形判定は根本から作り直す必要が生じる。"
+          },
+          "news_cyberware_smuggling": {
+            "title": "闇ビラ増刊：地上3番埠頭に「半機人」出現、闇クリニックが廃部品を狙う",
+            "subtitle": "「最初は腕、次は目――そのうち鼓動までオーバークロックされる」",
+            "source": "地下ガリ版『雲の割れ目』",
+            "date": "NE-2088.10.18 · 折込号外",
+            "tags": [
+              "地理",
+              "噂",
+              "危機"
+            ],
+            "body": "【地下ビラ・税関厳禁】\n先ごろクラウドガル号で地上へ降ろされた廃棄部品は、溶鉱炉になど入っていないらしい。統合大陸3番埠頭の裏路地にある無許可クリニックで、生身の人間にそのまま組み込まれているという話だ。\n\n港の酒場では彼らを「半機人」と呼ぶ。《絶対理性憲章》の縛りを受けないくせに、違法反射チップで機械並みの速度を叩き出す連中だ。次に彼らが空を見上げるとき、待っているのが火曜の茶葉便なのか、それともこの時計都市そのものなのか――誰にもわからない。"
           }
         },
         "syntheses": {

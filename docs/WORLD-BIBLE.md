@@ -85,9 +85,19 @@ RPD 技术科秘密开发的实验型手提设备，外壳沿用了 1980 年代�
 
 ---
 
-## 六、百科与新闻结构映射
+## 六、跨词条关联索引
 
-本设定集直接对应 `workspace-projects/default-modern-v3/project.json` 中的 `materials`：
-- **百科档案（`category: "encyclopedia"`，共 18 条）**：涵盖历史与地理（瑞法、统合大陆、三层城区、气象天幕、核心塔）、机构与人物（RPD、统合议会、罗伊、米娅、铁砧、奥古斯特、维克多）、科技与协议（反重力矩阵、Root-0、绝对理性协议、H.E.R.U. 手册）、市井与文化（《星际卫士99》、78.5°C 红茶与老板键文化）。
-- **新闻报刊（`category: "newspaper"`，共 10 期）**：按时间轴串联危机前日常旧闻 → 预告函号外 → 引擎异常与官邸传闻 → RPD 暴雨围塔快讯 → 四种结局对应的专属号外头版。
+1. **`001` 号记录**：`enc_star_guardian` → `news_ghost_001` → `enc_victor`（街机最终关连续 47 次在残血 1% 时侧移撞弹的异常回放记录）。
+2. **`SEC-000` 缺页**：`enc_sec000` → `news_sec000_rumor` → `enc_victor`（NE-2066 年因「好奇过量」被封存底层冷库的原型秘书机残卷）。
+3. **像素仙人掌与署长**：`enc_rpd` → `enc_rpd_chief` → `news_pixel_cactus` → `enc_glitch_hobbies`（连接「冗余美学」与 RPD 内部日常）。
+4. **0.02 秒 / 0.3 秒误差**：`news_pre_clockwork` → `news_engine_blip` → `enc_root0` → `news_end_true`（从微小瑕疵一路记录到气象天幕取消云层排队）。
+5. **RPD 战备规程**：`enc_code_crimson` 与 `news_aag_drill` 记录了 `SP-4` / `ARV-7` / `K-9` / `VT-12` / `HG-3` 的 84–90 秒全装升空时序。
+6. **地表义体改装与「半机人」传闻**：`enc_surface_cyberware` → `news_cyberware_smuggling` → `enc_freight_rail`（统合大陆港口流传的人类义体改装与非法黑市诊所传闻，退役仿生人拆件疑经「云鸥号」流向下层；海关备注提示 H.E.R.U. 现有纯仿生人判据可能面临未知变数）。
+
+## 七、百科与新闻结构映射
+
+本设定集直接对应 `workspace-projects/default-modern-v3/project.json` 中的 `materials`（共 **56 条**）：
+- **百科档案（`category: "encyclopedia"`，共 31 条）**：涵盖历史与地理（瑞法、统合大陆、年表、三层城区、气象天幕、中央控制塔、第七区街机巷）、机构与人物（RPD 与浮空装甲警备队、RPD 署长、罗伊、米娅、铁砧、奥古斯特、维克多、`SEC-000`）、科技与协议（反重力矩阵、冷却算力池、仿生人代际 `GEN-I–IV`、Root-0、绝对理性宪章、人类变量配额法、`CODE CRIMSON`、H.E.R.U. 手册、地表义体改装潮传闻）、经济与文化（云鸥号走私清单、配给点与消费券、《2088 下水道预算》节选、《星际卫士99》、78.5°C 红茶、冗余美学、市井黑话辞典）。
+- **新闻报刊与地下刊物（`category: "newspaper"`，共 19 期）**：包含危机前《瑞法晨报》日常/财经/防务/读者来信、《瑞法晚报·异闻录》、地下油印小报《云缝》（含地表「半机人」与 `SEC-000` 秘闻）、危机爆发急报与 RPD 暴雨围塔快讯，以及四结局专属号外头版。
+- **线索与笔记（`clue` / `note`，共 6 条）**：保持原主线搜查与合成体验不变。
 - 全部词条同步提供 **简体中文（`zh-CN`）/ English（`en-US`）/ 日本語（`ja-JP`）** 三语版本，并通过 `tests/i18n.test.ts` 与 schema 校验约束。
