@@ -273,6 +273,11 @@ export interface MaterialEntry {
   title: string;
   body: string;
   category: string;
+  subtitle?: string;
+  date?: string;
+  source?: string;
+  tags?: string[];
+  image?: string;
   unlockNode?: string;
   unlock?: Condition;
 }
@@ -437,7 +442,17 @@ export interface LocalePack {
     notifications?: Record<string, string>;
   };
   characters?: Record<string, { name: string }>;
-  materials?: Record<string, { title?: string; body?: string }>;
+  materials?: Record<
+    string,
+    {
+      title?: string;
+      body?: string;
+      subtitle?: string;
+      date?: string;
+      source?: string;
+      tags?: string[];
+    }
+  >;
   syntheses?: Record<string, { title?: string }>;
   gallery?: Record<string, { title?: string }>;
   minigames?: Record<

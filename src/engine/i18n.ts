@@ -1447,6 +1447,10 @@ export function applyLocalePack(
       if (!mo) return;
       if (mo.title !== undefined) m.title = mo.title;
       if (mo.body !== undefined) m.body = mo.body;
+      if (mo.subtitle !== undefined) m.subtitle = mo.subtitle;
+      if (mo.date !== undefined) m.date = mo.date;
+      if (mo.source !== undefined) m.source = mo.source;
+      if (mo.tags !== undefined) m.tags = mo.tags;
     });
   }
 

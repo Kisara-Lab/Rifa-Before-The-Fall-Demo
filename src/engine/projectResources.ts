@@ -24,6 +24,9 @@ export function mapProjectResources(
   p.gallery?.forEach((g) => {
     g.asset = map(g.asset);
   });
+  p.materials.forEach((m) => {
+    m.image = optional(m.image);
+  });
   p.minigames?.forEach((m) => {
     m.src = optional(m.src);
   });

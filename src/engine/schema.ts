@@ -473,6 +473,10 @@ export const localePackSchema = z
           .object({
             title: z.string().optional(),
             body: z.string().optional(),
+            subtitle: z.string().optional(),
+            date: z.string().optional(),
+            source: z.string().optional(),
+            tags: z.array(z.string()).optional(),
           })
           .strict(),
       )
@@ -676,6 +680,11 @@ export const projectSchema = z
           title: z.string(),
           body: z.string(),
           category: id,
+          subtitle: z.string().optional(),
+          date: z.string().optional(),
+          source: z.string().optional(),
+          tags: z.array(z.string()).optional(),
+          image: z.string().optional(),
           unlockNode: id.optional(),
           unlock: conditionSchema.optional(),
         })
