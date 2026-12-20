@@ -84,6 +84,8 @@ export const rifaLocaleJa: LocalePack = {
     "gal-ed-clouds": { title: "ED · 夜明けの雲海と天空都市" },
     "gal-ed-hand": { title: "ED · 開かれた手のひら" },
     "gal-ed-group": { title: "ED · 管理塔前の夜明けの集合写真" },
+    "gal-prologue-caught": { title: "序章 · サボり現行犯" },
+    "gal-rpd-siege": { title: "第一幕 · RPD 暴雨の中央制御塔包囲" },
     "gal-op-arcade": { title: "OP · スターガーディアンとRPDの日常" },
     "gal-op-alert": { title: "OP · 七日墜落のレッドアラート" },
     "gal-op-heru": { title: "OP · H.E.R.U. 信号復号スキャン" },
@@ -574,6 +576,20 @@ export const rifaLocaleJa: LocalePack = {
         },
         "accuse-victor": {
           label: "告発：ヴィクター（理事長を軟禁し、Root-0 権限を乗っ取った黒幕だ！）",
+        },
+      },
+    },
+    "act1-tower-siege": {
+      title: "中央制御塔 · 緊急封鎖",
+      chapter: "第一幕",
+      lines: {
+        "ts-1": {
+          speaker: "ナレーション",
+          text: "警報が夜空を切り裂く。土砂降りの雨の中、RPD のパトカーとヘリのサーチライトが中央制御塔を幾重にも包囲し、赤と青の回転灯が水たまりに激しく反射する。",
+        },
+        "ts-2": {
+          speaker: "ミア",
+          text: "先輩！ 地上部隊は広場から一歩も入れません――メインエレベーターの隔壁がすべて Root-0 に封鎖されました。塔頂へ直行できるのは、私たちが握っている緊急保守用リフトだけです！",
         },
       },
     },

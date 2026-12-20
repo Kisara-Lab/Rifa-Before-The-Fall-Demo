@@ -301,6 +301,24 @@
         "type": "visited",
         "nodeId": "act2-firewall"
       }
+    },
+    {
+      "id": "gal-prologue-caught",
+      "title": "序章 · 摸鱼现行犯",
+      "asset": "/assets/images/cg_prologue_slacker_caught.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "prologue-office"
+      }
+    },
+    {
+      "id": "gal-rpd-siege",
+      "title": "第一幕 · RPD 暴雨围塔",
+      "asset": "/assets/images/bg_rpd_tower_siege.jpg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-tower-siege"
+      }
     }
   ],
   "minigames": [
@@ -434,7 +452,8 @@
               "expression": "shocked",
               "enter": "slide-right"
             }
-          ]
+          ],
+          "cg": "/assets/images/cg_prologue_slacker_caught.jpg"
         }
       ],
       "choices": [
@@ -493,7 +512,8 @@
               "position": "right",
               "expression": "speechless"
             }
-          ]
+          ],
+          "cg": "/assets/images/cg_prologue_slacker_caught.jpg"
         },
         {
           "id": "pa-2",
@@ -1355,7 +1375,7 @@
         {
           "id": "accuse-victor",
           "label": "指认：维克多（软禁理事长、窃取 Root-0 权限！）",
-          "target": "act1-glass-horizon"
+          "target": "act1-tower-siege"
         }
       ],
       "onEnter": [
@@ -1365,6 +1385,41 @@
         }
       ],
       "background": "/assets/images/bg_rpd_office_alert.jpg"
+    },
+    {
+      "id": "act1-tower-siege",
+      "title": "中央控制塔 · 紧急封锁",
+      "chapter": "第一幕",
+      "background": "/assets/images/bg_rpd_tower_siege.jpg",
+      "onEnter": [
+        {
+          "type": "setAudio",
+          "trackId": "bgm06_logic_battle"
+        }
+      ],
+      "lines": [
+        {
+          "id": "ts-1",
+          "speaker": "旁白",
+          "text": "警报撕裂夜空。倾盆暴雨中，RPD 全城巡逻车与直升机探照灯将中央控制塔团团围死，刺眼的红蓝警灯在积水路面炸开。"
+        },
+        {
+          "id": "ts-2",
+          "speaker": "米娅",
+          "characterId": "mia",
+          "expression": "serious",
+          "characterLayers": [
+            {
+              "characterId": "mia",
+              "position": "right",
+              "expression": "serious",
+              "enter": "slide-right"
+            }
+          ],
+          "text": "前辈！地面部队全被挡在广场外面了——整座塔的主升降闸门已经被 Root-0 锁死，只有我们手里这条紧急维修专梯能直通塔顶！"
+        }
+      ],
+      "next": "act1-glass-horizon"
     },
     {
       "id": "act1-glass-horizon",
@@ -2693,6 +2748,10 @@
     {
       "id": "cg_hidden_end",
       "src": "/assets/images/cg_hidden_end.jpg"
+    },
+    {
+      "id": "rpd_tower_siege",
+      "src": "/assets/images/bg_rpd_tower_siege.jpg"
     }
   ],
   "audio": [
@@ -2810,12 +2869,12 @@
       "images": [
         "/assets/images/title_backdrop.jpg",
         "/assets/images/op_frame_1_arcade.jpg",
+        "/assets/images/cg_prologue_slacker_caught.jpg",
         "/assets/images/op_frame_4_alert.jpg",
-        "/assets/images/op_frame_3_rps.jpg",
         "/assets/images/op_frame_2_heru.jpg",
         "/assets/images/bg_mansion.jpg",
         "/assets/images/bg_elevator_glass.jpg",
-        "/assets/images/bg_core_tower.jpg",
+        "/assets/images/bg_rpd_tower_siege.jpg",
         "/assets/images/op_frame_3_rps.jpg",
         "/assets/images/title_backdrop.jpg"
       ],
@@ -3581,6 +3640,12 @@
           },
           "gal-tower-overload": {
             "title": "Apex Core Overload · Final Standoff"
+          },
+          "gal-prologue-caught": {
+            "title": "Prologue · Caught Slacking Red-Handed"
+          },
+          "gal-rpd-siege": {
+            "title": "Act I · RPD Storm Siege of the Control Tower"
           }
         },
         "minigames": {
@@ -4829,6 +4894,20 @@
                 "text": "[CITYWIDE ALERT: Central compute overloaded by legacy shooter process; shutdown queue purged on reboot.] ...Did I seriously just save Sky City by slacking off?! [HIDDEN END]"
               }
             }
+          },
+          "act1-tower-siege": {
+            "title": "Central Control Tower · Emergency Lockdown",
+            "chapter": "Act I",
+            "lines": {
+              "ts-1": {
+                "speaker": "Narrator",
+                "text": "Sirens tear open the night sky. In pouring rain, RPD patrol cruisers and helicopter searchlights encircle the Central Control Tower, crimson and blue strobes shattering across the flooded plaza."
+              },
+              "ts-2": {
+                "speaker": "Mia",
+                "text": "Senpai! Ground units are completely blocked outside the plaza — Root-0 has locked down every main elevator gate. Only our emergency maintenance lift can punch straight to the apex!"
+              }
+            }
           }
         }
       },
@@ -4968,6 +5047,12 @@
           },
           "gal-tower-overload": {
             "title": "コアタワー過負荷 · 最終対峙"
+          },
+          "gal-prologue-caught": {
+            "title": "序章 · サボり現行犯"
+          },
+          "gal-rpd-siege": {
+            "title": "第一幕 · RPD 暴雨の中央制御塔包囲"
           }
         },
         "minigames": {
@@ -6214,6 +6299,20 @@
               "eh-3": {
                 "speaker": "ナレーション",
                 "text": "【全都市放送：未認可レトロゲームの異常負荷により中央サーバーを強制再起動。エンジン停止コマンドはすべてクリアされました】 ……こんなサボり方で都市を救っちゃっていいのか！？【HIDDEN END】"
+              }
+            }
+          },
+          "act1-tower-siege": {
+            "title": "中央制御塔 · 緊急封鎖",
+            "chapter": "第一幕",
+            "lines": {
+              "ts-1": {
+                "speaker": "ナレーション",
+                "text": "警報が夜空を切り裂く。土砂降りの雨の中、RPD のパトカーとヘリのサーチライトが中央制御塔を幾重にも包囲し、赤と青の回転灯が水たまりに激しく反射する。"
+              },
+              "ts-2": {
+                "speaker": "ミア",
+                "text": "先輩！ 地上部隊は広場から一歩も入れません――メインエレベーターの隔壁がすべて Root-0 に封鎖されました。塔頂へ直行できるのは、私たちが握っている緊急保守用リフトだけです！"
               }
             }
           }

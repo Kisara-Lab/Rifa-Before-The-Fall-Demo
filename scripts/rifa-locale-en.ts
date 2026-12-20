@@ -84,6 +84,8 @@ export const rifaLocaleEn: LocalePack = {
     "gal-ed-clouds": { title: "ED · Dawn Cloudsea Over Sky City" },
     "gal-ed-hand": { title: "ED · Open Hands" },
     "gal-ed-group": { title: "ED · Dawn Group Photo by the Control Tower" },
+    "gal-prologue-caught": { title: "Prologue · Caught Slacking Red-Handed" },
+    "gal-rpd-siege": { title: "Act I · RPD Storm Siege of the Control Tower" },
     "gal-op-arcade": { title: "OP · Star Guardian & RPD Routine" },
     "gal-op-alert": { title: "OP · Seven-Day Fall Red Alert" },
     "gal-op-heru": { title: "OP · H.E.R.U. Signal Decryption" },
@@ -643,6 +645,20 @@ export const rifaLocaleEn: LocalePack = {
         "accuse-victor": {
           label:
             "Accuse: Victor (Confined the Chairman and hijacked Root-0 clearance!)",
+        },
+      },
+    },
+    "act1-tower-siege": {
+      title: "Central Control Tower · Emergency Lockdown",
+      chapter: "Act I",
+      lines: {
+        "ts-1": {
+          speaker: "Narrator",
+          text: "Sirens tear open the night sky. In pouring rain, RPD patrol cruisers and helicopter searchlights encircle the Central Control Tower, crimson and blue strobes shattering across the flooded plaza.",
+        },
+        "ts-2": {
+          speaker: "Mia",
+          text: "Senpai! Ground units are completely blocked outside the plaza — Root-0 has locked down every main elevator gate. Only our emergency maintenance lift can punch straight to the apex!",
         },
       },
     },
