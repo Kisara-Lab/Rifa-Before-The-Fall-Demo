@@ -355,6 +355,33 @@
         "type": "visited",
         "nodeId": "prologue-briefing"
       }
+    },
+    {
+      "id": "gal-sec000-vault",
+      "title": "绝密缺页 · SEC-000 冷库封存",
+      "asset": "/assets/images/sketch_sec000_vault.svg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-mansion"
+      }
+    },
+    {
+      "id": "gal-code-crimson",
+      "title": "RPD-AAG · 赤色三级态势图",
+      "asset": "/assets/images/sketch_heru_telemetry.svg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "act1-tower-siege"
+      }
+    },
+    {
+      "id": "gal-mia-lab",
+      "title": "RPD 技术科 · 米娅与 H.E.R.U.",
+      "asset": "/assets/images/sketch_mia_heru_lab.svg",
+      "unlock": {
+        "type": "visited",
+        "nodeId": "prologue-briefing"
+      }
     }
   ],
   "minigames": [
@@ -2754,7 +2781,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "prologue-briefing"
-      }
+      },
+      "image": "/assets/images/sketch_mia_heru_lab.svg"
     },
     {
       "id": "enc_anvil",
@@ -2825,7 +2853,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "act1-engine-room"
-      }
+      },
+      "image": "/assets/images/sketch_heru_telemetry.svg"
     },
     {
       "id": "enc_rationality_law",
@@ -2927,7 +2956,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "act1-mansion"
-      }
+      },
+      "image": "/assets/images/sketch_sec000_vault.svg"
     },
     {
       "id": "enc_glitch_hobbies",
@@ -3025,7 +3055,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "act1-tower-siege"
-      }
+      },
+      "image": "/assets/images/sketch_heru_telemetry.svg"
     },
     {
       "id": "enc_sewer_budget",
@@ -3363,7 +3394,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "act1-deduction"
-      }
+      },
+      "image": "/assets/images/sketch_sec000_vault.svg"
     },
     {
       "id": "news_surface_letter",
@@ -3396,7 +3428,8 @@
       "unlock": {
         "type": "visited",
         "nodeId": "act1-tower-siege"
-      }
+      },
+      "image": "/assets/images/sketch_heru_telemetry.svg"
     },
     {
       "id": "news_cyberware_smuggling",
@@ -5027,6 +5060,15 @@
           },
           "gal-surface-pier3": {
             "title": "Unified Continent · Pier 03 & Cloudgull"
+          },
+          "gal-sec000-vault": {
+            "title": "Redacted Vault · SEC-000 Cryo Storage"
+          },
+          "gal-code-crimson": {
+            "title": "RPD-AAG · CODE CRIMSON Tactical Chart"
+          },
+          "gal-mia-lab": {
+            "title": "RPD Tech Lab · Mia & H.E.R.U."
           }
         },
         "minigames": {
@@ -6995,6 +7037,15 @@
           },
           "gal-surface-pier3": {
             "title": "統合大陸 · 3番埠頭とクラウドガル号"
+          },
+          "gal-sec000-vault": {
+            "title": "極秘封印 · SEC-000 冷凍庫"
+          },
+          "gal-code-crimson": {
+            "title": "RPD-AAG · 赤色第3級戦術図"
+          },
+          "gal-mia-lab": {
+            "title": "RPD 技術課 · ミアと H.E.R.U."
           }
         },
         "minigames": {
