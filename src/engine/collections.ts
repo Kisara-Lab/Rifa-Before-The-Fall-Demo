@@ -64,6 +64,17 @@ export class CollectionStore {
       this.persisted = raw ? JSON.stringify(disk) : "";
       this.unreadable = false;
       this.error = "";
+      if (this.storage) {
+        const next = JSON.stringify(this.progress);
+        if (next !== this.persisted) {
+          try {
+            this.storage.setItem(this.key, next);
+            this.persisted = next;
+          } catch (error) {
+            this.error = `收藏尚未保存：${errorSentence(error)}可导出本次收藏后重试。`;
+          }
+        }
+      }
     } catch (error) {
       this.unreadable = true;
       this.error = `收藏记录仍无法读取，原数据已保留：${describeError(error)}`;

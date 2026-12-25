@@ -1024,6 +1024,7 @@ export function GameSession({
   const load = (input: unknown) => {
     const saved = slots.write("auto", input);
     store.restore(saved);
+    store.setAudio(preferences.volume, preferences.muted, false);
     setPlayed(true);
     stopPlayback();
     setPanel(null);
@@ -1349,6 +1350,7 @@ export function GameSession({
                         rawProject,
                         project,
                         activeLocale,
+                        externalPacks,
                       ),
                     }))
                     .filter(

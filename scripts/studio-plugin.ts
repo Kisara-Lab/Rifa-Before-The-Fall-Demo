@@ -47,14 +47,17 @@ const read = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 const fileFor = (profile: Profile, ctx = projectContext(profile)) =>
   ctx.projectFile;
 export function studioPlugin(): Plugin {
-  let job: {
-    id: string;
-    profile: Profile;
-    workspaceId: string;
-    status: string;
-    log: string;
-    output?: string;
-  } | null = null;
+  const jobs = new Map<
+    string,
+    {
+      id: string;
+      profile: Profile;
+      workspaceId: string;
+      status: string;
+      log: string;
+      output?: string;
+    }
+  >();
   return {
     name: "magickisa-studio",
     apply: "serve",
@@ -328,12 +331,10 @@ export function studioPlugin(): Plugin {
           if (req.method === "GET" && url.pathname === "/build") {
             res.end(
               JSON.stringify(
-                job?.workspaceId === ctx.id
-                  ? job
-                  : {
-                      status: "idle",
-                      log: "",
-                    },
+                jobs.get(ctx.id) ?? {
+                  status: "idle",
+                  log: "",
+                },
               ),
             );
             return;
@@ -611,7 +612,7 @@ export function studioPlugin(): Plugin {
               undefined,
               data.base ?? "/",
             );
-            job = current;
+            jobs.set(ctx.id, current);
             res.end(JSON.stringify(current));
             return;
           }

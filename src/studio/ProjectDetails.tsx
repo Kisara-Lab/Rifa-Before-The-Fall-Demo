@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { AuthorProject } from "./model";
 import { uniqueId } from "./model";
-import { Card, Field } from "./fields";
+import { Card, Field, KeywordField } from "./fields";
 export function ProjectDetails({
   project,
   onChange,
@@ -134,15 +134,12 @@ export function ProjectDetails({
         </div>
         {(project.media.chapterMusicRules || []).map((rule, i) => (
           <div className="st-registry" key={i}>
-            <Field
+            <KeywordField
               label={`音乐规则 ${i + 1} 关键词`}
-              value={rule.keywords.join(", ")}
-              onChange={(v) =>
+              keywords={rule.keywords}
+              onChange={(keywords) =>
                 edit((p) => {
-                  p.media.chapterMusicRules![i].keywords = v
-                    .split(",")
-                    .map((s) => s.trim())
-                    .filter(Boolean);
+                  p.media.chapterMusicRules![i].keywords = keywords;
                 })
               }
             />

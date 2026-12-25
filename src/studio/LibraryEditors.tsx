@@ -3,7 +3,7 @@ import { useSelection, useNavigationSignal } from "./workspace";
 import { useEffect, useState } from "react";
 import type { AuthorProject, Profile } from "./model";
 import { assetUrl, uniqueId, mediaUrl } from "./model";
-import { Card, Field, ConditionEditor } from "./fields";
+import { Card, Field, ConditionEditor, KeywordField } from "./fields";
 import { TargetPicker } from "./TargetPicker";
 import { PickAsset } from "./AssetPicker";
 import { Fold } from "./components";
@@ -24,6 +24,7 @@ export function AssetEditor({
   notice,
   dirty,
   onReload,
+  assetRevision = 0,
 }: {
   project: AuthorProject;
   profile: Profile;
@@ -34,6 +35,7 @@ export function AssetEditor({
   notice: (s: string) => void;
   dirty: boolean;
   onReload: () => Promise<void>;
+  assetRevision?: number;
 }) {
   const navigationVersion = useNavigationSignal();
   const [search, setSearch] = useState(""),
@@ -250,52 +252,57 @@ export function AssetEditor({
           ))}
         </select>
       </div>
-      {selectedFile && (
+      {selectedFile && (() => {
+        const previewSrc = assetRevision
+          ? `${mediaUrl(profile, selected)}${mediaUrl(profile, selected).includes("?") ? "&" : "?"}rev=${assetRevision}`
+          : mediaUrl(profile, selected);
+        const previewKey = `${selected}:${assetRevision}`;
+        return (
         <Card title="选中资源">
           <div className="st-asset-detail">
             {image ? (
               <img
-                key={selected}
-                src={mediaUrl(profile, selected)}
+                key={previewKey}
+                src={previewSrc}
                 alt="选中资源预览"
                 onLoad={(e) =>
                   setMetadata({
-                    url: selected,
+                    url: previewKey,
                     text: `${e.currentTarget.naturalWidth} × ${e.currentTarget.naturalHeight} 像素`,
                   })
                 }
               />
             ) : audio ? (
               <audio
-                key={selected}
+                key={previewKey}
                 controls
                 preload="metadata"
-                src={mediaUrl(profile, selected)}
+                src={previewSrc}
                 onLoadedMetadata={(e) =>
                   setMetadata({
-                    url: selected,
+                    url: previewKey,
                     text: `时长 ${e.currentTarget.duration.toFixed(2)} 秒`,
                   })
                 }
               />
             ) : video ? (
               <video
-                key={selected}
+                key={previewKey}
                 controls
                 playsInline
                 preload="metadata"
                 style={{ maxWidth: "100%", maxHeight: 320 }}
-                src={mediaUrl(profile, selected)}
+                src={previewSrc}
                 onLoadedMetadata={(e) =>
                   setMetadata({
-                    url: selected,
+                    url: previewKey,
                     text: `${e.currentTarget.videoWidth} × ${e.currentTarget.videoHeight} 像素 · ${e.currentTarget.duration.toFixed(2)} 秒`,
                   })
                 }
               />
             ) : (
               <a
-                href={mediaUrl(profile, selected)}
+                href={previewSrc}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -305,7 +312,7 @@ export function AssetEditor({
             <div>
               <code>{selected}</code>
               <p>{(selectedFile.bytes / 1024).toFixed(1)} KB</p>
-              {metadata?.url === selected && <p>{metadata.text}</p>}
+              {metadata?.url === previewKey && <p>{metadata.text}</p>}
               <div className="st-action-grid">
                 {(image || audio || video) && (
                   <button
@@ -393,7 +400,8 @@ export function AssetEditor({
             </div>
           </div>
         </Card>
-      )}
+        );
+      })()}
       <AssetMaintenance url={selected} dirty={dirty} onReload={onReload} />
       <div className="st-asset-grid">
         {visible.map((f) => (
@@ -498,6 +506,26 @@ export function AssetEditor({
             <button
               className="danger"
               onClick={() => {
+                const refId = b.id;
+                const usedCount =
+                  project.nodes.filter((n) => n.background === refId).length +
+                  (project.titleScreen.backdrop === refId ? 1 : 0) +
+                  (project.media.opening?.images?.filter((s) => s === refId)
+                    .length ?? 0) +
+                  (project.media.ending?.image === refId ? 1 : 0) +
+                  (project.media.ending?.images?.filter((s) => s === refId)
+                    .length ?? 0) +
+                  (project.resources.sceneRules?.filter((r) => r.asset === refId)
+                    .length ?? 0) +
+                  (project.gallery?.filter((g) => g.asset === refId).length ??
+                    0);
+                if (
+                  usedCount > 0 &&
+                  !window.confirm(
+                    `背景「${refId}」仍有 ${usedCount} 处引用。移除注册时将把这些引用改写为原图路径 ${b.src}，确认继续？`,
+                  )
+                )
+                  return;
                 if (
                   i === 0 &&
                   !window.confirm(
@@ -505,9 +533,46 @@ export function AssetEditor({
                   )
                 )
                   return;
+                const rewrite = (val: string) =>
+                  val === refId ? b.src : val;
                 onChange({
                   ...project,
                   backdrops: project.backdrops.filter((_, j) => j !== i),
+                  titleScreen:
+                    project.titleScreen.backdrop === refId
+                      ? { ...project.titleScreen, backdrop: b.src }
+                      : project.titleScreen,
+                  media: {
+                    ...project.media,
+                    opening: project.media.opening
+                      ? {
+                          ...project.media.opening,
+                          images: project.media.opening.images?.map(rewrite),
+                        }
+                      : project.media.opening,
+                    ending: project.media.ending
+                      ? {
+                          ...project.media.ending,
+                          image:
+                            project.media.ending.image === refId
+                              ? b.src
+                              : project.media.ending.image,
+                          images: project.media.ending.images?.map(rewrite),
+                        }
+                      : project.media.ending,
+                  },
+                  resources: {
+                    ...project.resources,
+                    sceneRules: project.resources.sceneRules?.map((r) =>
+                      r.asset === refId ? { ...r, asset: b.src } : r,
+                    ),
+                  },
+                  gallery: project.gallery?.map((g) =>
+                    g.asset === refId ? { ...g, asset: b.src } : g,
+                  ),
+                  nodes: project.nodes.map((n) =>
+                    n.background === refId ? { ...n, background: b.src } : n,
+                  ),
                 });
               }}
             >
@@ -544,24 +609,16 @@ export function AssetEditor({
       >
         {(project.resources.sceneRules || []).map((r, i) => (
           <div className="st-registry" key={i}>
-            <Field
+            <KeywordField
               label={`规则 ${i + 1} 关键词`}
-              value={r.keywords.join(", ")}
-              onChange={(v) =>
+              keywords={r.keywords}
+              onChange={(keywords) =>
                 onChange({
                   ...project,
                   resources: {
                     ...project.resources,
                     sceneRules: project.resources.sceneRules!.map((x, j) =>
-                      j === i
-                        ? {
-                            ...x,
-                            keywords: v
-                              .split(",")
-                              .map((s) => s.trim())
-                              .filter(Boolean),
-                          }
-                        : x,
+                      j === i ? { ...x, keywords } : x,
                     ),
                   },
                 })

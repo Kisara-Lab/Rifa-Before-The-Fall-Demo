@@ -620,7 +620,10 @@ export function PresentationEditor({
                 }
               >
                 <div className="st-filmstrip">
-                  {(opening.images || []).map((image, i) => (
+                  {(opening.images || []).map((image, i) => {
+                    const shotStart =
+                      (i * duration) / Math.max(1, opening.images?.length || 1);
+                    return (
                     <div
                       className="st-shot"
                       key={i}
@@ -640,13 +643,14 @@ export function PresentationEditor({
                         shotDrag.current = null;
                       }}
                     >
-                      <button onClick={() => setTime(i * 14)}>
+                      <button onClick={() => setTime(shotStart)}>
                         <img
                           src={assetUrl(project, image)}
                           alt={`OP 镜头 ${i + 1}`}
                         />
                         <span>
-                          SHOT {String(i + 1).padStart(2, "0")} · {i * 14}s
+                          SHOT {String(i + 1).padStart(2, "0")} ·{" "}
+                          {Number(shotStart.toFixed(1))}s
                         </span>
                       </button>
                       <Field
@@ -731,7 +735,8 @@ export function PresentationEditor({
                         </button>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </Card>
               <Card title="OP 署名">

@@ -177,7 +177,11 @@ export function SequenceEditor({
               sequences: [...(project.sequences ?? []), s],
             });
             setId(s.id);
+            setTrackId("");
             setTime(0);
+            setPlaying(false);
+            setSolo("");
+            setLocked([]);
           }}
         >
           新增演出

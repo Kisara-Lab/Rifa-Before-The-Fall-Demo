@@ -262,6 +262,8 @@ export function AssetMaintenance({
               void run(async () => {
                 await studioRequest("modern", "assets/restore", restore);
                 setRestore(undefined);
+                setInfo(undefined);
+                setFile(undefined);
                 await onReload();
                 setMessage("素材已恢复，请更新真实预览。");
               })

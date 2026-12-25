@@ -72,7 +72,13 @@ export function ReleasePresentation({
             },
           ],
       L = w.images || [],
-      h = x.reduce((k, C) => (time >= C.at ? C : k), x[0]),
+      h =
+        x
+          .filter((C) => time >= C.at)
+          .reduce<(typeof x)[number] | undefined>(
+            (k, C) => (!k || C.at >= k.at ? C : k),
+            undefined,
+          ) ?? { at: 0, text: "" },
       dur = defaultPresentationDuration(media, "opening"),
       slotDur = L.length ? dur / L.length : 14,
       d = L.length ? Math.min(L.length - 1, Math.floor(time / slotDur)) : -1,
@@ -153,7 +159,14 @@ export function ReleasePresentation({
   }
   const c = media.ending || {},
     v = c.lines || [],
-    y = v.length ? v.reduce((w, x) => (time >= x.at ? x : w), v[0]) : void 0,
+    y = v.length
+      ? v
+          .filter((x) => time >= x.at)
+          .reduce<(typeof v)[number] | undefined>(
+            (w, x) => (!w || x.at >= w.at ? x : w),
+            undefined,
+          )
+      : void 0,
     edImages = c.images?.length ? c.images : c.image ? [c.image] : [],
     edDur = defaultPresentationDuration(media, "ending"),
     edSlot = edImages.length ? edDur / edImages.length : 14,

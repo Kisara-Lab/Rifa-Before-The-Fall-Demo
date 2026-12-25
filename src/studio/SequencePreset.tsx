@@ -1,5 +1,5 @@
 import { describeError } from "../engine/errors";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import {
   sequenceSchema,
@@ -25,6 +25,7 @@ export function SequencePreset({
 }) {
   const [pending, setPending] = useState<Sequence>();
   const [error, setError] = useState("");
+  const importSeqRef = useRef(0);
   const clone = (source: Sequence) => ({
     ...structuredClone(source),
     id: randomId(),
@@ -88,12 +89,14 @@ export function SequencePreset({
             const file = event.target.files?.[0];
             event.target.value = "";
             if (!file) return;
+            const reqId = ++importSeqRef.current;
             setPending(undefined);
             setError("");
             try {
               if (file.size > 8 * 1024 * 1024)
                 throw new Error("预设超过 8 MiB，请拆分演出。");
               const data = presetSchema.parse(JSON.parse(await file.text()));
+              if (importSeqRef.current !== reqId) return;
               const issues = sequenceIssues(data.sequence);
               if (issues.length)
                 throw new Error(
@@ -101,6 +104,7 @@ export function SequencePreset({
                 );
               setPending(data.sequence);
             } catch (e) {
+              if (importSeqRef.current !== reqId) return;
               setError(describeError(e));
             }
           }}
@@ -124,6 +128,7 @@ export function SequencePreset({
           </ul>
           <button
             onClick={() => {
+              importSeqRef.current += 1;
               try {
                 add(pending);
               } catch (e) {
@@ -133,7 +138,14 @@ export function SequencePreset({
           >
             创建预设副本
           </button>
-          <button onClick={() => setPending(undefined)}>取消预设导入</button>
+          <button
+            onClick={() => {
+              importSeqRef.current += 1;
+              setPending(undefined);
+            }}
+          >
+            取消预设导入
+          </button>
         </div>
       )}
       {error && <p role="alert">{error}</p>}

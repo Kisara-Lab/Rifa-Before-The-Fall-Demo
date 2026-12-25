@@ -132,6 +132,46 @@ export function renameVariable(
   p.syntheses?.forEach((syn, i) =>
     effects(syn.effects, `syntheses.${i}.effects`),
   );
+  for (const [locale, pack] of Object.entries(p.i18n?.packs ?? {})) {
+    const rewriteLocaleText = (text: string, field: string) =>
+      text.replace(/\{\{([^}]+)\}\}/g, (match, name: string) =>
+        name.trim() === from ? `{{${key(name.trim(), field)}}}` : match,
+      );
+    for (const [nodeId, nodeOverlay] of Object.entries(pack.nodes ?? {})) {
+      for (const [lineId, lineOverlay] of Object.entries(
+        nodeOverlay.lines ?? {},
+      )) {
+        if (typeof lineOverlay.text === "string") {
+          lineOverlay.text = rewriteLocaleText(
+            lineOverlay.text,
+            `i18n.packs.${locale}.nodes.${nodeId}.lines.${lineId}.text`,
+          );
+        }
+        if (typeof lineOverlay.speaker === "string") {
+          lineOverlay.speaker = rewriteLocaleText(
+            lineOverlay.speaker,
+            `i18n.packs.${locale}.nodes.${nodeId}.lines.${lineId}.speaker`,
+          );
+        }
+      }
+      for (const [choiceId, choiceOverlay] of Object.entries(
+        nodeOverlay.choices ?? {},
+      )) {
+        if (typeof choiceOverlay.label === "string") {
+          choiceOverlay.label = rewriteLocaleText(
+            choiceOverlay.label,
+            `i18n.packs.${locale}.nodes.${nodeId}.choices.${choiceId}.label`,
+          );
+        }
+        if (typeof choiceOverlay.feedbackMessage === "string") {
+          choiceOverlay.feedbackMessage = rewriteLocaleText(
+            choiceOverlay.feedbackMessage,
+            `i18n.packs.${locale}.nodes.${nodeId}.choices.${choiceId}.feedbackMessage`,
+          );
+        }
+      }
+    }
+  }
   p.gallery?.forEach((item) =>
     condition(item.unlock, `gallery.${item.id}.unlock`),
   );

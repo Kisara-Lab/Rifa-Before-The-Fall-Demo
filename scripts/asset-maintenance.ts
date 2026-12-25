@@ -37,12 +37,22 @@ export function inspectAsset(ctx: ProjectContext, url: string) {
     after = fs.statSync(file);
   if (stat.mtimeMs !== after.mtimeMs || stat.size !== after.size)
     throw conflict();
+  const stripQuery = (value: string) => {
+    try {
+      return decodeURIComponent(value.split(/[?#]/)[0]);
+    } catch {
+      return value.split(/[?#]/)[0];
+    }
+  };
+  const targetClean = stripQuery(url);
   const references = usages(snapshot.project).filter(
-    (r) => r.kind === "assets" && r.target === url,
+    (r) => r.kind === "assets" && stripQuery(r.target) === targetClean,
   );
   if (
     !references.length &&
-    resourceReferences(snapshot.project).includes(url)
+    resourceReferences(snapshot.project).some(
+      (ref) => stripQuery(ref) === targetClean,
+    )
   ) {
     references.push({
       kind: "assets",
@@ -52,6 +62,49 @@ export function inspectAsset(ctx: ProjectContext, url: string) {
       position: { section: "project", items: {}, field: "资源引用" },
       derived: true,
     });
+  }
+  if (!references.length) {
+    for (const loc of snapshot.project.i18n?.locales ?? []) {
+      if (!loc.src || !loc.src.startsWith("/") || loc.src.startsWith("//"))
+        continue;
+      try {
+        const packFile = contained(ctx.public, "." + stripQuery(loc.src));
+        if (!fs.existsSync(packFile)) continue;
+        const pack = JSON.parse(fs.readFileSync(packFile, "utf8")) as {
+          nodes?: Record<
+            string,
+            { lines?: Record<string, { voice?: string }> }
+          >;
+        };
+        for (const [nodeId, nodeOverlay] of Object.entries(pack.nodes ?? {})) {
+          for (const [lineId, lineOverlay] of Object.entries(
+            nodeOverlay?.lines ?? {},
+          )) {
+            if (
+              lineOverlay?.voice &&
+              stripQuery(lineOverlay.voice) === targetClean
+            ) {
+              references.push({
+                kind: "assets",
+                target: lineOverlay.voice,
+                label: `外置语言包 ${loc.code} · ${nodeId}`,
+                field: `lines.${lineId}.voice`,
+                position: {
+                  section: "project",
+                  nodeId,
+                  lineId,
+                  items: {},
+                  field: "外置语言包配音",
+                },
+                derived: true,
+              });
+            }
+          }
+        }
+      } catch {
+        // Ignore unreadable external pack files during inspection.
+      }
+    }
   }
   return {
     workspaceId: ctx.id,

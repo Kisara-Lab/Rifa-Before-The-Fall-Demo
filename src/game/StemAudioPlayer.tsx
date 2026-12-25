@@ -189,6 +189,7 @@ export function StemAudioPlayer({
         };
       } catch {
         // Fallback wall clock drives LRC display cleanly if headless/offline decoding fails
+        if (cancelled) return;
         playbackRef.current.failed = true;
       }
     })();

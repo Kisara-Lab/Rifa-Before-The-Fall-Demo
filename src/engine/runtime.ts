@@ -61,6 +61,18 @@ export class StoryRuntime {
     private onSkipLine?: (nodeId: string, lineId: string) => void,
   ) {
     this.pendingFeedback = this.save.pendingFeedback ?? null;
+    if (this.pendingFeedback) {
+      const choice = this.node?.choices?.find(
+        (c) => c.id === this.pendingFeedback?.choiceId,
+      );
+      if (choice?.feedback?.message !== undefined) {
+        this.pendingFeedback = {
+          ...this.pendingFeedback,
+          message: formatStoryText(choice.feedback.message, this.save.variables),
+        };
+        this.save.pendingFeedback = this.pendingFeedback;
+      }
+    }
     this.enter();
     this.skipHidden();
     this.syncPosition();
@@ -396,7 +408,7 @@ export class StoryRuntime {
   triggerHotspot(hotspotId: string) {
     const hotspot = this.node.hotspots?.find((h) => h.id === hotspotId);
     if (!hotspot) return this.syncPosition();
-    const usedKey = `__hotspot_${this.node.id}_${hotspot.id}`;
+    const usedKey = `__hotspot:${encodeURIComponent(this.node.id)}:${encodeURIComponent(hotspot.id)}`;
     if (hotspot.once && this.save.variables[usedKey]) {
       return this.syncPosition();
     }
@@ -779,6 +791,18 @@ export class StoryRuntime {
       history: this.save.history.slice(0, index),
     };
     this.pendingFeedback = this.save.pendingFeedback ?? null;
+    if (this.pendingFeedback) {
+      const choice = this.node?.choices?.find(
+        (c) => c.id === this.pendingFeedback?.choiceId,
+      );
+      if (choice?.feedback?.message !== undefined) {
+        this.pendingFeedback = {
+          ...this.pendingFeedback,
+          message: formatStoryText(choice.feedback.message, this.save.variables),
+        };
+        this.save.pendingFeedback = this.pendingFeedback;
+      }
+    }
     return this.syncPosition();
   }
   jump(nodeId: string, lineIndex = 0) {
@@ -801,8 +825,12 @@ export class StoryRuntime {
     this.move(nodeId, revisiting);
     this.save.lineIndex = 0;
     // Chapter review replays text, not the already-applied completion effects.
-    // Normal story transitions still create a fresh visit through move().
-    this.save.completed = revisiting;
+    // For ending nodes that were visited but never finished, keep completed=false
+    // so finishing the ending still records completion and plays its presentation.
+    const endingUnfinished = Boolean(
+      target.ending && !this.save.completedEndings.includes(target.ending),
+    );
+    this.save.completed = revisiting && !endingUnfinished;
     this.save.lineIndex = Math.max(
       0,
       Math.min(lineIndex, this.node?.lines.length ?? 0),
@@ -841,6 +869,18 @@ export class StoryRuntime {
     this.completedMinigameTokens.clear();
     this.save = importSave(input, this.project, this.save.slotId);
     this.pendingFeedback = this.save.pendingFeedback ?? null;
+    if (this.pendingFeedback) {
+      const choice = this.node?.choices?.find(
+        (c) => c.id === this.pendingFeedback?.choiceId,
+      );
+      if (choice?.feedback?.message !== undefined) {
+        this.pendingFeedback = {
+          ...this.pendingFeedback,
+          message: formatStoryText(choice.feedback.message, this.save.variables),
+        };
+        this.save.pendingFeedback = this.pendingFeedback;
+      }
+    }
     this.enter();
     this.skipHidden();
     return this.syncPosition();

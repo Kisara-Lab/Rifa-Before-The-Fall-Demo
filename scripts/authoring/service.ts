@@ -551,7 +551,7 @@ export function context(
   )
     fail("分页要求 offset >= 0，limit 为 1..200", "ARGUMENT", 2);
   const page = matches.slice(offset, offset + limit),
-    ids = new Set(page.map((n) => n.id));
+    matchIds = new Set(matches.map((n) => n.id));
   const slice = <T>(items: T[]) => ({
     items: items.slice(offset, offset + limit),
     total: items.length,
@@ -616,7 +616,7 @@ export function context(
       usages(p).filter(
         (r) =>
           (!options.scene && !q) ||
-          (r.position.nodeId && ids.has(r.position.nodeId)),
+          (r.position.nodeId && matchIds.has(r.position.nodeId)),
       ),
     ),
     mappings: slice(

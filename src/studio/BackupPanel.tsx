@@ -87,14 +87,16 @@ export function BackupPanel({
             <button
               disabled={busy || dirty || b.schemaVersion !== 3}
               onClick={() =>
-                void run(async () =>
+                void run(async () => {
+                  setPreview(undefined);
+                  setConfirm(false);
                   setPreview(
                     await studioRequest(
                       "modern",
                       `backups/preview?id=${encodeURIComponent(b.id)}`,
                     ),
-                  ),
-                )
+                  );
+                })
               }
             >
               检查恢复差异
@@ -127,7 +129,7 @@ export function BackupPanel({
       {confirm && preview && (
         <Modal title="确认恢复工程备份" onClose={() => setConfirm(false)}>
           <p>
-            将恢复所选工程、创作资料和同步基线。当前内容会先备份；素材及原稿文件保持原样。
+            将恢复备份 <code>{preview.id}</code> 的工程、创作资料和同步基线。当前内容会先备份；素材及原稿文件保持原样。
           </p>
           <button disabled={busy} onClick={() => setConfirm(false)}>
             取消

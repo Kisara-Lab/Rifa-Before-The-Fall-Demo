@@ -25,6 +25,7 @@ export const projectFile = path.join(
 );
 export function resourceReferences(p: StoryProject): string[] {
   const asset = (s: string) => resolveImage(p, s);
+  const audio = (s: string) => p.audio.find((a) => a.id === s)?.src ?? s;
   return [
     ...new Set(
       [
@@ -76,16 +77,16 @@ export function resourceReferences(p: StoryProject): string[] {
           ),
         ),
         ...(p.resources.sceneRules || []).map((r) => asset(r.asset)),
-        p.titleScreen.music,
+        p.titleScreen.music ? audio(p.titleScreen.music) : undefined,
         p.titleScreen.backdrop ? asset(p.titleScreen.backdrop) : undefined,
-        p.media.opening?.audio,
+        p.media.opening?.audio ? audio(p.media.opening.audio) : undefined,
         p.media.opening?.lyrics,
         ...(p.media.opening?.images || []).map(asset),
-        p.media.ending?.audio,
+        p.media.ending?.audio ? audio(p.media.ending.audio) : undefined,
         p.media.ending?.image ? asset(p.media.ending.image) : undefined,
         ...(p.media.ending?.images || []).map(asset),
         p.media.ending?.lyrics,
-        ...Object.values(p.media.chapterMusic || {}),
+        ...Object.values(p.media.chapterMusic || {}).map(audio),
         ...(p.media.musicGallery || []).map((m) => m.src),
         ...(p.minigames ?? [])
           .filter((m) => m.mode === "iframe" && m.src)

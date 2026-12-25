@@ -124,7 +124,10 @@ export function sequenceIssues(sequence: Sequence): SequenceIssue[] {
       ...(track.kind === "camera" ? [] : ["appearance"]),
     ];
     for (const property of channels) {
-      const key = `${track.kind}:${track.target}:${property}`;
+      const key =
+        track.kind === "camera"
+          ? `camera:${property}`
+          : `${track.kind}:${track.target}:${property}`;
       const existing = controls.get(key) ?? [];
       for (const other of existing)
         if (

@@ -1390,7 +1390,50 @@ export function applyLocalePack(
         gallery: { ...inlinePack?.gallery, ...externalPack.gallery },
         minigames: { ...inlinePack?.minigames, ...externalPack.minigames },
         evaluations: { ...inlinePack?.evaluations, ...externalPack.evaluations },
-        media: { ...inlinePack?.media, ...externalPack.media },
+        media:
+          inlinePack?.media || externalPack.media
+            ? {
+                ...inlinePack?.media,
+                ...externalPack.media,
+                dedication:
+                  inlinePack?.media?.dedication || externalPack.media?.dedication
+                    ? {
+                        ...inlinePack?.media?.dedication,
+                        ...externalPack.media?.dedication,
+                      }
+                    : undefined,
+                opening:
+                  inlinePack?.media?.opening || externalPack.media?.opening
+                    ? {
+                        ...inlinePack?.media?.opening,
+                        ...externalPack.media?.opening,
+                        credits:
+                          inlinePack?.media?.opening?.credits ||
+                          externalPack.media?.opening?.credits
+                            ? {
+                                ...inlinePack?.media?.opening?.credits,
+                                ...externalPack.media?.opening?.credits,
+                              }
+                            : undefined,
+                      }
+                    : undefined,
+                ending:
+                  inlinePack?.media?.ending || externalPack.media?.ending
+                    ? {
+                        ...inlinePack?.media?.ending,
+                        ...externalPack.media?.ending,
+                      }
+                    : undefined,
+                musicGallery:
+                  inlinePack?.media?.musicGallery ||
+                  externalPack.media?.musicGallery
+                    ? {
+                        ...inlinePack?.media?.musicGallery,
+                        ...externalPack.media?.musicGallery,
+                      }
+                    : undefined,
+              }
+            : undefined,
         nodes: { ...inlinePack?.nodes, ...externalPack.nodes },
       }
     : inlinePack;
@@ -1563,11 +1606,15 @@ export function resolveHistoryDisplay(
   base: StoryProject,
   localized: StoryProject,
   locale: string,
+  externalPacks?: Record<string, LocalePack>,
 ): { speaker: string; text: string; section: string } {
   const baseNode = base.nodes.find((n) => n.id === entry.nodeId);
   const locNode = localized.nodes.find((n) => n.id === entry.nodeId);
   const section = locNode?.title ?? entry.section ?? "";
-  const packs = Object.values(base.i18n?.packs ?? {});
+  const packs = [
+    ...Object.values(base.i18n?.packs ?? {}),
+    ...Object.values(externalPacks ?? {}),
+  ];
   const matchesEntry = (candidate: string | undefined) =>
     candidate !== undefined &&
     (formatStoryText(candidate, entry.variables) === entry.text ||

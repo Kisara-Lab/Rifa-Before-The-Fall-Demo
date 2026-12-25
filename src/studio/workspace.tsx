@@ -256,6 +256,7 @@ export function resolvePosition(
   const graphEdges = new Set(
     p.nodes.flatMap((n) => [
       ...(n.next ? [JSON.stringify([n.id, "next"])] : []),
+      ...(n.routes ?? []).map((r) => JSON.stringify([n.id, "route", r.id])),
       ...(n.choices ?? []).map((c) => JSON.stringify([n.id, "choice", c.id])),
     ]),
   );

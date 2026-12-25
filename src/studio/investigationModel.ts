@@ -83,7 +83,10 @@ export function presetSave(project: StoryProject, preset: TestPreset) {
   if (issues.length) throw new Error(issues.join("\n"));
   const save = createSave(project, "studio-preview");
   Object.assign(save, {
-    variables: structuredClone(preset.variables),
+    variables: {
+      ...save.variables,
+      ...structuredClone(preset.variables),
+    },
     visitedNodes: [...new Set([...preset.visitedNodes, preset.nodeId])],
     usedChoices: [...preset.usedChoices],
     unlockedMaterials: [...preset.unlockedMaterials],

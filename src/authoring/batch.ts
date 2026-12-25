@@ -42,8 +42,25 @@ export function editSelectedLines(
     (!target || target === scene || !project.nodes.some((n) => n.id === target))
   )
     throw new Error("请选择其他目标场景。");
+  let nextI18n = project.i18n;
+  if (action === "move" && target && project.i18n?.packs) {
+    nextI18n = structuredClone(project.i18n);
+    for (const pack of Object.values(nextI18n.packs ?? {})) {
+      const fromLines = pack.nodes?.[scene]?.lines;
+      if (!fromLines) continue;
+      for (const lineId of ids) {
+        if (!Object.hasOwn(fromLines, lineId)) continue;
+        pack.nodes ??= {};
+        pack.nodes[target] ??= {};
+        pack.nodes[target].lines ??= {};
+        pack.nodes[target].lines![lineId] = fromLines[lineId];
+        delete fromLines[lineId];
+      }
+    }
+  }
   const result = {
     ...project,
+    ...(nextI18n ? { i18n: nextI18n } : {}),
     nodes: project.nodes.map((n) =>
       n.id === scene
         ? { ...n, lines }

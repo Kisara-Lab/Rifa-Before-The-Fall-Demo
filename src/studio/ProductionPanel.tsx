@@ -1,5 +1,5 @@
 import { describeError } from "../engine/errors";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { fontSizeLimits } from "../engine/readingLimits";
 import type { StoryProject } from "../engine/types";
 import { storyTestSuiteSchema, runStorySuite } from "../engine/storyTest";
@@ -37,6 +37,7 @@ export function ProductionPanel({
   const [testedDefinitions, setTestedDefinitions] = useState<unknown>();
   const [variables, setVariables] = useState("");
   const [testInput, setTestInput] = useState("");
+  const testImportSeqRef = useRef(0);
   const theme = project.theme ?? defaultTheme;
   const setTheme = (next: typeof theme) =>
     onChange({ ...project, theme: next });
@@ -179,25 +180,30 @@ export function ProductionPanel({
             onChange={async (e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
-              if (file)
-                try {
-                  setTestInput(await file.text());
-                } catch (e) {
-                  setError(describeError(e));
-                }
+              if (!file) return;
+              const reqId = ++testImportSeqRef.current;
+              try {
+                const text = await file.text();
+                if (testImportSeqRef.current !== reqId) return;
+                setTestInput(text);
+              } catch (e) {
+                if (testImportSeqRef.current !== reqId) return;
+                setError(describeError(e));
+              }
             }}
           />
         </label>
         <button
-          onClick={() =>
+          onClick={() => {
+            testImportSeqRef.current += 1;
             setTestInput(
               JSON.stringify(
                 { formatVersion: 1, tests: authoring.data.tests },
                 null,
                 2,
               ),
-            )
-          }
+            );
+          }}
         >
           编辑测试定义
         </button>
@@ -206,7 +212,10 @@ export function ProductionPanel({
             <textarea
               aria-label="剧情测试 JSON"
               value={testInput}
-              onChange={(e) => setTestInput(e.target.value)}
+              onChange={(e) => {
+                testImportSeqRef.current += 1;
+                setTestInput(e.target.value);
+              }}
             />
             <button
               onClick={() => {

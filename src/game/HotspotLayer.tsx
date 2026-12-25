@@ -20,7 +20,7 @@ export function HotspotLayer({
   if (!hotspots?.length) return null;
 
   const visible = hotspots.filter((h) => {
-    const usedKey = `__hotspot_${nodeId}_${h.id}`;
+    const usedKey = `__hotspot:${encodeURIComponent(nodeId)}:${encodeURIComponent(h.id)}`;
     if (h.once && save.variables[usedKey]) return false;
     if (
       h.condition &&

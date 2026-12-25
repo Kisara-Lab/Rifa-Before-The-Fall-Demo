@@ -180,6 +180,8 @@ export function Studio() {
     [previewVisible, setPreviewVisible] = useState(
       () => window.innerWidth > 1050,
     ),
+    [assetRevision, setAssetRevision] = useState(0),
+    [builtBase, setBuiltBase] = useState<string | null>(null),
     [mode, setMode] = useState<PresentationMode>("opening"),
     [time, setTimeState] = useState(0),
     [previewSize, setPreviewSize] = useState("desktop"),
@@ -232,6 +234,7 @@ export function Studio() {
     projectRef = useRef(project),
     rawRef = useRef(raw),
     jsonValidateSeq = useRef(0),
+    importSeq = useRef(0),
     saveRef = useRef<() => Promise<string | undefined>>(async () => undefined);
   previewRef.current = preview;
   projectRef.current = project;
@@ -448,7 +451,10 @@ export function Studio() {
     if (d.authoringData) {
       const parsedAuthoring = studioDataSchema.safeParse(d.authoringData);
       if (parsedAuthoring.success)
-        authoring.restoreDraftData(parsedAuthoring.data);
+        authoring.restoreDraftData(
+          parsedAuthoring.data,
+          d.authoringRevision,
+        );
     }
     setRecovery([]);
     setNotice("草稿已恢复；保存时会检查文件冲突。");
@@ -572,7 +578,6 @@ export function Studio() {
     const query = matchMedia("(max-width:1050px)");
     const change = () => {
       if (query.matches) {
-        setPreviewVisible(false);
         setPreviewLarge(false);
       }
     };
@@ -1058,10 +1063,13 @@ export function Studio() {
     setNotice("已导出当前草稿。");
   }
   async function importProject(file: File) {
+    const reqId = ++importSeq.current;
     try {
       const p = JSON.parse(await file.text());
+      if (importSeq.current !== reqId) return;
       requireModernProject(p);
       if (await validate(p)) {
+        if (importSeq.current !== reqId) return;
         edit(p);
         setSelected(p.startNodeId);
         setLine(0);
@@ -1070,6 +1078,7 @@ export function Studio() {
         setNotice("已导入草稿，保存后写入当前工程。");
       }
     } catch (e) {
+      if (importSeq.current !== reqId) return;
       setError(describeError(e));
     }
   }
@@ -1162,12 +1171,12 @@ export function Studio() {
     const rev = dirty ? await save() : revision;
     if (!rev) return;
     try {
-      setJob(
-        await request(profile, "build", {
-          revision: rev,
-          base: buildBase,
-        }),
-      );
+      const nextJob = await request(profile, "build", {
+        revision: rev,
+        base: buildBase,
+      });
+      setBuiltBase(buildBase);
+      setJob(nextJob);
       setError("");
     } catch (e) {
       setError(describeError(e));
@@ -1345,7 +1354,7 @@ export function Studio() {
   const ActiveIcon = currentTab[2];
   const sourcePath = workspaceId()
     ? `workspace-projects/${workspaceId()}/project.json`
-    : "workspace-projects/default-modern/project.json";
+    : "workspace-projects/default-modern-v3/project.json";
   return (
     <WorkspaceContext.Provider
       value={{
@@ -1728,14 +1737,46 @@ export function Studio() {
                               );
                             if (input) {
                               input.focus();
-                              const at = issue.nodeId
-                                ? raw.indexOf(`"${issue.nodeId}"`)
-                                : 0;
+                              const nodesStart = Math.max(
+                                0,
+                                raw.indexOf('"nodes"'),
+                              );
+                              let at = 0;
+                              let len = 0;
+                              if (issue.nodeId) {
+                                const idPattern = `"id": "${issue.nodeId}"`;
+                                const exactAt = raw.indexOf(
+                                  idPattern,
+                                  nodesStart,
+                                );
+                                if (exactAt >= 0) {
+                                  at = exactAt;
+                                  len = idPattern.length;
+                                } else {
+                                  const fallbackAt = raw.indexOf(
+                                    `"${issue.nodeId}"`,
+                                    nodesStart,
+                                  );
+                                  at = fallbackAt >= 0 ? fallbackAt : 0;
+                                  len = issue.nodeId.length + 2;
+                                }
+                                if (issue.field) {
+                                  const fieldKey = issue.field
+                                    .split(".")[0]
+                                    .replace(/\[\d+\]$/, "");
+                                  const fieldAt = raw.indexOf(
+                                    `"${fieldKey}"`,
+                                    at,
+                                  );
+                                  if (fieldAt >= 0) {
+                                    at = fieldAt;
+                                    len = fieldKey.length + 2;
+                                  }
+                                }
+                              }
                               input.setSelectionRange(
                                 Math.max(0, at),
-                                Math.max(0, at) +
-                                  (issue.nodeId?.length || 0) +
-                                  2,
+                                Math.max(0, at) + len,
                               );
                             }
                           });
@@ -1985,8 +2026,10 @@ export function Studio() {
                       nodeId={node.id}
                       notice={setNotice}
                       dirty={dirty || rawDirty}
+                      assetRevision={assetRevision}
                       onReload={async () => {
                         setFiles((await request(profile, "assets")).files);
+                        setAssetRevision((v) => v + 1);
                         setPreview(null);
                       }}
                     />
@@ -2245,7 +2288,12 @@ export function Studio() {
                             2 · 保存工程
                           </span>
                           <span
-                            className={job.status === "complete" ? "done" : ""}
+                            className={
+                              job.status === "complete" &&
+                              (builtBase === null || builtBase === buildBase)
+                                ? "done"
+                                : ""
+                            }
                           >
                             3 · 构建发行包
                           </span>
@@ -2256,7 +2304,7 @@ export function Studio() {
                           <code>
                             {workspaceId()
                               ? `workspace-projects/${workspaceId()}/dist/`
-                              : "workspace-projects/default-modern/dist/"}
+                              : "workspace-projects/default-modern-v3/dist/"}
                           </code>
                         </p>
                         <p>
@@ -2316,9 +2364,15 @@ export function Studio() {
                         <pre className="st-build-log" data-testid="build-log">
                           {job.log || "构建日志会显示在这里。"}
                         </pre>
-                        {job.status === "complete" && (
-                          <p className="st-success">✓ 已生成 {job.output}</p>
-                        )}
+                        {job.status === "complete" &&
+                          (builtBase === null || builtBase === buildBase ? (
+                            <p className="st-success">✓ 已生成 {job.output}</p>
+                          ) : (
+                            <p role="status">
+                              部署路径已改为 {buildBase}，当前产物仍对应{" "}
+                              {builtBase}，请重新构建发行版。
+                            </p>
+                          ))}
                       </Card>
                     </>
                   )}

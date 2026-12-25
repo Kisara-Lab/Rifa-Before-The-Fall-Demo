@@ -124,6 +124,51 @@ export function Field({
     </label>
   );
 }
+export function KeywordField({
+  label,
+  keywords,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  keywords: string[];
+  onChange: (keywords: string[]) => void;
+  placeholder?: string;
+}) {
+  const serialized = keywords.join(", ");
+  const [draft, setDraft] = useState(serialized);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    if (!editing) setDraft(serialized);
+  }, [serialized, editing]);
+  const commit = (text: string) => {
+    const next = text
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    onChange(next);
+    setDraft(next.join(", "));
+  };
+  return (
+    <label className="st-field">
+      <span>{label}</span>
+      <input
+        aria-label={label}
+        value={editing ? draft : serialized}
+        placeholder={placeholder}
+        onFocus={() => {
+          setDraft(serialized);
+          setEditing(true);
+        }}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={(e) => {
+          commit(e.target.value);
+          setEditing(false);
+        }}
+      />
+    </label>
+  );
+}
 export function Check({
   label,
   value,

@@ -65,6 +65,7 @@ export function AssetPickerProvider({
     <PickerContext.Provider
       value={(p) => {
         sessionRef.current++;
+        setUploading(false);
         setQuery("");
         setSelected("");
         setPick(p);
@@ -76,6 +77,7 @@ export function AssetPickerProvider({
           title={`选择${{ image: "图片", audio: "音频", lyrics: "字幕", video: "视频" }[pick.kind]}`}
           onClose={() => {
             sessionRef.current++;
+            setUploading(false);
             setPick(null);
           }}
         >

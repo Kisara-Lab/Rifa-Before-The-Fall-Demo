@@ -1,5 +1,5 @@
 import { describeError } from "../engine/errors";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { studioRequest } from "./ProjectManager";
 import {
   emptyStudioData,
@@ -14,6 +14,7 @@ export function useStudioData(scope: string) {
     [busy, setBusy] = useState(false),
     [past, setPast] = useState<StudioData[]>([]),
     [future, setFuture] = useState<StudioData[]>([]);
+  const restoreSeqRef = useRef(0);
   async function reload() {
     try {
       const result = await studioRequest("modern", "studio-data");
@@ -30,6 +31,7 @@ export function useStudioData(scope: string) {
   }
   useEffect(() => {
     let active = true;
+    const fetchSeq = restoreSeqRef.current;
     setRevision("");
     setData(emptyStudioData());
     setSaved(JSON.stringify(emptyStudioData()));
@@ -38,7 +40,7 @@ export function useStudioData(scope: string) {
     if (scope)
       void studioRequest("modern", "studio-data")
         .then((result) => {
-          if (active) {
+          if (active && restoreSeqRef.current === fetchSeq) {
             const parsed = studioDataSchema.parse(result.data);
             setData(parsed);
             setSaved(JSON.stringify(parsed));
@@ -47,7 +49,8 @@ export function useStudioData(scope: string) {
           }
         })
         .catch((e) => {
-          if (active) setError(describeError(e));
+          if (active && restoreSeqRef.current === fetchSeq)
+            setError(describeError(e));
         });
     return () => {
       active = false;
@@ -83,8 +86,10 @@ export function useStudioData(scope: string) {
       setRevision(nextRevision);
       setError("");
     },
-    restoreDraftData: (next: StudioData) => {
+    restoreDraftData: (next: StudioData, nextRevision?: string) => {
+      restoreSeqRef.current += 1;
       setData(next);
+      if (nextRevision !== undefined) setRevision(nextRevision);
       setPast([]);
       setFuture([]);
     },
