@@ -755,7 +755,8 @@
           "trackId": "bgm03_investigation"
         }
       ],
-      "background": "/assets/images/bg_rpd_office.jpg"
+      "background": "/assets/images/bg_rpd_office.jpg",
+      "enterSequence": "seq_prologue_alert"
     },
     {
       "id": "act1-map",
@@ -8312,5 +8313,81 @@
         }
       }
     }
-  }
+  },
+  "sequences": [
+    {
+      "id": "seq_prologue_alert",
+      "name": "序章过场 · 天空城警报与 H.E.R.U. 启动（60fps 3D 实时过场）",
+      "duration": 14,
+      "skippable": true,
+      "waits": [],
+      "tracks": [
+        {
+          "id": "bgm_heru",
+          "target": "bgm",
+          "kind": "bgm",
+          "start": 0,
+          "duration": 14,
+          "asset": "/assets/audio/bgm04_heru_mode.ogg",
+          "zIndex": 0,
+          "offset": 0,
+          "loop": false,
+          "volume": 0.65,
+          "muted": false,
+          "properties": {
+            "volume": [
+              {
+                "at": 0,
+                "value": 0.15,
+                "easing": "ease-out"
+              },
+              {
+                "at": 0.8,
+                "value": 0.85,
+                "easing": "linear"
+              },
+              {
+                "at": 12.8,
+                "value": 0.85,
+                "easing": "ease-in"
+              },
+              {
+                "at": 14,
+                "value": 0,
+                "easing": "linear"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sfx_hijack",
+          "target": "sfx_a",
+          "kind": "sound",
+          "start": 6.5,
+          "duration": 2.2,
+          "asset": "/assets/audio/stinger_a_break.ogg",
+          "zIndex": 0,
+          "offset": 0,
+          "loop": false,
+          "volume": 0.82,
+          "muted": false,
+          "properties": {}
+        },
+        {
+          "id": "sfx_lock",
+          "target": "sfx_c",
+          "kind": "sound",
+          "start": 10.0,
+          "duration": 2.2,
+          "asset": "/assets/audio/stinger_c_duel_hit.ogg",
+          "zIndex": 0,
+          "offset": 0,
+          "loop": false,
+          "volume": 0.85,
+          "muted": false,
+          "properties": {}
+        }
+      ]
+    }
+  ]
 }

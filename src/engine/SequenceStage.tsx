@@ -5,6 +5,7 @@ import { resolveAsset, resolveScene } from "./media";
 import { CharacterStage, CharacterHost } from "./character";
 import { t } from "./i18n";
 import { uiLabel } from "./uiConfig";
+import { CinematicCanvas, hasCinematicCanvas } from "./CinematicCanvas";
 
 function SequenceMedia({
   src,
@@ -143,22 +144,35 @@ export function SequenceStage({
           transform: `translate(${camera.x ?? 0}%, ${camera.y ?? 0}%) translateX(${shake(camera.shake)}px) scale(${camera.scale ?? 1}) rotate(${camera.rotation ?? 0}deg)`,
         }}
       >
-        {backdrop && (
-          <img
-            className="sequence-base"
-            src={assetUrl(backdrop)}
-            alt={t(locale, "sequence.backdropAlt")}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-            }}
-            onError={() => onFailure(t(locale, "sequence.backdropError"))}
+        {hasCinematicCanvas(sequence.id) ? (
+          <CinematicCanvas
+            sequenceId={sequence.id}
+            time={time}
+            playing={playing}
+            duration={sequence.duration}
+            reduced={reduced}
+            locale={locale}
           />
+        ) : (
+          <>
+            {backdrop && (
+              <img
+                className="sequence-base"
+                src={assetUrl(backdrop)}
+                alt={t(locale, "sequence.backdropAlt")}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+                onError={() => onFailure(t(locale, "sequence.backdropError"))}
+              />
+            )}
+            {baseLine && <CharacterStage project={project} line={baseLine} />}
+          </>
         )}
-        {baseLine && <CharacterStage project={project} line={baseLine} />}
         {visual.map(({ track, properties }) => {
           const style: CSSProperties = {
             position: "absolute",
